@@ -357,7 +357,7 @@ function Blank({ onAsk }: { onAsk: (t: string) => void }) {
     if (stuck) out.push(`Why has my ${exTitle(stuck).toLowerCase()} stopped going up?`)
     if (S.routines.length) out.push('My plan is not working for me, change it')
     else out.push('Build me a training plan')
-    const w = trendRate(weighInsOf(S.bodyweight, own), 14, today())
+    const w = trendRate(weighInsOf(S.bodyweight, own), 21, today())
     if (w != null && Math.abs(w) < 0.1) out.push('Why is my weight not moving?')
     out.push('What should I eat for dinner?', 'I only have 20 minutes today')
     return out.slice(0, 4)

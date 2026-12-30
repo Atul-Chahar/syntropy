@@ -224,14 +224,14 @@ export function GoalScreen() {
           />
           <Row
             title="Protein"
-            sub={`More than ${t.proteinMax} g adds no extra muscle`}
+            sub={`Studies go up to about ${t.proteinMax} g for you`}
             end={`${t.protein} g`}
           />
           <Row title="Water" end={`${(t.waterMl / 1000).toFixed(1)} litres`} />
         </List>
         <p className="k-tiny k-2">
-          Based on Mifflin and St Jeor 1990, Helms 2014 and 2025, Aragon, Morton 2018, and 7,700
-          kcal for a kilogram of body fat.
+          Based on Mifflin 1990, Helms 2014, Murphy 2022, Refalo 2025, Morton 2018 and Iraki 2019,
+          and about 7,700 kcal for a kilogram of body fat.
         </p>
       </Section>
     </Page>

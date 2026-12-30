@@ -102,8 +102,8 @@ export interface RunOutlook {
   times: { label: string; meters: number; sec: number }[]
   /** Seconds per kilometre gained or lost a month; null without enough runs. */
   paceChange: number | null
-  /** A sensible total for next week, in km: about a tenth more than lately. */
-  nextWeekKm: number
+  /** The longest next run that stays in the low-risk range, in km; null without a run in 30 days. */
+  longestNextKm: number | null
 }
 
 const RACES = [
@@ -111,6 +111,16 @@ const RACES = [
   { label: '10 km', meters: 10000 },
   { label: 'Half marathon', meters: 21097 },
 ]
+
+/**
+ * How far the next run can sensibly go: at most a tenth further than the longest run of the last
+ * 30 days. In 5,205 runners, going past that raised the injury rate, while weekly totals did not
+ * predict injuries (Frandsen 2025, BJSM). It is a link seen in a cohort, not a guarantee.
+ */
+export function longestNextKm(runs: Run[], date = today()): number | null {
+  const far = Math.max(0, ...runs.filter((r) => r.d >= addDays(date, -30)).map((r) => r.meters))
+  return far < 500 ? null : Math.floor((far * 1.1) / 100 + 1e-6) / 10
+}
 
 export function runOutlook(runs: Run[], date = today()): RunOutlook | null {
   const recent = runs.filter((r) => r.d >= addDays(date, -60) && r.meters >= 1500 && r.sec > 300)
@@ -128,7 +138,6 @@ export function runOutlook(runs: Run[], date = today()): RunOutlook | null {
     const sxx = x.reduce((a, v) => a + (v - mx) ** 2, 0)
     if (sxx > 0.02) paceChange = x.reduce((a, v, i) => a + (v - mx) * (y[i] - my), 0) / sxx
   }
-  const avg = kmSince(runs, addDays(date, -27)) / 4
   return {
     from,
     times: RACES.filter((r) => r.meters <= from.meters * 4.3).map((r) => ({
@@ -136,6 +145,6 @@ export function runOutlook(runs: Run[], date = today()): RunOutlook | null {
       sec: riegel(from.sec, from.meters, r.meters),
     })),
     paceChange,
-    nextWeekKm: Math.max(3, Math.round(avg * 1.1 * 2) / 2),
+    longestNextKm: longestNextKm(runs, date),
   }
 }

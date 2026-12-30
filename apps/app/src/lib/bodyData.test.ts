@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { realMeals, SAMPLE_WEIGHT_KG, sessionsPerWeek, weighInsOf } from './bodyData'
+import {
+  checkinAdjustment,
+  realMeals,
+  SAMPLE_WEIGHT_KG,
+  sessionsPerWeek,
+  weighInsOf,
+} from './bodyData'
 
 // Sample weigh-ins have no timestamp; everything the user saves does.
 const sample = [
@@ -48,5 +54,16 @@ describe('sessions per week', () => {
       ),
     ).toBe(1)
     expect(sessionsPerWeek([], 4, at('2026-09-01'), '2026-12-28')).toBe(0)
+  })
+})
+
+describe('checkinAdjustment', () => {
+  const goal = { adjustKcal: -150, checkins: [{ date: '2026-11-29', status: 'accepted' }] }
+  it('ignores a check-in accepted before the first own weigh-in', () => {
+    expect(checkinAdjustment(goal, [])).toBe(0)
+    expect(checkinAdjustment(goal, [{ d: '2026-12-31' }])).toBe(0)
+  })
+  it('keeps one based on own weigh-ins', () => {
+    expect(checkinAdjustment(goal, [{ d: '2026-11-10' }])).toBe(-150)
   })
 })

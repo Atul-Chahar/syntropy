@@ -58,7 +58,7 @@ export function CheckinScreen() {
   const [busy, setBusy] = useState(false)
 
   const summary = useMemo(() => {
-    const observed = trendRate(weighInsOf(S.bodyweight, profileKg), 14, today())
+    const observed = trendRate(weighInsOf(S.bodyweight, profileKg), 21, today())
     const planned = plannedRateKgPerWeek(goalType, goalPace, t.body.weightKg)
     // Once maintenance is measured from the logs, targets already follow the trend.
     const adj =
@@ -143,7 +143,7 @@ export function CheckinScreen() {
             t.targets.maintenanceKcal,
           )
         : noTrend
-          ? 'Log at least 2–3 weigh-ins over the week so Syntropy can read your weight trend. Your targets hold for now.'
+          ? 'Log at least 4 weigh-ins over a week or more so Syntropy can read your weight trend. Your targets hold for now.'
           : `Your trend moved ${fmtBodyW(summary.observed as number, useProfile.getState().units, 2)} a week against a plan of ${fmtBodyW(summary.planned, useProfile.getState().units, 2)}. ${t.targets.floored && summary.adj.reason === 'too-slow' ? 'Your target will not go lower, so check that every meal, drink and cooking fat is logged.' : k === 0 ? 'That is close enough, so nothing changes.' : 'A small, bounded change keeps the pace sustainable.'}`,
       tips: summary.low.length
         ? [`${summary.low.join(', ')} got fewer than 10 sets. Add a couple of sets next week.`]

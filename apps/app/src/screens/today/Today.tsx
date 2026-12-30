@@ -106,7 +106,7 @@ export function TodayScreen() {
     () => weightTrend(weighIns).filter((p) => p.d >= addDays(date, -60)),
     [weighIns, date],
   )
-  const rate = trendRate(weighIns, 14, date)
+  const rate = trendRate(weighIns, 21, date)
 
   return (
     <Page tabs bare>

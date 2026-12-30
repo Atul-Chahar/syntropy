@@ -209,7 +209,9 @@ export function TrainScreen() {
           <Icon name="run" size={26} />
           <b>Go for a run</b>
           <span className="k-small k-2">
-            {run ? `About ${run.nextWeekKm} km this week suits you` : 'Distance, pace and route'}
+            {run?.longestNextKm
+              ? `Up to ${run.longestNextKm} km is a small step up`
+              : 'Distance, pace and route'}
           </span>
         </Link>
         <Link href="/routine/?new=1">

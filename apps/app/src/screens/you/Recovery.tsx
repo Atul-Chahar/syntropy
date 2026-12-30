@@ -115,7 +115,7 @@ export function RecoveryScreen() {
       </Panel>
       <p className="k-small k-2" style={{ margin: 0 }}>
         {show === 'rest'
-          ? 'Worked out from your sets and how hard they were. How you feel counts more.'
+          ? 'An estimate from your sets and how hard they were, not a measurement. How you feel counts more.'
           : 'An average over four weeks. Between 10 and 20 sets a week works for most people.'}
       </p>
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.name ?? ''}>

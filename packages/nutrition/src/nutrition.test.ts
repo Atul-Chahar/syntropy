@@ -10,6 +10,7 @@ import {
   macroSplit,
   matchFood,
   measuredMaintenance,
+  plannedRateKgPerWeek,
   searchFoods,
   trendRate,
   weeklyAdjustment,
@@ -88,19 +89,19 @@ describe('targets', () => {
   })
 
   it('cuts at 0.75 % of body weight a week with the week total kept', () => {
-    // Active enough that this pace stays inside the 25 % limit.
-    const t = computeTargets({ ...atul, activity: 'active' }, 'cut', 'steady')
+    // Light enough that this pace stays under 500 kcal a day.
+    const t = computeTargets({ ...atul, weightKg: 60, activity: 'active' }, 'cut', 'steady')
     expect(t.floored).toBe(false)
-    expect(t.rateKgPerWeek).toBeCloseTo(-0.56, 2)
-    expect(t.deltaKcal).toBe(Math.round((-74.2 * 0.0075 * 7700) / 7))
-    expect(t.targetWeightKg).toBeLessThan(74.2)
+    expect(t.rateKgPerWeek).toBeCloseTo(-0.45, 2)
+    expect(t.deltaKcal).toBe(Math.round((-60 * 0.0075 * 7700) / 7))
+    expect(t.targetWeightKg).toBeLessThan(60)
     expect(t.weeks).toBeGreaterThan(0)
     expect(t.targetBodyFatPct).toBeLessThan(16)
     expect(t.carbsTraining * 4 + t.protein * 4 + t.fat * 9).toBeLessThanOrEqual(t.kcalTraining + 20)
   })
 
   it('uses a set target weight and caps the deficit at 25 % of maintenance', () => {
-    const t = computeTargets(atul, 'cut', 'faster', { targetKg: 70 })
+    const t = computeTargets({ ...atul, activity: 'sedentary' }, 'cut', 'faster', { targetKg: 70 })
     expect(t.targetWeightKg).toBe(70)
     expect(t.floored).toBe(true)
     const avg = (t.kcalTraining * 4 + t.kcalRest * 3) / 7
@@ -108,8 +109,7 @@ describe('targets', () => {
     expect(t.rateKgPerWeek).toBeCloseTo(((avg - t.maintenanceKcal) * 7) / 7700, 1)
   })
 
-  // A heavier, mostly sitting person: resting energy is 83 % of maintenance, so a floor at
-  // resting energy left almost no room for a deficit.
+  // A heavier, mostly sitting person.
   const heavy = {
     sex: 'male' as const,
     age: 30,
@@ -125,9 +125,45 @@ describe('targets', () => {
     const t = computeTargets(heavy, 'cut', 'steady')
     const avg = (t.kcalTraining * 3 + t.kcalRest * 4) / 7
     const deficit = t.maintenanceKcal - avg
-    expect(deficit).toBeGreaterThan(500)
-    expect(deficit).toBeLessThan(750)
+    expect(Math.abs(deficit - 500)).toBeLessThan(10)
     expect(t.kcalRest).toBeGreaterThanOrEqual(1500)
+  })
+
+  it('plans at most 500 kcal a day off, or 750 at the faster pace', () => {
+    const big = { ...heavy, weightKg: 120, activity: 'active' as const }
+    expect(computeTargets(big, 'cut', 'steady').deltaKcal).toBe(-500)
+    expect(computeTargets(big, 'cut', 'faster').deltaKcal).toBe(-750)
+    // The weekly check-in compares the trend with this same limited pace.
+    expect(plannedRateKgPerWeek('cut', 'steady', 120)).toBeCloseTo((-500 * 7) / 7700, 5)
+  })
+
+  it('lets a check-in lower the target while the planned deficit stays the same', () => {
+    const a = computeTargets(heavy, 'cut', 'steady')
+    const b = computeTargets(heavy, 'cut', 'steady', { adjustKcal: -150 })
+    expect(a.kcalTraining - b.kcalTraining).toBe(150)
+    expect(b.deltaKcal).toBe(a.deltaKcal)
+    expect(b.floored).toBe(false)
+  })
+
+  it('never lets the macros add up to more than the calories', () => {
+    for (const weightKg of [50, 80, 110, 150])
+      for (const bodyFatPct of [12, 25, 40])
+        for (const pace of ['gentle', 'steady', 'faster'] as const) {
+          const t = computeTargets({ ...heavy, weightKg, bodyFatPct }, 'cut', pace)
+          expect(t.carbsRest * 4 + t.protein * 4 + t.fat * 9).toBeLessThanOrEqual(t.kcalRest + 25)
+        }
+  })
+
+  it('sets protein from lean mass: 2.3 g/kg in a cut, 2.5 when lean, 1.9 otherwise', () => {
+    expect(computeTargets(heavy, 'cut', 'steady').protein).toBe(160)
+    expect(computeTargets({ ...heavy, bodyFatPct: 12 }, 'cut', 'steady').protein).toBe(210)
+    expect(computeTargets(heavy, 'maintain', 'steady').protein).toBe(130)
+  })
+
+  it('asks for more water on training days', () => {
+    const t = computeTargets(heavy, 'cut', 'steady')
+    expect(t.waterMl).toBe(2000)
+    expect(t.waterTrainingMl).toBe(2500)
   })
 
   it('keeps resting energy as the floor for minors and already lean people', () => {
@@ -142,7 +178,7 @@ describe('targets', () => {
 
   it('counts the sessions actually done, at the extra cost above resting', () => {
     const none = computeTargets(heavy, 'maintain', 'steady').maintenanceKcal
-    expect(none).toBe(Math.round(bmr(heavy) * 1.2))
+    expect(none).toBe(Math.round(bmr(heavy) * 1.35))
     const three = computeTargets({ ...heavy, sessionsPerWeek: 3 }, 'maintain', 'steady')
     expect(three.maintenanceKcal - none).toBe(Math.round((2.5 * 95 * 3) / 7))
   })
@@ -198,6 +234,15 @@ describe('weight trend and weekly check-in', () => {
     const ema = tr.map((x) => x.ema)
     const jitter = (a: number[]) => a.slice(1).reduce((s, v, i) => s + Math.abs(v - a[i]), 0)
     expect(jitter(ema)).toBeLessThan(jitter(raw) / 3)
+  })
+
+  it('reads a steady loss at its real rate, not the lagging one', () => {
+    const steady = Array.from({ length: 15 }, (_, i) => ({
+      d: new Date(Date.UTC(2026, 8, 1 + i)).toISOString().slice(0, 10),
+      w: 88 - (i * 0.5) / 7,
+    }))
+    expect(trendRate(steady, 14)).toBeCloseTo(-0.5, 2)
+    expect(trendRate(steady.slice(0, 3), 14)).toBeNull()
   })
 
   it('reports a weekly rate', () => {

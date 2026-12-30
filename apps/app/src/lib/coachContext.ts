@@ -111,7 +111,7 @@ export function buildCoachContext(): CoachContext {
         prs: (w.prs ?? []).map(exTitle),
       })),
     nextSession: next,
-    weightTrend: lastW ? { current: lastW.w, kgPerWeek: trendRate(weighIns, 14, t) } : undefined,
+    weightTrend: lastW ? { current: lastW.w, kgPerWeek: trendRate(weighIns, 21, t) } : undefined,
     week: wk.length
       ? {
           avgKcal: Math.round(wk.reduce((a, x) => a + x.kcal, 0) / wk.length),

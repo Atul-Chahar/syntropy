@@ -7,7 +7,7 @@
  *
  *   node scripts/build-figure.mjs
  */
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -48,6 +48,7 @@ function ellipsoid(p, c, r) {
   const k1 = Math.hypot(q[0] / r[0] ** 2, q[1] / r[1] ** 2, q[2] / r[2] ** 2)
   return k1 === 0 ? -Math.min(...r) : (k0 * (k0 - 1)) / k1
 }
+const smax = (a, b, k) => -smin(-a, -b, k)
 const smin = (a, b, k) => {
   const h = Math.max(k - Math.abs(a - b), 0) / k
   return Math.min(a, b) - h * h * k * 0.25
@@ -95,46 +96,45 @@ const PARENT = [-1, 0, 1, 2, 2, 4, 5, 2, 7, 8, 0, 10, 11, 0, 13, 14]
 const bi = Object.fromEntries(BONES.map((b, i) => [b, i]))
 
 /* ------------------------------------------------------------------- body SDF */
-const side = (s) => (p) => (s === 'L' ? p : mirror(p))
 const armParts = (p) => ({
   upper: smin(
-    roundCone(p, J.shoulderL, J.elbowL, 0.072, 0.05),
+    roundCone(p, J.shoulderL, J.elbowL, 0.07, 0.052),
     // Deltoid cap and a hint of biceps.
     smin(
-      ellipsoid(p, add(J.shoulderL, [0.022, 0.004, 0.004]), [0.078, 0.08, 0.076]),
+      ellipsoid(p, add(J.shoulderL, [0.022, 0.004, 0.004]), [0.074, 0.076, 0.073]),
       ellipsoid(p, add(mul(add(J.shoulderL, J.elbowL), 0.5), [0.006, 0.006, 0.016]), [
-        0.056, 0.068, 0.056,
+        0.056, 0.074, 0.056,
       ]),
       0.05,
     ),
     0.05,
   ),
   fore: smin(
-    roundCone(p, J.elbowL, J.wristL, 0.05, 0.036),
+    roundCone(p, J.elbowL, J.wristL, 0.052, 0.041),
     ellipsoid(p, add(mul(add(mul(J.elbowL, 2), J.wristL), 1 / 3), [0.004, 0, 0.004]), [
-      0.052, 0.064, 0.05,
+      0.053, 0.07, 0.052,
     ]),
-    0.04,
+    0.05,
   ),
   hand: smin(
-    ellipsoid(p, J.handL, [0.05, 0.062, 0.056]),
+    ellipsoid(p, J.handL, [0.058, 0.068, 0.062]),
     // Thumb.
-    roundCone(p, add(J.handL, [-0.016, 0.026, 0.034]), add(J.handL, [-0.014, -0.014, 0.066]), 0.02, 0.017),
+    roundCone(p, add(J.handL, [-0.018, 0.028, 0.036]), add(J.handL, [-0.016, -0.014, 0.07]), 0.023, 0.02),
     0.022,
   ),
 })
 const legParts = (p) => ({
   thigh: smin(
-    roundCone(p, J.hipL, J.kneeL, 0.108, 0.066),
+    roundCone(p, J.hipL, J.kneeL, 0.108, 0.068),
     // Quad sweep.
     ellipsoid(p, [0.13, 0.69, 0.03], [0.08, 0.17, 0.08]),
     0.06,
   ),
   shin: smin(
-    roundCone(p, J.kneeL, J.ankleL, 0.064, 0.042),
+    roundCone(p, J.kneeL, J.ankleL, 0.066, 0.047),
     // Calf.
-    ellipsoid(p, [0.134, 0.345, -0.028], [0.058, 0.115, 0.056]),
-    0.05,
+    ellipsoid(p, [0.134, 0.345, -0.028], [0.06, 0.125, 0.058]),
+    0.06,
   ),
   foot: ellipsoid(p, [0.143, 0.06, 0.03], [0.05, 0.05, 0.1]),
 })
@@ -153,9 +153,9 @@ const torso = (p) => {
     0.05,
   )
   const pecs = smin(
-    ellipsoid(p, [0.077, 1.282, 0.062], [0.088, 0.064, 0.056]),
-    ellipsoid(p, [-0.077, 1.282, 0.062], [0.088, 0.064, 0.056]),
-    0.018,
+    ellipsoid(p, [0.077, 1.282, 0.062], [0.092, 0.07, 0.054]),
+    ellipsoid(p, [-0.077, 1.282, 0.062], [0.092, 0.07, 0.054]),
+    0.03,
   )
   const traps = smin(
     roundCone(p, [0, 1.42, -0.024], [0.15, 1.365, -0.014], 0.056, 0.05),
@@ -165,44 +165,17 @@ const torso = (p) => {
   return {
     pelvis: pelvis2,
     spine: waist,
-    chest: smin(smin(smin(ribs, lats, 0.05), pecs, 0.035), traps, 0.05),
+    chest: smin(smin(smin(ribs, lats, 0.06), pecs, 0.05), traps, 0.06),
   }
 }
 const headSdf = (p) =>
   smin(
-    ellipsoid(p, [0, 1.655, 0.006], [0.168, 0.182, 0.17]),
-    ellipsoid(p, [0, 1.6, 0.022], [0.142, 0.132, 0.144]),
-    0.08,
+    ellipsoid(p, [0, 1.69, 0.004], [0.2, 0.2, 0.196]),
+    ellipsoid(p, [0, 1.625, 0.016], [0.182, 0.15, 0.176]),
+    0.1,
   )
-const neckSdf = (p) => roundCone(p, [0, 1.38, -0.012], [0, 1.53, 0], 0.066, 0.06)
+const neckSdf = (p) => roundCone(p, [0, 1.38, -0.012], [0, 1.53, 0], 0.068, 0.064)
 
-function parts(p) {
-  const t = torso(p)
-  const L = side('L')(p)
-  const R = side('R')(p)
-  const aL = armParts(L)
-  const aR = armParts(R)
-  const lL = legParts(L)
-  const lR = legParts(R)
-  return [
-    t.pelvis,
-    t.spine,
-    t.chest,
-    Math.min(headSdf(p), neckSdf(p) + 0.01),
-    aL.upper,
-    aL.fore,
-    aL.hand,
-    aR.upper,
-    aR.fore,
-    aR.hand,
-    lL.thigh,
-    lL.shin,
-    lL.foot,
-    lR.thigh,
-    lR.shin,
-    lR.foot,
-  ]
-}
 const arm = (a) => smin(smin(a.upper, a.fore, 0.035), a.hand, 0.022)
 const leg = (l) => smin(smin(l.thigh, l.shin, 0.04), l.foot, 0.035)
 function body(p) {
@@ -228,27 +201,27 @@ function shorts(p) {
     0.05,
   )
   const loose = 0.012 + clamp((0.86 - p[1]) * 0.05, 0, 0.012)
-  return Math.max(lower - loose, p[1] - 0.985, 0.655 + Math.abs(p[0]) * 0.1 - p[1])
+  return smax(smax(lower - loose, p[1] - 0.99, 0.014), 0.655 + Math.abs(p[0]) * 0.1 - p[1], 0.014)
 }
 /** Headband. */
 function band(p) {
-  const y = p[1] - 1.722 + p[2] * 0.16
-  return Math.max(headSdf(p) - 0.011, Math.abs(y) - 0.026)
+  const y = p[1] - 1.784 + p[2] * 0.16
+  return smax(headSdf(p) - 0.012, Math.abs(y) - 0.027, 0.014)
 }
 /** Trainers: a rounded upper on a flat, slightly rockered sole. */
 function shoe(pp) {
   const p = [Math.abs(pp[0]), pp[1], pp[2]]
   const upper = smin(
-    roundCone(p, [0.142, 0.064, -0.035], [0.152, 0.05, 0.13], 0.062, 0.05),
+    roundCone(p, [0.142, 0.066, -0.035], [0.153, 0.052, 0.138], 0.066, 0.055),
     roundCone(p, [0.141, 0.06, -0.03], [0.14, 0.125, -0.022], 0.058, 0.052),
     0.05,
   )
-  return Math.max(upper, 0.03 - p[1], p[1] - 0.142)
+  return smax(Math.max(upper, 0.03 - p[1]), p[1] - 0.146, 0.012)
 }
 function sole(pp) {
   const p = [Math.abs(pp[0]), pp[1], pp[2]]
   const flat = [p[0], 0.05, p[2]]
-  const plan = roundCone(flat, [0.142, 0.05, -0.036], [0.152, 0.05, 0.132], 0.068, 0.058)
+  const plan = roundCone(flat, [0.142, 0.05, -0.036], [0.153, 0.05, 0.14], 0.072, 0.063)
   const y = p[1] - 0.019 - Math.max(0, p[2] - 0.1) * 0.12
   const q = [Math.max(plan + 0.012, 0), Math.max(Math.abs(y) - 0.007, 0)]
   return Math.hypot(q[0], q[1]) - 0.012
@@ -325,24 +298,68 @@ function mesh(f, lo, hi, h) {
 }
 
 /* -------------------------------------------------------------------- skinning */
+const step = (x) => {
+  const t = clamp(x, 0, 1)
+  return t * t * (3 - 2 * t)
+}
+/** How far past a joint a point is, 0..1, across a band as wide as the limb is thick. */
+function past(p, joint, from, to, half) {
+  const a = sub(joint, from)
+  const b = sub(to, joint)
+  const ax = add(mul(a, 1 / len(a)), mul(b, 1 / len(b)))
+  return step(dot(sub(p, joint), mul(ax, 1 / len(ax))) / (2 * half) + 0.5)
+}
+/**
+ * Every blend is smooth and local, so the middle of a limb is perfectly rigid and only the
+ * joints bend.
+ */
 function weights(p) {
-  const d = parts(p)
-  let near = 0
-  for (let i = 1; i < d.length; i++) if (d[i] < d[near]) near = i
-  // Only a bone's direct relatives may share a vertex, so arms never drag the ribs around.
-  const ok = new Set([near, PARENT[near], ...PARENT.flatMap((q, i) => (q === near ? [i] : []))])
-  const w = d.map((x, i) => (ok.has(i) ? Math.exp(-(x - d[near]) / 0.02) : 0))
-  // The spine bends as one smooth curve: blend pelvis, spine and chest by height instead.
-  if (near <= 2) {
-    const y = p[1]
-    const s1 = clamp((y - 0.94) / 0.12, 0, 1)
-    const s2 = clamp((y - 1.07) / 0.13, 0, 1)
-    const sm = (x) => x * x * (3 - 2 * x)
-    const share = w[0] + w[1] + w[2]
-    w[0] = share * (1 - sm(s1))
-    w[1] = share * sm(s1) * (1 - sm(s2))
-    w[2] = share * sm(s2)
+  const w = new Array(16).fill(0)
+  const t = torso(p)
+  const trunk = smin(smin(t.pelvis, t.spine, 0.09), t.chest, 0.09)
+  const above = Math.min(headSdf(p), neckSdf(p))
+  const m_ = mirror(p)
+  // Distance to the trunk and to each limb; a limb claims what is closer to it than to the rest.
+  const d = {
+    trunk: Math.min(trunk, above),
+    aL: arm(armParts(p)),
+    aR: arm(armParts(m_)),
+    lL: leg(legParts(p)),
+    lR: leg(legParts(m_)),
   }
+  const claim = (id, band) => {
+    const rest = Math.min(...Object.entries(d).map(([k, v]) => (k === id ? 9 : v)))
+    return step(0.5 - (d[id] - rest) / band)
+  }
+  let left = 1
+  for (const [s, q, base] of [
+    ['L', p, 4],
+    ['R', m_, 7],
+  ]) {
+    const k = claim(`a${s}`, 0.075)
+    const fore = past(q, J.elbowL, J.shoulderL, J.wristL, 0.05)
+    const hand = past(q, J.wristL, J.elbowL, J.handL, 0.03)
+    w[base] += k * (1 - fore)
+    w[base + 1] += k * fore * (1 - hand)
+    w[base + 2] += k * fore * hand
+    left -= k
+    const m = claim(`l${s}`, 0.09) * step((0.96 - p[1]) / 0.14)
+    const shin = past(q, J.kneeL, J.hipL, J.ankleL, 0.065)
+    const foot = step((0.135 - p[1]) / 0.05)
+    const lb = s === 'L' ? 10 : 13
+    w[lb] += m * (1 - shin)
+    w[lb + 1] += m * shin * (1 - foot)
+    w[lb + 2] += m * shin * foot
+    left -= m
+  }
+  left = Math.max(0, left)
+  const head = step((p[1] - 1.395) / 0.1) * step(0.5 - (above - t.chest) / 0.06)
+  const s1 = step((p[1] - 0.93) / 0.14)
+  const s2 = step((p[1] - 1.06) / 0.15)
+  w[3] = left * head
+  w[2] = left * (1 - head) * s2
+  w[1] = left * (1 - head) * s1 * (1 - s2)
+  w[0] = left * (1 - head) * (1 - s1)
   const top = w
     .map((x, i) => [x, i])
     .sort((a, b) => b[0] - a[0])
@@ -401,7 +418,7 @@ function muscle(pp) {
 }
 
 /* ------------------------------------------------------------------- assemble */
-/* material: 0 skin, 1 kit (shorts, band), 2 shoe, 3 sole */
+/* material: 0 body (the shader paints the tank top on it), 1 shorts and band, 2 shoe, 3 sole */
 const out = { pos: [], nor: [], skin: [], w: [], mat: [], mus: [], tri: [] }
 function push(m, mat, bone) {
   const base = out.pos.length
@@ -413,19 +430,19 @@ function push(m, mat, bone) {
     out.skin.push(ws.map((x) => x[0]))
     out.w.push(ws.map((x) => x[1]))
     out.mat.push(mat)
-    out.mus.push(mat === 0 || mat === 1 ? muscle(p) : [0, 0])
+    out.mus.push(mat <= 1 ? muscle(p) : [0, 0])
   })
   for (const t of m.tri) out.tri.push(t.map((i) => i + base))
 }
 const t0 = Date.now()
 // The body stops inside the shoes, so skin never pokes through the soles.
 const bodyCut = (p) => Math.max(body(p), 0.07 - p[1])
-push(mesh(bodyCut, [-0.7, 0.03, -0.24], [0.7, 1.88, 0.26], 0.0165), 0)
-push(mesh(shorts, [-0.3, 0.62, -0.24], [0.3, 1.02, 0.22], 0.0125), 1)
-push(mesh(band, [-0.21, 1.64, -0.21], [0.21, 1.8, 0.22], 0.0095), 1, () => bi.head)
+push(mesh(bodyCut, [-0.7, 0.03, -0.24], [0.7, 1.93, 0.26], 0.0175), 0)
+push(mesh(shorts, [-0.3, 0.62, -0.24], [0.3, 1.02, 0.22], 0.0105), 1)
+push(mesh(band, [-0.24, 1.68, -0.24], [0.24, 1.87, 0.24], 0.0085), 1, () => bi.head)
 const foot = (p) => (p[0] > 0 ? bi.footL : bi.footR)
-push(mesh(shoe, [-0.25, 0, -0.14], [0.25, 0.17, 0.21], 0.0105), 2, foot)
-push(mesh(sole, [-0.26, -0.02, -0.15], [0.26, 0.07, 0.23], 0.0085), 3, foot)
+push(mesh(shoe, [-0.26, 0, -0.14], [0.26, 0.17, 0.23], 0.011), 2, foot)
+push(mesh(sole, [-0.26, -0.02, -0.15], [0.26, 0.07, 0.24], 0.0085), 3, foot)
 
 /* Joint balls keep elbows and knees full when a limb folds hard. */
 function ball(c, r, bone, seg = 14) {
@@ -448,8 +465,16 @@ function ball(c, r, bone, seg = 14) {
   push({ pos, nor, tri }, 0, () => bone)
 }
 for (const s of ['L', 'R']) {
-  ball(J[`elbow${s}`], 0.049, bi[`foreArm${s}`])
-  ball(J[`knee${s}`], 0.064, bi[`shin${s}`])
+  ball(J[`elbow${s}`], 0.051, bi[`foreArm${s}`])
+  ball(J[`knee${s}`], 0.066, bi[`shin${s}`])
+}
+
+/* Where the eyes sit: on the head's own surface, facing the way it faces. */
+function onHead(x, y) {
+  let z = 0.3
+  for (let i = 0; i < 60; i++) z -= headSdf([x, y, z]) * 0.9
+  const g = grad(headSdf, [x, y, z], 0.01)
+  return { p: [x, y, z], n: mul(g, 1 / len(g)) }
 }
 
 /* --------------------------------------------------------------------- binary */
@@ -465,6 +490,8 @@ const header = {
   parents: PARENT,
   joints: J,
   muscles: M,
+  eye: onHead(0.07, 1.65),
+  mouth: onHead(0, 1.588),
 }
 let head = JSON.stringify(header)
 while ((head.length + 4) % 4) head += ' '
@@ -477,7 +504,11 @@ o += buf.write(head, o, 'latin1')
 for (const p of out.pos) for (const x of p) o = buf.writeInt16LE(Math.round(x * S), o)
 for (const p of out.nor) for (const x of p) o = buf.writeInt8(clamp(Math.round(x * 127), -127, 127), o)
 for (const p of out.skin) for (const x of p) o = buf.writeUInt8(x, o)
-for (const p of out.w) for (const x of p) o = buf.writeUInt8(Math.round(x * 255), o)
+for (const p of out.w) {
+  const b = p.map((x) => Math.round(x * 255))
+  b[0] += 255 - b.reduce((x, y) => x + y, 0)
+  for (const x of b) o = buf.writeUInt8(x, o)
+}
 for (const x of out.mat) o = buf.writeUInt8(x, o)
 for (const [m, s] of out.mus) {
   o = buf.writeUInt8(m, o)
@@ -486,6 +517,7 @@ for (const [m, s] of out.mus) {
 if (o % 2) o++
 for (const t of out.tri) for (const x of t) o = buf.writeUInt16LE(x, o)
 if (N > 65535) throw new Error(`too many vertices for 16-bit indices: ${N}`)
+mkdirSync(join(here, '../public'), { recursive: true })
 const file = join(here, '../public/figure.bin')
 writeFileSync(file, buf.subarray(0, o))
 console.log(`figure.bin: ${N} vertices, ${T} triangles, ${(o / 1024).toFixed(0)} KB, ${Date.now() - t0} ms`)

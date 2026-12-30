@@ -1,0 +1,39 @@
+import { loadFigure } from '../../src/coach3d/figure'
+import { MOVES, type MoveId } from '../../src/coach3d/moves'
+import { CoachStage } from '../../src/coach3d/stage'
+
+/* Draws every movement at a few moments, for checking poses by eye. Driven by sheet.mjs. */
+const q = new URLSearchParams(location.search)
+const ids = (q.get('ids')?.split(',').filter(Boolean) ?? Object.keys(MOVES)) as MoveId[]
+const at = (q.get('at') ?? '0,0.25,0.45').split(',').map(Number)
+const look = (q.get('look') ?? 'form') as 'live' | 'form'
+const dark = q.get('dark') === '1'
+const w = Number(q.get('w') ?? 220)
+const h = Number(q.get('h') ?? 260)
+const cols = Number(q.get('cols') ?? 3)
+const yaw = q.get('yaw')
+
+const gl = document.getElementById('gl') as HTMLCanvasElement
+const sheet = document.getElementById('sheet') as HTMLCanvasElement
+const cw = w * at.length
+sheet.width = cw * cols
+sheet.height = Math.ceil(ids.length / cols) * h
+const ctx = sheet.getContext('2d') as CanvasRenderingContext2D
+ctx.fillStyle = dark ? '#000' : '#f4f4f6'
+ctx.fillRect(0, 0, sheet.width, sheet.height)
+
+const fig = await loadFigure('/figure.bin')
+const stage = new CoachStage(gl, fig, { look, dark, still: true })
+stage.renderer.setPixelRatio(1)
+stage.resize(w, h)
+ids.forEach((id, i) => {
+  stage.play(id, { cut: true, view: yaw ? { yaw: Number(yaw) } : undefined })
+  at.forEach((t, k) => {
+    stage.frame(t)
+    ctx.drawImage(gl, (i % cols) * cw + k * w, Math.floor(i / cols) * h, w, h)
+  })
+  ctx.fillStyle = dark ? '#fff' : '#000'
+  ctx.font = '500 13px system-ui'
+  ctx.fillText(id, (i % cols) * cw + 8, Math.floor(i / cols) * h + 18)
+})
+document.title = 'ready'

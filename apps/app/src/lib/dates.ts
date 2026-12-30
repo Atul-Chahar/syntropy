@@ -57,3 +57,33 @@ export function relDay(s: string, now: string = today()): string {
 
 export const fmt = (n: number, d = 0) =>
   n.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d })
+
+const WD_L = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const MON_L = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+export const weekdayName = (s: string) => WD_L[parseIso(s).getDay()]
+/** "Wednesday 30 December" */
+export const longDate = (s: string = today()) => {
+  const d = parseIso(s)
+  return `${WD_L[d.getDay()]} ${d.getDate()} ${MON_L[d.getMonth()]}`
+}
+/** "Today", "Yesterday", "Monday", then "12 Sep". */
+export const dayName = (s: string, now: string = today()) => {
+  const n = daysBetween(s, now)
+  if (n === 0) return 'Today'
+  if (n === 1) return 'Yesterday'
+  if (n === -1) return 'Tomorrow'
+  return Math.abs(n) < 7 ? weekdayName(s) : shortDate(s)
+}

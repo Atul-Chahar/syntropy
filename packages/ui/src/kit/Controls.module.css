@@ -1,0 +1,258 @@
+.seg {
+  position: relative;
+  display: flex;
+  padding: 3px;
+  border-radius: 21px;
+  background: var(--k-fill);
+}
+.segItem {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  border-radius: 19px;
+  padding: 0 10px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 580;
+  color: var(--k-ink-2);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 160ms;
+}
+.segItem[aria-pressed="true"] {
+  color: var(--k-ink);
+}
+.segItem span:last-child {
+  position: relative;
+}
+.thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--k-raised);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(var(--k-gutter) * -1);
+  padding: 0 var(--k-gutter);
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 540;
+  color: var(--k-ink);
+  background: var(--k-surface);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform var(--k-press),
+    background-color 160ms,
+    color 160ms;
+}
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.onRaised .chip {
+  background: var(--k-fill);
+}
+.chips .chip[aria-pressed="true"] {
+  background: var(--k-ink);
+  color: var(--k-ground);
+}
+.toggle {
+  flex-shrink: 0;
+  position: relative;
+  width: 54px;
+  height: 32px;
+  border: 0;
+  border-radius: 16px;
+  padding: 3px;
+  background: var(--k-fill-2);
+  cursor: pointer;
+  transition: background-color 200ms;
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.toggle span {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 260ms cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.toggle[aria-checked="true"] {
+  background: var(--k-green);
+}
+.toggle[aria-checked="true"] span {
+  transform: translateX(22px);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.field label {
+  font-size: 14.5px;
+  font-weight: 560;
+}
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--k-r-m);
+  padding: 0 16px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--k-ink);
+  background: var(--k-surface);
+  outline: none;
+  box-shadow: inset 0 0 0 0 var(--k-ink);
+  transition: box-shadow 140ms;
+}
+textarea.input {
+  padding: 14px 16px;
+  line-height: 1.42;
+  resize: none;
+}
+.input:focus {
+  box-shadow: inset 0 0 0 2px var(--k-ink);
+}
+.input::placeholder {
+  color: var(--k-ink-3);
+}
+.onRaised .input,
+.raised {
+  background: var(--k-fill);
+}
+.suffix {
+  position: absolute;
+  right: 16px;
+  color: var(--k-ink-2);
+  pointer-events: none;
+}
+.hint {
+  font-size: 13.5px;
+  color: var(--k-ink-2);
+}
+.error {
+  font-size: 13.5px;
+  color: var(--k-red);
+}
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.stepBtn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--k-ink);
+  background: var(--k-fill);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--k-press);
+}
+.stepBtn:active {
+  transform: scale(0.9);
+}
+.stepBtn:disabled {
+  opacity: 0.3;
+}
+.stepVal {
+  min-width: 62px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.dial {
+  position: relative;
+  height: 92px;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  overflow: hidden;
+  outline-offset: 4px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+.dialTrack {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  will-change: transform;
+}
+.tick {
+  position: absolute;
+  bottom: 28px;
+  width: 2px;
+  margin-left: -1px;
+  height: 18px;
+  border-radius: 1px;
+  background: var(--k-ink-3);
+  opacity: 0.45;
+}
+.tick[data-big="true"] {
+  height: 32px;
+  opacity: 0.9;
+}
+.tickLabel {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--k-ink-2);
+}
+.needle {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  width: 4px;
+  height: 50px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--k-coach);
+}

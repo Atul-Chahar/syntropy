@@ -46,10 +46,11 @@ export function Avatar({ size, style }: { size: number; style?: CSSProperties })
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        border: '1px solid rgba(255,255,255,0.12)',
-        background: 'linear-gradient(145deg, #2A332E, #171C19)',
-        fontSize: Math.round(size * 0.32),
-        fontWeight: 500,
+        background: 'var(--k-ink)',
+        color: 'var(--k-ground)',
+        fontSize: Math.round(size * 0.36),
+        fontWeight: 660,
+        letterSpacing: '-0.02em',
         ...style,
       }}
     >

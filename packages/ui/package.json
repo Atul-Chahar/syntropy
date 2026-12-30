@@ -11,6 +11,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",
+    "./kit": "./src/kit/index.ts",
+    "./kit.css": "./src/kit/kit.css",
     "./*": "./src/*.tsx"
   },
   "scripts": {

@@ -102,24 +102,34 @@ const armParts = (p) => ({
     // Deltoid cap and a hint of biceps.
     smin(
       ellipsoid(p, add(J.shoulderL, [0.022, 0.004, 0.004]), [0.074, 0.076, 0.073]),
-      ellipsoid(p, add(mul(add(J.shoulderL, J.elbowL), 0.5), [0.006, 0.006, 0.016]), [
-        0.056, 0.074, 0.056,
-      ]),
+      ellipsoid(
+        p,
+        add(mul(add(J.shoulderL, J.elbowL), 0.5), [0.006, 0.006, 0.016]),
+        [0.056, 0.074, 0.056],
+      ),
       0.05,
     ),
     0.05,
   ),
   fore: smin(
     roundCone(p, J.elbowL, J.wristL, 0.052, 0.041),
-    ellipsoid(p, add(mul(add(mul(J.elbowL, 2), J.wristL), 1 / 3), [0.004, 0, 0.004]), [
-      0.053, 0.07, 0.052,
-    ]),
+    ellipsoid(
+      p,
+      add(mul(add(mul(J.elbowL, 2), J.wristL), 1 / 3), [0.004, 0, 0.004]),
+      [0.053, 0.07, 0.052],
+    ),
     0.05,
   ),
   hand: smin(
     ellipsoid(p, J.handL, [0.058, 0.068, 0.062]),
     // Thumb.
-    roundCone(p, add(J.handL, [-0.018, 0.028, 0.036]), add(J.handL, [-0.016, -0.014, 0.07]), 0.023, 0.02),
+    roundCone(
+      p,
+      add(J.handL, [-0.018, 0.028, 0.036]),
+      add(J.handL, [-0.016, -0.014, 0.07]),
+      0.023,
+      0.02,
+    ),
     0.022,
   ),
 })
@@ -241,7 +251,8 @@ function mesh(f, lo, hi, h) {
   const v = new Float32Array(n[0] * n[1] * n[2])
   for (let k = 0; k < n[2]; k++)
     for (let j = 0; j < n[1]; j++)
-      for (let i = 0; i < n[0]; i++) v[at(i, j, k)] = f([lo[0] + i * h, lo[1] + j * h, lo[2] + k * h])
+      for (let i = 0; i < n[0]; i++)
+        v[at(i, j, k)] = f([lo[0] + i * h, lo[1] + j * h, lo[2] + k * h])
   const id = new Int32Array(v.length).fill(-1)
   const pos = []
   const nor = []
@@ -259,7 +270,10 @@ function mesh(f, lo, hi, h) {
         for (const [a, b] of E) {
           if (c[a] < 0 === c[b] < 0) continue
           const t = c[a] / (c[a] - c[b])
-          q = add(q, [0, 1, 2].map((d) => C[a][d] + (C[b][d] - C[a][d]) * t))
+          q = add(
+            q,
+            [0, 1, 2].map((d) => C[a][d] + (C[b][d] - C[a][d]) * t),
+          )
           m++
         }
         q = mul(q, 1 / m)
@@ -288,11 +302,29 @@ function mesh(f, lo, hi, h) {
       for (let i = 1; i < n[0] - 1; i++) {
         const s = v[at(i, j, k)] < 0
         if (s !== v[at(i + 1, j, k)] < 0)
-          quad(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], !s)
+          quad(
+            id[at(i, j - 1, k - 1)],
+            id[at(i, j, k - 1)],
+            id[at(i, j, k)],
+            id[at(i, j - 1, k)],
+            !s,
+          )
         if (s !== v[at(i, j + 1, k)] < 0)
-          quad(id[at(i - 1, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], id[at(i, j, k - 1)], !s)
+          quad(
+            id[at(i - 1, j, k - 1)],
+            id[at(i - 1, j, k)],
+            id[at(i, j, k)],
+            id[at(i, j, k - 1)],
+            !s,
+          )
         if (s !== v[at(i, j, k + 1)] < 0)
-          quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], !s)
+          quad(
+            id[at(i - 1, j - 1, k)],
+            id[at(i, j - 1, k)],
+            id[at(i, j, k)],
+            id[at(i - 1, j, k)],
+            !s,
+          )
       }
   return { pos, nor, tri }
 }
@@ -502,7 +534,8 @@ buf.writeUInt32LE(head.length, o)
 o += 4
 o += buf.write(head, o, 'latin1')
 for (const p of out.pos) for (const x of p) o = buf.writeInt16LE(Math.round(x * S), o)
-for (const p of out.nor) for (const x of p) o = buf.writeInt8(clamp(Math.round(x * 127), -127, 127), o)
+for (const p of out.nor)
+  for (const x of p) o = buf.writeInt8(clamp(Math.round(x * 127), -127, 127), o)
 for (const p of out.skin) for (const x of p) o = buf.writeUInt8(x, o)
 for (const p of out.w) {
   const b = p.map((x) => Math.round(x * 255))
@@ -520,4 +553,6 @@ if (N > 65535) throw new Error(`too many vertices for 16-bit indices: ${N}`)
 mkdirSync(join(here, '../public'), { recursive: true })
 const file = join(here, '../public/figure.bin')
 writeFileSync(file, buf.subarray(0, o))
-console.log(`figure.bin: ${N} vertices, ${T} triangles, ${(o / 1024).toFixed(0)} KB, ${Date.now() - t0} ms`)
+console.log(
+  `figure.bin: ${N} vertices, ${T} triangles, ${(o / 1024).toFixed(0)} KB, ${Date.now() - t0} ms`,
+)

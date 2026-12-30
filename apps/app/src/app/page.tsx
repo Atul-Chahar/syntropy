@@ -1,12 +1,12 @@
 'use client'
 
 import { Suspense } from 'react'
-import { HomeScreen } from '@/screens/home/Home'
+import { TodayScreen } from '@/screens/today/Today'
 
 export default function Page() {
   return (
     <Suspense>
-      <HomeScreen />
+      <TodayScreen />
     </Suspense>
   )
 }

@@ -104,6 +104,7 @@ export class CoachStage {
   private opts: StageOptions
   onRep?: (n: number) => void
   private reps = 0
+  private lit: Record<string, number> | null = null
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -111,7 +112,12 @@ export class CoachStage {
     opts: StageOptions = {},
   ) {
     this.opts = opts
-    this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' })
+    this.renderer = new WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'low-power',
+    })
     this.renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1))
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.toneMappingExposure = 1
@@ -120,7 +126,10 @@ export class CoachStage {
     this.rig = new Rig(fig)
 
     // Light: soft sky, a warm key from the upper left, a cool rim behind.
-    this.scene.add(new HemisphereLight('#ffffff', '#d8cfc9', 1.55), new AmbientLight('#ffffff', 0.35))
+    this.scene.add(
+      new HemisphereLight('#ffffff', '#d8cfc9', 1.55),
+      new AmbientLight('#ffffff', 0.35),
+    )
     const key = new DirectionalLight('#fff6ee', 2.1)
     key.position.set(1.6, 3.6, 2.6)
     key.castShadow = true
@@ -145,7 +154,24 @@ export class CoachStage {
 
     // Skin. Every bone hangs directly off the figure: the rig places each one itself.
     const rest: Record<string, Vector3> = {}
-    const at = ['pelvis', 'spine', 'chest', 'neck', 'shoulderL', 'elbowL', 'wristL', 'shoulderR', 'elbowR', 'wristR', 'hipL', 'kneeL', 'ankleL', 'hipR', 'kneeR', 'ankleR'] as const
+    const at = [
+      'pelvis',
+      'spine',
+      'chest',
+      'neck',
+      'shoulderL',
+      'elbowL',
+      'wristL',
+      'shoulderR',
+      'elbowR',
+      'wristR',
+      'hipL',
+      'kneeL',
+      'ankleL',
+      'hipR',
+      'kneeR',
+      'ankleR',
+    ] as const
     this.bones = fig.bones.map((name, i) => {
       const b = new Bone()
       b.name = name
@@ -255,19 +281,17 @@ totalEmissiveRadiance += diffuseColor.rgb * 0.06;`,
   private applyMuscles() {
     this.muscleTarget.fill(0)
     if (this.opts.look !== 'form') return
-    for (const m of this.move.muscles ?? []) {
+    const own = Object.fromEntries((this.move.muscles ?? []).map((m, k) => [m, k ? 0.62 : 1]))
+    for (const [m, v] of Object.entries(this.lit ?? own)) {
       const i = this.fig.muscles.indexOf(m)
-      if (i > 0) this.muscleTarget[i] = m === this.move.muscles?.[0] ? 1 : 0.62
+      if (i > 0) this.muscleTarget[i] = v
     }
   }
 
-  /** Light a given set of muscles instead of the movement's own. */
-  setMuscles(list: string[]) {
-    this.muscleTarget.fill(0)
-    list.forEach((m, k) => {
-      const i = this.fig.muscles.indexOf(m)
-      if (i > 0) this.muscleTarget[i] = k === 0 ? 1 : 0.62
-    })
+  /** Light a given set of muscles, 0..1 each, instead of the movement's own; null undoes it. */
+  setMuscles(map: Record<string, number> | null) {
+    this.lit = map
+    this.applyMuscles()
     this.kick()
   }
 
@@ -343,7 +367,8 @@ totalEmissiveRadiance += diffuseColor.rgb * 0.06;`,
       parent.add(o)
       return o
     }
-    const tube = (r: number, l: number, m = this.steel) => new Mesh(new CylinderGeometry(r, r, l, 18), m)
+    const tube = (r: number, l: number, m = this.steel) =>
+      new Mesh(new CylinderGeometry(r, r, l, 18), m)
     const plate = (r: number, w: number) => {
       const g = new Mesh(new CylinderGeometry(r, r, w, 40), this.ink)
       const hub = new Mesh(new CylinderGeometry(0.045, 0.045, w * 1.15, 20), this.steel)
@@ -399,7 +424,10 @@ totalEmissiveRadiance += diffuseColor.rgb * 0.06;`,
           const axis = p.axis === 'x' ? new Vector3(1, 0, 0) : Z
           this.updaters.push((s) => {
             g.position.copy(this.rig.grip(s, side))
-            const fore = new Vector3().copy(s.p[side === 'L' ? 6 : 9]).sub(s.p[side === 'L' ? 5 : 8]).normalize()
+            const fore = new Vector3()
+              .copy(s.p[side === 'L' ? 6 : 9])
+              .sub(s.p[side === 'L' ? 5 : 8])
+              .normalize()
             const a = axis.clone().addScaledVector(fore, -axis.dot(fore))
             if (a.lengthSq() < 0.05) a.set(1, 0, 0).addScaledVector(fore, -fore.x)
             g.quaternion.setFromUnitVectors(Y, a.normalize())
@@ -417,7 +445,10 @@ totalEmissiveRadiance += diffuseColor.rgb * 0.06;`,
           g.quaternion.copy(s.q[2])
         })
       } else if (p.k === 'pad') {
-        const m = new Mesh(new RoundedBoxGeometry(...p.size, 5, Math.min(0.045, Math.min(...p.size) / 2.05)), this.pad)
+        const m = new Mesh(
+          new RoundedBoxGeometry(...p.size, 5, Math.min(0.045, Math.min(...p.size) / 2.05)),
+          this.pad,
+        )
         m.position.set(...p.at)
         m.rotation.x = (p.tilt ?? 0) * D
         add(m)
@@ -425,7 +456,10 @@ totalEmissiveRadiance += diffuseColor.rgb * 0.06;`,
         const low = p.at[1] - p.size[1] / 2
         if (!p.tilt && low > 0.08 && p.size[1] < 0.2) {
           for (const s of [1, -1]) {
-            const l = new Mesh(new RoundedBoxGeometry(p.size[0] * 0.8, 0.035, 0.05, 3, 0.012), this.ink)
+            const l = new Mesh(
+              new RoundedBoxGeometry(p.size[0] * 0.8, 0.035, 0.05, 3, 0.012),
+              this.ink,
+            )
             l.position.set(p.at[0], 0.02, p.at[2] + s * p.size[2] * 0.34)
             const u = tube(0.022, low, this.ink)
             u.position.set(p.at[0], low / 2, p.at[2] + s * p.size[2] * 0.34)
@@ -489,7 +523,10 @@ totalEmissiveRadiance += diffuseColor.rgb * 0.06;`,
           const a = s.p[12].clone().add(s.p[15]).multiplyScalar(0.5)
           const d = a.clone().sub(k).normalize()
           const n = new Vector3(0, d.z, -d.y).normalize()
-          r.position.copy(k).addScaledVector(d, 0.31).addScaledVector(n, p.at === 'shin' ? 0.085 : -0.095)
+          r.position
+            .copy(k)
+            .addScaledVector(d, 0.31)
+            .addScaledVector(n, p.at === 'shin' ? 0.085 : -0.095)
         })
       } else if (p.k === 'sled') {
         const m = new Mesh(new RoundedBoxGeometry(0.62, 0.05, 0.5, 4, 0.02), this.ink)
@@ -507,7 +544,10 @@ totalEmissiveRadiance += diffuseColor.rgb * 0.06;`,
   }
 
   /* ----------------------------------------------------------------- acting */
-  play(id: MoveId, o: { cut?: boolean; speed?: number; view?: Partial<CoachStage['view']>; at?: number } = {}) {
+  play(
+    id: MoveId,
+    o: { cut?: boolean; speed?: number; view?: Partial<CoachStage['view']>; at?: number } = {},
+  ) {
     const same = id === this.id && this.blend === 1 && !o.cut
     this.speed = o.speed ?? 1
     if (!same) {
@@ -521,7 +561,16 @@ totalEmissiveRadiance += diffuseColor.rgb * 0.06;`,
       this.face = this.move.face ?? 'open'
       this.applyMuscles()
     }
-    this.viewTo = { yaw: 24, pitch: 5, y: 0.94, h: 2.05, z: 0, w: 1.2, ...this.move.view, ...o.view }
+    this.viewTo = {
+      yaw: 24,
+      pitch: 5,
+      y: 0.94,
+      h: 2.05,
+      z: 0,
+      w: 1.2,
+      ...this.move.view,
+      ...o.view,
+    }
     if (o.cut) this.view = { ...this.viewTo }
     this.kick()
   }

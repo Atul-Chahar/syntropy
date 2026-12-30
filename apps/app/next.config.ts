@@ -5,8 +5,11 @@ import type { NextConfig } from 'next'
 // Routes that need an id take it from the query string (/meal/review?id=…).
 const config: NextConfig = {
   output: 'export',
+  devIndicators: false,
   // GitHub Pages hosts the web demo under /syntropy/demo (set in .github/workflows/pages.yml).
   basePath: process.env.NEXT_BASE_PATH || undefined,
+  // Files from public/ that code fetches itself need the prefix too.
+  env: { NEXT_PUBLIC_BASE_PATH: process.env.NEXT_BASE_PATH ?? '' },
   trailingSlash: true,
   images: { unoptimized: true },
   reactStrictMode: true,

@@ -37,3 +37,37 @@ ids.forEach((id, i) => {
   ctx.fillText(id, (i % cols) * cw + 8, Math.floor(i / cols) * h + 18)
 })
 document.title = 'ready'
+
+/* One pose at a time on a transparent ground, for design boards: see cut.mjs. */
+Object.assign(window, {
+  cut(j: {
+    id: MoveId
+    at?: number
+    w: number
+    h: number
+    look?: 'live' | 'form'
+    dark?: boolean
+    view?: Record<string, number>
+    muscles?: Record<string, number>
+    shadow?: boolean
+  }) {
+    const c = document.createElement('canvas')
+    const s = new CoachStage(c, fig, {
+      look: j.look ?? 'live',
+      dark: j.dark,
+      still: true,
+      shadow: j.shadow,
+    })
+    s.renderer.setPixelRatio(2)
+    s.resize(j.w, j.h)
+    s.play(j.id, { cut: true, view: j.view })
+    if (j.muscles) s.setMuscles(j.muscles)
+    s.frame(j.at ?? 0)
+    s.frame(j.at ?? 0)
+    const url = c.toDataURL('image/png')
+    s.renderer.dispose()
+    s.renderer.forceContextLoss()
+    return url
+  },
+})
+document.title = 'ready to cut'

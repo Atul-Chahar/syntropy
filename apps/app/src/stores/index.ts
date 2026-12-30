@@ -6,6 +6,7 @@ import { useNutrition } from './nutrition'
 import { hydrateAll } from './persist'
 import { usePhotos } from './photos'
 import { firstName, initials, useProfile } from './profile'
+import { useRuns } from './runs'
 import { useSettings } from './settings'
 import { useTraining } from './training'
 import { useWater } from './water'
@@ -19,6 +20,7 @@ export const PERSISTED = [
   useCoach,
   useSettings,
   usePhotos,
+  useRuns,
 ]
 
 export const hydrateStores = () => hydrateAll(PERSISTED)
@@ -33,6 +35,7 @@ export {
   useNutrition,
   usePhotos,
   useProfile,
+  useRuns,
   useSettings,
   useTraining,
   useWater,

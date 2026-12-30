@@ -76,7 +76,10 @@ function lift(
 
 /* --------------------------------------------------------------- building blocks */
 const HANG: Limb = { u: [0.16, -1, 0.02], f: [0.05, -1, 0.2] }
-const stand = (x = 0.13, z = -0.01, out = 0): Limb => ({ at: [x, 0.095, z], pole: [0.18 + out, 0, 1] })
+const stand = (x = 0.13, z = -0.01, out = 0): Limb => ({
+  at: [x, 0.095, z],
+  pole: [0.18 + out, 0, 1],
+})
 const STAND: Pose = { hip: [0, 0.893, 0], arms: HANG, legs: stand(), feet: { out: 12 } }
 
 const lying = (y: number, z = 0): Pick<Pose, 'hip' | 'lean' | 'level'> => ({
@@ -217,7 +220,12 @@ const cheer: Move = {
     // Crouch, jump, land.
     const s = clamp(t / 0.3)
     const air = clamp((t - 0.3) / 0.45)
-    const y = t < 0.3 ? -0.11 * Math.sin(s * Math.PI * 0.5) : t < 0.75 ? 0.2 * Math.sin(air * Math.PI) : -0.07 * Math.sin(((t - 0.75) / 0.25) * Math.PI)
+    const y =
+      t < 0.3
+        ? -0.11 * Math.sin(s * Math.PI * 0.5)
+        : t < 0.75
+          ? 0.2 * Math.sin(air * Math.PI)
+          : -0.07 * Math.sin(((t - 0.75) / 0.25) * Math.PI)
     const up = t < 0.3 ? 0.55 : 1
     const fly = Math.max(0, y)
     const tuck = 0.35 * fly
@@ -331,8 +339,12 @@ function gait(o: {
     const k = (p - st) / (1 - st)
     const e = 0.5 - 0.5 * Math.cos(k * Math.PI)
     const z = S * (-0.56 + 0.98 * e)
-    const y = 0.17 * (1 - k) * (1 - k) + 0.095 * (1 - (1 - k) * (1 - k)) + o.knee * Math.sin(k ** 0.8 * Math.PI)
-    const heel = 42 * (1 - k) ** 1.2 + 34 * Math.sin(k * Math.PI) * (o.arm === 'run' ? 1 : 0.35) - 12 * k
+    const y =
+      0.17 * (1 - k) * (1 - k) +
+      0.095 * (1 - (1 - k) * (1 - k)) +
+      o.knee * Math.sin(k ** 0.8 * Math.PI)
+    const heel =
+      42 * (1 - k) ** 1.2 + 34 * Math.sin(k * Math.PI) * (o.arm === 'run' ? 1 : 0.35) - 12 * k
     return { l: { at: [x, y, z], pole: [0.05, 0.1, 1] }, heel }
   }
   return (t) => {
@@ -340,9 +352,14 @@ function gait(o: {
     const b = leg(t + 0.5)
     const sw = Math.cos(t * TAU)
     const arm = (s: number): Limb => {
-      if (o.arm === 'carry') return { u: [0.12, -1, 0.02 + 0.04 * s], f: [0.03, -1, 0.04 + 0.05 * s], on: 'world' }
+      if (o.arm === 'carry')
+        return { u: [0.12, -1, 0.02 + 0.04 * s], f: [0.03, -1, 0.04 + 0.05 * s], on: 'world' }
       if (o.arm === 'walk') return { u: [0.14, -1, 0.42 * s], f: [0.02, -1, 0.35 + 0.42 * s] }
-      return { u: [0.24, -0.9, 0.78 * s - 0.24], f: [-0.2 - 0.12 * s, 0.32 + 0.42 * s, 0.9], pole: [0.3, -0.5, -1] }
+      return {
+        u: [0.24, -0.9, 0.78 * s - 0.24],
+        f: [-0.2 - 0.12 * s, 0.32 + 0.42 * s, 0.9],
+        pole: [0.3, -0.5, -1],
+      }
     }
     return {
       hip: [0, o.hipY + o.bob * Math.cos((t * 2 + (o.arm === 'run' ? 0.3 : 0.05)) * TAU), 0],
@@ -369,7 +386,15 @@ const run: Move = {
 const walk: Move = {
   dur: 1.1,
   view: { yaw: 55, y: 0.9, h: 2.0 },
-  pose: gait({ dur: 1.1, stride: 0.58, knee: 0.055, lean: 2, bob: 0.012, hipY: 0.872, arm: 'walk' }),
+  pose: gait({
+    dur: 1.1,
+    stride: 0.58,
+    knee: 0.055,
+    lean: 2,
+    bob: 0.012,
+    hipY: 0.872,
+    arm: 'walk',
+  }),
 }
 
 /* ----------------------------------------------------------------------- legs */
@@ -377,8 +402,23 @@ const squatStance: Limb = { at: [0.185, 0.095, -0.02], pole: [0.5, 0, 1] }
 const SIDE = { yaw: 52, y: 0.92, h: 2.05, w: 1.75 }
 const onBack: Limb = { at: [0.36, 1.385, -0.125], on: 'chest', pole: [0.25, -1, -0.45] }
 const squat = lift(
-  { hip: [0, 0.878, -0.01], lean: 5, level: 0.8, arms: onBack, legs: squatStance, feet: { out: 22 } },
-  { hip: [0, 0.475, -0.185], lean: 42, bend: -5, level: 0.8, arms: onBack, legs: squatStance, feet: { out: 22 } },
+  {
+    hip: [0, 0.878, -0.01],
+    lean: 5,
+    level: 0.8,
+    arms: onBack,
+    legs: squatStance,
+    feet: { out: 22 },
+  },
+  {
+    hip: [0, 0.475, -0.185],
+    lean: 42,
+    bend: -5,
+    level: 0.8,
+    arms: onBack,
+    legs: squatStance,
+    feet: { out: 22 },
+  },
   [1.7, 0.25, 1.1, 0.5],
   {
     props: [{ k: 'barOn', at: [0, 1.385, -0.135], plates: 2 }],
@@ -387,40 +427,138 @@ const squat = lift(
   },
 )
 const goblet = lift(
-  { hip: [0, 0.878, 0], lean: 3, level: 0.8, arms: { at: [0.05, 1.19, 0.21], on: 'chest', pole: [0.5, -1, 0] }, legs: squatStance, feet: { out: 22 } },
-  { hip: [0, 0.46, -0.15], lean: 27, bend: -3, level: 0.8, arms: { at: [0.05, 1.19, 0.21], on: 'chest', pole: [0.35, -1, 0.1] }, legs: squatStance, feet: { out: 22 } },
+  {
+    hip: [0, 0.878, 0],
+    lean: 3,
+    level: 0.8,
+    arms: { at: [0.05, 1.19, 0.21], on: 'chest', pole: [0.5, -1, 0] },
+    legs: squatStance,
+    feet: { out: 22 },
+  },
+  {
+    hip: [0, 0.46, -0.15],
+    lean: 27,
+    bend: -3,
+    level: 0.8,
+    arms: { at: [0.05, 1.19, 0.21], on: 'chest', pole: [0.35, -1, 0.1] },
+    legs: squatStance,
+    feet: { out: 22 },
+  },
   [1.6, 0.25, 1, 0.5],
   { props: [{ k: 'kettlebell' }], muscles: ['quadriceps', 'gluteal', 'adductors'], view: SIDE },
 )
 const airSquat = lift(
-  { hip: [0, 0.885, 0], lean: 2, level: 0.8, arms: { u: [0.2, -1, 0.05], f: [0.05, -1, 0.2], on: 'world' }, legs: squatStance, feet: { out: 22 } },
-  { hip: [0, 0.47, -0.18], lean: 36, bend: -4, level: 0.8, arms: { u: [0.16, 0.02, 1], f: [0.02, 0.05, 1], on: 'world' }, legs: squatStance, feet: { out: 22 } },
+  {
+    hip: [0, 0.885, 0],
+    lean: 2,
+    level: 0.8,
+    arms: { u: [0.2, -1, 0.05], f: [0.05, -1, 0.2], on: 'world' },
+    legs: squatStance,
+    feet: { out: 22 },
+  },
+  {
+    hip: [0, 0.47, -0.18],
+    lean: 36,
+    bend: -4,
+    level: 0.8,
+    arms: { u: [0.16, 0.02, 1], f: [0.02, 0.05, 1], on: 'world' },
+    legs: squatStance,
+    feet: { out: 22 },
+  },
   [1.4, 0.2, 0.9, 0.4],
   { muscles: ['quadriceps', 'gluteal', 'adductors'], view: SIDE },
 )
 const hingeLeg: Limb = { at: [0.12, 0.095, -0.035], pole: [0.12, 0, 1] }
 const DOWN: Limb = { u: [0.06, -1, 0], f: [0.02, -1, 0.02], on: 'world' }
 const deadlift = lift(
-  { hip: [0, 0.888, 0.01], lean: -1, level: 0.85, arms: { at: [0.215, 0.775, 0.125], pole: [0.4, 0, -1] }, legs: hingeLeg },
-  { hip: [0, 0.615, -0.235], lean: 60, bend: 2, level: 0.55, arms: { at: [0.215, 0.232, 0.075], pole: [0.4, 0, -1] }, legs: hingeLeg },
+  {
+    hip: [0, 0.888, 0.01],
+    lean: -1,
+    level: 0.85,
+    arms: { at: [0.215, 0.775, 0.125], pole: [0.4, 0, -1] },
+    legs: hingeLeg,
+  },
+  {
+    hip: [0, 0.615, -0.235],
+    lean: 60,
+    bend: 2,
+    level: 0.55,
+    arms: { at: [0.215, 0.232, 0.075], pole: [0.4, 0, -1] },
+    legs: hingeLeg,
+  },
   [1.4, 0.35, 1.2, 0.6],
-  { props: [{ k: 'bar', plates: 2 }], muscles: ['gluteal', 'hamstring', 'lower-back', 'trapezius'], view: SIDE },
+  {
+    props: [{ k: 'bar', plates: 2 }],
+    muscles: ['gluteal', 'hamstring', 'lower-back', 'trapezius'],
+    view: SIDE,
+  },
 )
 const rdl = lift(
-  { hip: [0, 0.888, 0.01], lean: -1, level: 0.8, arms: { at: [0.215, 0.775, 0.125], pole: [0.4, 0, -1] }, legs: hingeLeg },
-  { hip: [0, 0.8, -0.245], lean: 72, bend: 1, level: 0.45, arms: { at: [0.215, 0.44, 0.05], pole: [0.4, 0, -1] }, legs: hingeLeg },
+  {
+    hip: [0, 0.888, 0.01],
+    lean: -1,
+    level: 0.8,
+    arms: { at: [0.215, 0.775, 0.125], pole: [0.4, 0, -1] },
+    legs: hingeLeg,
+  },
+  {
+    hip: [0, 0.8, -0.245],
+    lean: 72,
+    bend: 1,
+    level: 0.45,
+    arms: { at: [0.215, 0.44, 0.05], pole: [0.4, 0, -1] },
+    legs: hingeLeg,
+  },
   [1.8, 0.2, 1.1, 0.5],
   { props: [{ k: 'bar', plates: 1 }], muscles: ['hamstring', 'gluteal', 'lower-back'], view: SIDE },
 )
 const lunge = lift(
-  { hip: [0, 0.84, -0.02], lean: 3, level: 0.9, arms: DOWN, legs: [{ at: [0.095, 0.095, 0.3], pole: [0.08, 0, 1] }, { at: [0.095, 0.16, -0.42], pole: [0.05, 0, 1] }], feet: [{ out: 4 }, { heel: 42, out: 2 }] },
-  { hip: [0, 0.505, -0.03], lean: 7, level: 0.9, arms: DOWN, legs: [{ at: [0.095, 0.095, 0.3], pole: [0.08, 0, 1] }, { at: [0.095, 0.18, -0.42], pole: [0.05, -0.2, 1] }], feet: [{ out: 4 }, { heel: 58, out: 2 }] },
+  {
+    hip: [0, 0.84, -0.02],
+    lean: 3,
+    level: 0.9,
+    arms: DOWN,
+    legs: [
+      { at: [0.095, 0.095, 0.3], pole: [0.08, 0, 1] },
+      { at: [0.095, 0.16, -0.42], pole: [0.05, 0, 1] },
+    ],
+    feet: [{ out: 4 }, { heel: 42, out: 2 }],
+  },
+  {
+    hip: [0, 0.505, -0.03],
+    lean: 7,
+    level: 0.9,
+    arms: DOWN,
+    legs: [
+      { at: [0.095, 0.095, 0.3], pole: [0.08, 0, 1] },
+      { at: [0.095, 0.18, -0.42], pole: [0.05, -0.2, 1] },
+    ],
+    feet: [{ out: 4 }, { heel: 58, out: 2 }],
+  },
   [1.4, 0.2, 1, 0.45],
-  { props: [{ k: 'dumbbells', axis: 'z' }], muscles: ['quadriceps', 'gluteal'], view: { yaw: 62, y: 0.88, h: 2.05 } },
+  {
+    props: [{ k: 'dumbbells', axis: 'z' }],
+    muscles: ['quadriceps', 'gluteal'],
+    view: { yaw: 62, y: 0.88, h: 2.05 },
+  },
 )
 const legPress = lift(
-  { hip: [0, 0.42, -0.42], lean: -48, level: 0.35, arms: { at: [0.27, 0.36, -0.3], pole: [0.6, 0, -1] }, legs: { at: [0.15, 0.93, 0.13], pole: [0.25, 1, 0] }, feet: { heel: -78, out: 10 } },
-  { hip: [0, 0.42, -0.42], lean: -48, level: 0.35, arms: { at: [0.27, 0.36, -0.3], pole: [0.6, 0, -1] }, legs: { at: [0.17, 0.74, -0.07], pole: [0.55, 1, -0.4] }, feet: { heel: -70, out: 14 } },
+  {
+    hip: [0, 0.42, -0.42],
+    lean: -48,
+    level: 0.35,
+    arms: { at: [0.27, 0.36, -0.3], pole: [0.6, 0, -1] },
+    legs: { at: [0.15, 0.93, 0.13], pole: [0.25, 1, 0] },
+    feet: { heel: -78, out: 10 },
+  },
+  {
+    hip: [0, 0.42, -0.42],
+    lean: -48,
+    level: 0.35,
+    arms: { at: [0.27, 0.36, -0.3], pole: [0.6, 0, -1] },
+    legs: { at: [0.17, 0.74, -0.07], pole: [0.55, 1, -0.4] },
+    feet: { heel: -70, out: 14 },
+  },
   [1.6, 0.2, 1.1, 0.4],
   {
     props: [
@@ -434,8 +572,22 @@ const legPress = lift(
 )
 const SEAT: Limb = { at: [0.25, 0.5, -0.06], pole: [0.7, 0, -1] }
 const legExt = lift(
-  { hip: [0, 0.6, -0.12], lean: -8, level: 0.8, arms: SEAT, legs: { u: [0.16, -0.02, 1], f: [0.0, -1, -0.12], on: 'world' }, feet: { heel: -8, out: 4 } },
-  { hip: [0, 0.6, -0.12], lean: -8, level: 0.8, arms: SEAT, legs: { u: [0.16, 0.02, 1], f: [0.02, -0.02, 1], on: 'world' }, feet: { heel: -78, out: 4 } },
+  {
+    hip: [0, 0.6, -0.12],
+    lean: -8,
+    level: 0.8,
+    arms: SEAT,
+    legs: { u: [0.16, -0.02, 1], f: [0.0, -1, -0.12], on: 'world' },
+    feet: { heel: -8, out: 4 },
+  },
+  {
+    hip: [0, 0.6, -0.12],
+    lean: -8,
+    level: 0.8,
+    arms: SEAT,
+    legs: { u: [0.16, 0.02, 1], f: [0.02, -0.02, 1], on: 'world' },
+    feet: { heel: -78, out: 4 },
+  },
   [1, 0.5, 1.5, 0.4],
   {
     props: [
@@ -448,8 +600,22 @@ const legExt = lift(
   },
 )
 const hamCurl = lift(
-  { hip: [0, 0.6, -0.12], lean: -10, level: 0.8, arms: SEAT, legs: { u: [0.16, 0.03, 1], f: [0.02, -0.1, 1], on: 'world' }, feet: { heel: -72, out: 4 } },
-  { hip: [0, 0.6, -0.12], lean: -10, level: 0.8, arms: SEAT, legs: { u: [0.16, 0.03, 1], f: [0.0, -1, -0.42], on: 'world' }, feet: { heel: 14, out: 4 } },
+  {
+    hip: [0, 0.6, -0.12],
+    lean: -10,
+    level: 0.8,
+    arms: SEAT,
+    legs: { u: [0.16, 0.03, 1], f: [0.02, -0.1, 1], on: 'world' },
+    feet: { heel: -72, out: 4 },
+  },
+  {
+    hip: [0, 0.6, -0.12],
+    lean: -10,
+    level: 0.8,
+    arms: SEAT,
+    legs: { u: [0.16, 0.03, 1], f: [0.0, -1, -0.42], on: 'world' },
+    feet: { heel: 14, out: 4 },
+  },
   [1, 0.4, 1.6, 0.3],
   {
     props: [
@@ -462,8 +628,23 @@ const hamCurl = lift(
   },
 )
 const hipThrust = lift(
-  { hip: [0, 0.27, 0.02], lean: -44, bend: 8, level: 0.55, arms: { at: [0.28, 0.45, 0.13], pole: [1, 0, -0.6] }, legs: { at: [0.15, 0.095, 0.5], pole: [0.25, 1, 0.2] }, feet: { out: 12 } },
-  { hip: [0, 0.49, 0.045], lean: -88, level: 0.42, arms: { at: [0.28, 0.64, 0.08], pole: [1, 0, -0.6] }, legs: { at: [0.15, 0.095, 0.5], pole: [0.25, 1, 0.2] }, feet: { out: 12 } },
+  {
+    hip: [0, 0.27, 0.02],
+    lean: -44,
+    bend: 8,
+    level: 0.55,
+    arms: { at: [0.28, 0.45, 0.13], pole: [1, 0, -0.6] },
+    legs: { at: [0.15, 0.095, 0.5], pole: [0.25, 1, 0.2] },
+    feet: { out: 12 },
+  },
+  {
+    hip: [0, 0.49, 0.045],
+    lean: -88,
+    level: 0.42,
+    arms: { at: [0.28, 0.64, 0.08], pole: [1, 0, -0.6] },
+    legs: { at: [0.15, 0.095, 0.5], pole: [0.25, 1, 0.2] },
+    feet: { out: 12 },
+  },
   [0.9, 0.7, 1.2, 0.3],
   {
     props: [
@@ -476,14 +657,26 @@ const hipThrust = lift(
 )
 const calf = lift(
   { hip: [0, 0.885, 0], arms: DOWN, legs: stand(0.11, 0), feet: { out: 6 } },
-  { hip: [0, 0.975, 0.035], arms: DOWN, legs: { at: [0.11, 0.185, 0.03], pole: [0.1, 0, 1] }, feet: { heel: 46, out: 6 } },
+  {
+    hip: [0, 0.975, 0.035],
+    arms: DOWN,
+    legs: { at: [0.11, 0.185, 0.03], pole: [0.1, 0, 1] },
+    feet: { heel: 46, out: 6 },
+  },
   [0.8, 0.6, 1.2, 0.3],
-  { props: [{ k: 'dumbbells', axis: 'z' }], muscles: ['calves'], view: { yaw: 58, y: 0.95, h: 2.1 } },
+  {
+    props: [{ k: 'dumbbells', axis: 'z' }],
+    muscles: ['calves'],
+    view: { yaw: 58, y: 0.95, h: 2.1 },
+  },
 )
 
 /* ----------------------------------------------------------------------- push */
 const BENCH_Y = 0.56
-const benchFeet = { legs: { at: [0.25, 0.095, 0.38] as V3, pole: [0.35, 1, 0.55] as V3 }, feet: { out: 14 } }
+const benchFeet = {
+  legs: { at: [0.25, 0.095, 0.38] as V3, pole: [0.35, 1, 0.55] as V3 },
+  feet: { out: 14 },
+}
 const BENCH: Prop = { k: 'pad', at: [0, 0.39, -0.36], size: [0.3, 0.1, 1.25] }
 const LIE = { yaw: 58, pitch: 14, y: 0.6, h: 1.5, z: -0.24, w: 2.05 }
 const bench = lift(
@@ -496,12 +689,26 @@ const dbBench = lift(
   { ...lying(BENCH_Y), arms: { at: [0.2, 1.14, -0.45], pole: [1, -0.3, 0.45] }, ...benchFeet },
   { ...lying(BENCH_Y), arms: { at: [0.4, 0.73, -0.36], pole: [1, -0.6, 0.4] }, ...benchFeet },
   [1.5, 0.25, 1, 0.5],
-  { props: [BENCH, { k: 'dumbbells', axis: 'x' }], muscles: ['chest', 'triceps', 'deltoids'], view: LIE },
+  {
+    props: [BENCH, { k: 'dumbbells', axis: 'x' }],
+    muscles: ['chest', 'triceps', 'deltoids'],
+    view: LIE,
+  },
 )
 const inc = { hip: [0, 0.545, -0.06] as V3, lean: -55, level: 0.25 }
 const incline = lift(
-  { ...inc, arms: { at: [0.22, 1.36, -0.24], pole: [1, -0.6, 0.2] }, legs: { at: [0.24, 0.095, 0.4], pole: [0.35, 1, 0.55] }, feet: { out: 14 } },
-  { ...inc, arms: { at: [0.39, 0.97, -0.2], pole: [1, -0.9, 0.1] }, legs: { at: [0.24, 0.095, 0.4], pole: [0.35, 1, 0.55] }, feet: { out: 14 } },
+  {
+    ...inc,
+    arms: { at: [0.22, 1.36, -0.24], pole: [1, -0.6, 0.2] },
+    legs: { at: [0.24, 0.095, 0.4], pole: [0.35, 1, 0.55] },
+    feet: { out: 14 },
+  },
+  {
+    ...inc,
+    arms: { at: [0.39, 0.97, -0.2], pole: [1, -0.9, 0.1] },
+    legs: { at: [0.24, 0.095, 0.4], pole: [0.35, 1, 0.55] },
+    feet: { out: 14 },
+  },
   [1.5, 0.25, 1, 0.5],
   {
     props: [
@@ -514,16 +721,50 @@ const incline = lift(
   },
 )
 const pushup = lift(
-  { hip: [0, 0.5, -0.2], lean: 72, level: 0.45, arms: { at: [0.27, 0.06, 0.28], pole: [0.8, 0.2, -1] }, legs: { at: [0.09, 0.155, -0.94], pole: [0, -1, 0.2] }, feet: { heel: 82, out: 0 } },
-  { hip: [0, 0.245, -0.2], lean: 86, level: 0.4, arms: { at: [0.27, 0.06, 0.28], pole: [0.9, 0.4, -1] }, legs: { at: [0.09, 0.14, -0.95], pole: [0, -1, 0.2] }, feet: { heel: 82, out: 0 } },
+  {
+    hip: [0, 0.5, -0.2],
+    lean: 72,
+    level: 0.45,
+    arms: { at: [0.27, 0.06, 0.28], pole: [0.8, 0.2, -1] },
+    legs: { at: [0.09, 0.155, -0.94], pole: [0, -1, 0.2] },
+    feet: { heel: 82, out: 0 },
+  },
+  {
+    hip: [0, 0.245, -0.2],
+    lean: 86,
+    level: 0.4,
+    arms: { at: [0.27, 0.06, 0.28], pole: [0.9, 0.4, -1] },
+    legs: { at: [0.09, 0.14, -0.95], pole: [0, -1, 0.2] },
+    feet: { heel: 82, out: 0 },
+  },
   [1.2, 0.2, 0.9, 0.35],
-  { muscles: ['chest', 'triceps', 'deltoids', 'abs'], view: { yaw: 60, pitch: 11, y: 0.38, h: 1.2, z: -0.2, w: 2.15 } },
+  {
+    muscles: ['chest', 'triceps', 'deltoids', 'abs'],
+    view: { yaw: 60, pitch: 11, y: 0.38, h: 1.2, z: -0.2, w: 2.15 },
+  },
 )
 const press = lift(
-  { hip: [0, 0.888, 0], level: 0.8, arms: { at: [0.27, 1.4, 0.13], pole: [0.5, -1, 0.1] }, legs: stand(0.15), feet: { out: 14 } },
-  { hip: [0, 0.888, 0.015], bend: -2, level: 0.8, arms: { at: [0.27, 1.98, 0.0], pole: [1, -0.3, 0.4] }, legs: stand(0.15), feet: { out: 14 } },
+  {
+    hip: [0, 0.888, 0],
+    level: 0.8,
+    arms: { at: [0.27, 1.4, 0.13], pole: [0.5, -1, 0.1] },
+    legs: stand(0.15),
+    feet: { out: 14 },
+  },
+  {
+    hip: [0, 0.888, 0.015],
+    bend: -2,
+    level: 0.8,
+    arms: { at: [0.27, 1.98, 0.0], pole: [1, -0.3, 0.4] },
+    legs: stand(0.15),
+    feet: { out: 14 },
+  },
   [1, 0.4, 1.4, 0.35],
-  { props: [{ k: 'bar', plates: 1 }], muscles: ['deltoids', 'triceps', 'trapezius'], view: { yaw: 40, y: 1.1, h: 2.45, w: 1.6 } },
+  {
+    props: [{ k: 'bar', plates: 1 }],
+    muscles: ['deltoids', 'triceps', 'trapezius'],
+    view: { yaw: 40, y: 1.1, h: 2.45, w: 1.6 },
+  },
 )
 // The bar travels around the face, not through it.
 const pressPath = press.pose
@@ -531,42 +772,130 @@ press.pose = (t) => {
   const p = pressPath(t)
   const arm = (Array.isArray(p.arms) ? p.arms[0] : p.arms) as { at: V3; pole?: V3 }
   const k = (arm.at[1] - 1.4) / 0.58
-  const at: V3 = [arm.at[0], arm.at[1], arm.at[2] + 0.17 * Math.sin(Math.min(1, k * 1.25) * Math.PI) ** 0.8]
+  const at: V3 = [
+    arm.at[0],
+    arm.at[1],
+    arm.at[2] + 0.17 * Math.sin(Math.min(1, k * 1.25) * Math.PI) ** 0.8,
+  ]
   return { ...p, nod: -6 * Math.sin(k * Math.PI), arms: { at, pole: arm.pole } }
 }
 const dbPress = lift(
-  { hip: [0, 0.888, 0], level: 0.8, arms: { at: [0.34, 1.44, 0.05], pole: [0.6, -1, 0.1] }, legs: stand(0.15), feet: { out: 14 } },
-  { hip: [0, 0.888, 0.01], bend: -2, level: 0.8, arms: { at: [0.245, 1.96, 0.0], pole: [1, -0.3, 0.3] }, legs: stand(0.15), feet: { out: 14 } },
+  {
+    hip: [0, 0.888, 0],
+    level: 0.8,
+    arms: { at: [0.34, 1.44, 0.05], pole: [0.6, -1, 0.1] },
+    legs: stand(0.15),
+    feet: { out: 14 },
+  },
+  {
+    hip: [0, 0.888, 0.01],
+    bend: -2,
+    level: 0.8,
+    arms: { at: [0.245, 1.96, 0.0], pole: [1, -0.3, 0.3] },
+    legs: stand(0.15),
+    feet: { out: 14 },
+  },
   [1, 0.4, 1.4, 0.35],
-  { props: [{ k: 'dumbbells', axis: 'x' }], muscles: ['deltoids', 'triceps', 'trapezius'], view: { yaw: 32, y: 1.1, h: 2.45 } },
+  {
+    props: [{ k: 'dumbbells', axis: 'x' }],
+    muscles: ['deltoids', 'triceps', 'trapezius'],
+    view: { yaw: 32, y: 1.1, h: 2.45 },
+  },
 )
 const dip = lift(
-  { hip: [0, 1.06, -0.05], lean: 12, level: 0.8, arms: { at: [0.28, 0.98, 0.0], pole: [0.25, 0.1, -1] }, legs: { u: [0.05, -1, -0.1], f: [0.02, -0.5, -0.85], on: 'world' }, feet: { heel: 50, out: 0 } },
-  { hip: [0, 0.76, -0.1], lean: 24, level: 0.8, arms: { at: [0.28, 0.98, 0.0], pole: [0.25, 0.3, -1] }, legs: { u: [0.05, -1, 0.05], f: [0.02, -0.4, -0.9], on: 'world' }, feet: { heel: 60, out: 0 } },
+  {
+    hip: [0, 1.06, -0.05],
+    lean: 12,
+    level: 0.8,
+    arms: { at: [0.28, 0.98, 0.0], pole: [0.25, 0.1, -1] },
+    legs: { u: [0.05, -1, -0.1], f: [0.02, -0.5, -0.85], on: 'world' },
+    feet: { heel: 50, out: 0 },
+  },
+  {
+    hip: [0, 0.76, -0.1],
+    lean: 24,
+    level: 0.8,
+    arms: { at: [0.28, 0.98, 0.0], pole: [0.25, 0.3, -1] },
+    legs: { u: [0.05, -1, 0.05], f: [0.02, -0.4, -0.9], on: 'world' },
+    feet: { heel: 60, out: 0 },
+  },
   [1.3, 0.2, 1, 0.35],
-  { props: [{ k: 'rails', y: 0.955, x: 0.28 }], muscles: ['chest', 'triceps', 'deltoids'], view: { yaw: 50, y: 1.0, h: 2.35 } },
+  {
+    props: [{ k: 'rails', y: 0.955, x: 0.28 }],
+    muscles: ['chest', 'triceps', 'deltoids'],
+    view: { yaw: 50, y: 1.0, h: 2.35 },
+  },
 )
 const fly = lift(
   { ...lying(BENCH_Y), arms: { at: [0.12, 1.14, -0.44], pole: [1, 0, 0] }, ...benchFeet },
   { ...lying(BENCH_Y), arms: { at: [0.72, 0.72, -0.42], pole: [0.2, -1, 0.1] }, ...benchFeet },
   [1.7, 0.2, 1.2, 0.35],
-  { props: [BENCH, { k: 'dumbbells', axis: 'z' }], muscles: ['chest', 'deltoids'], view: { ...LIE, yaw: 38 } },
+  {
+    props: [BENCH, { k: 'dumbbells', axis: 'z' }],
+    muscles: ['chest', 'deltoids'],
+    view: { ...LIE, yaw: 38 },
+  },
 )
 const lateral = lift(
-  { hip: [0, 0.888, 0], lean: 3, level: 0.9, arms: { u: [0.2, -1, 0.06], f: [0.12, -1, 0.16] }, legs: stand(0.14), feet: { out: 12 } },
-  { hip: [0, 0.888, 0], lean: 3, level: 0.9, arms: { u: [1, 0.0, 0.16], f: [1, -0.04, 0.34] }, legs: stand(0.14), feet: { out: 12 } },
+  {
+    hip: [0, 0.888, 0],
+    lean: 3,
+    level: 0.9,
+    arms: { u: [0.2, -1, 0.06], f: [0.12, -1, 0.16] },
+    legs: stand(0.14),
+    feet: { out: 12 },
+  },
+  {
+    hip: [0, 0.888, 0],
+    lean: 3,
+    level: 0.9,
+    arms: { u: [1, 0.0, 0.16], f: [1, -0.04, 0.34] },
+    legs: stand(0.14),
+    feet: { out: 12 },
+  },
   [1, 0.3, 1.5, 0.3],
-  { props: [{ k: 'dumbbells', axis: 'z' }], muscles: ['deltoids'], view: { yaw: 16, y: 0.95, h: 2.1, w: 1.75 } },
+  {
+    props: [{ k: 'dumbbells', axis: 'z' }],
+    muscles: ['deltoids'],
+    view: { yaw: 16, y: 0.95, h: 2.1, w: 1.75 },
+  },
 )
 const pushdown = lift(
-  { hip: [0, 0.885, -0.02], lean: 9, level: 0.8, arms: { u: [0.12, -1, 0.05], f: [-0.02, 0.35, 1] }, legs: stand(0.13), feet: { out: 10 } },
-  { hip: [0, 0.885, -0.02], lean: 9, level: 0.8, arms: { u: [0.12, -1, 0.0], f: [0.08, -1, 0.16] }, legs: stand(0.13), feet: { out: 10 } },
+  {
+    hip: [0, 0.885, -0.02],
+    lean: 9,
+    level: 0.8,
+    arms: { u: [0.12, -1, 0.05], f: [-0.02, 0.35, 1] },
+    legs: stand(0.13),
+    feet: { out: 10 },
+  },
+  {
+    hip: [0, 0.885, -0.02],
+    lean: 9,
+    level: 0.8,
+    arms: { u: [0.12, -1, 0.0], f: [0.08, -1, 0.16] },
+    legs: stand(0.13),
+    feet: { out: 10 },
+  },
   [0.9, 0.35, 1.3, 0.3],
-  { props: [{ k: 'cable', from: [0, 2.05, 0.46], handle: 0.4 }, { k: 'post', at: [0, 0, 0.56], h: 2.1 }], muscles: ['triceps'], view: { yaw: 56, y: 1.05, h: 2.35, z: 0.14 } },
+  {
+    props: [
+      { k: 'cable', from: [0, 2.05, 0.46], handle: 0.4 },
+      { k: 'post', at: [0, 0, 0.56], h: 2.1 },
+    ],
+    muscles: ['triceps'],
+    view: { yaw: 56, y: 1.05, h: 2.35, z: 0.14 },
+  },
 )
 
 /* ----------------------------------------------------------------------- pull */
-const rowBase = { hip: [0, 0.8, -0.2] as V3, lean: 52, bend: 0, level: 0.6, legs: { at: [0.13, 0.095, -0.03] as V3, pole: [0.15, 0, 1] as V3 } }
+const rowBase = {
+  hip: [0, 0.8, -0.2] as V3,
+  lean: 52,
+  bend: 0,
+  level: 0.6,
+  legs: { at: [0.13, 0.095, -0.03] as V3, pole: [0.15, 0, 1] as V3 },
+}
 const row = lift(
   { ...rowBase, arms: { at: [0.23, 0.52, 0.16], pole: [0.5, 0.3, -1] } },
   { ...rowBase, arms: { at: [0.23, 0.86, 0.03], pole: [0.5, 0.8, -1] } },
@@ -574,57 +903,208 @@ const row = lift(
   { props: [{ k: 'bar', plates: 1 }], muscles: ['upper-back', 'biceps', 'deltoids'], view: SIDE },
 )
 const oneRow = lift(
-  { ...rowBase, hip: [0, 0.8, -0.18], lean: 60, arms: [{ at: [0.22, 0.44, 0.2], pole: [0.3, 0.6, -1] }, { at: [0.2, 0.56, 0.34], pole: [0.3, 0.2, -1] }], legs: [{ at: [0.15, 0.095, -0.2], pole: [0.1, 0, 1] }, { at: [0.12, 0.095, 0.12], pole: [0.1, 0, 1] }] },
-  { ...rowBase, hip: [0, 0.8, -0.18], lean: 58, twist: 8, arms: [{ at: [0.22, 0.86, -0.02], pole: [0.3, 0.9, -1] }, { at: [0.2, 0.56, 0.34], pole: [0.3, 0.2, -1] }], legs: [{ at: [0.15, 0.095, -0.2], pole: [0.1, 0, 1] }, { at: [0.12, 0.095, 0.12], pole: [0.1, 0, 1] }] },
+  {
+    ...rowBase,
+    hip: [0, 0.8, -0.18],
+    lean: 60,
+    arms: [
+      { at: [0.22, 0.44, 0.2], pole: [0.3, 0.6, -1] },
+      { at: [0.2, 0.56, 0.34], pole: [0.3, 0.2, -1] },
+    ],
+    legs: [
+      { at: [0.15, 0.095, -0.2], pole: [0.1, 0, 1] },
+      { at: [0.12, 0.095, 0.12], pole: [0.1, 0, 1] },
+    ],
+  },
+  {
+    ...rowBase,
+    hip: [0, 0.8, -0.18],
+    lean: 58,
+    twist: 8,
+    arms: [
+      { at: [0.22, 0.86, -0.02], pole: [0.3, 0.9, -1] },
+      { at: [0.2, 0.56, 0.34], pole: [0.3, 0.2, -1] },
+    ],
+    legs: [
+      { at: [0.15, 0.095, -0.2], pole: [0.1, 0, 1] },
+      { at: [0.12, 0.095, 0.12], pole: [0.1, 0, 1] },
+    ],
+  },
   [0.9, 0.35, 1.4, 0.3],
-  { props: [{ k: 'dumbbells', axis: 'z', one: true }, { k: 'pad', at: [-0.12, 0.46, 0.5], size: [0.3, 0.09, 0.62] }], muscles: ['upper-back', 'biceps', 'deltoids'], view: { ...SIDE, z: 0.1 } },
+  {
+    props: [
+      { k: 'dumbbells', axis: 'z', one: true },
+      { k: 'pad', at: [-0.12, 0.46, 0.5], size: [0.3, 0.09, 0.62] },
+    ],
+    muscles: ['upper-back', 'biceps', 'deltoids'],
+    view: { ...SIDE, z: 0.1 },
+  },
 )
-const seatedLegs = { legs: { at: [0.13, 0.2, 0.5] as V3, pole: [0.2, 1, 0.2] as V3 }, feet: { heel: -32, out: 6 } }
+const seatedLegs = {
+  legs: { at: [0.13, 0.2, 0.5] as V3, pole: [0.2, 1, 0.2] as V3 },
+  feet: { heel: -32, out: 6 },
+}
 const cableRow = lift(
-  { hip: [0, 0.4, -0.2], lean: 12, level: 0.85, arms: { at: [0.07, 0.74, 0.44], pole: [0.8, -0.3, -1] }, ...seatedLegs },
-  { hip: [0, 0.4, -0.2], lean: -5, level: 0.85, arms: { at: [0.09, 0.72, 0.0], pole: [0.5, -0.4, -1] }, ...seatedLegs },
+  {
+    hip: [0, 0.4, -0.2],
+    lean: 12,
+    level: 0.85,
+    arms: { at: [0.07, 0.74, 0.44], pole: [0.8, -0.3, -1] },
+    ...seatedLegs,
+  },
+  {
+    hip: [0, 0.4, -0.2],
+    lean: -5,
+    level: 0.85,
+    arms: { at: [0.09, 0.72, 0.0], pole: [0.5, -0.4, -1] },
+    ...seatedLegs,
+  },
   [0.9, 0.4, 1.4, 0.3],
-  { props: [{ k: 'pad', at: [0, 0.24, -0.22], size: [0.38, 0.09, 0.44] }, { k: 'cable', from: [0, 0.6, 0.95], handle: 0.16 }, { k: 'post', at: [0, 0, 1.0], h: 1.2 }], muscles: ['upper-back', 'biceps', 'trapezius'], view: { yaw: 58, y: 0.68, h: 1.6, z: 0.24, w: 1.9 } },
+  {
+    props: [
+      { k: 'pad', at: [0, 0.24, -0.22], size: [0.38, 0.09, 0.44] },
+      { k: 'cable', from: [0, 0.6, 0.95], handle: 0.16 },
+      { k: 'post', at: [0, 0, 1.0], h: 1.2 },
+    ],
+    muscles: ['upper-back', 'biceps', 'trapezius'],
+    view: { yaw: 58, y: 0.68, h: 1.6, z: 0.24, w: 1.9 },
+  },
 )
 const kneesUp: Limb = { u: [0.1, -0.85, 0.32], f: [0.04, -0.62, -0.8], on: 'world' }
 const pullup = lift(
-  { hip: [0, 0.96, 0.02], lean: 0, level: 0.8, nod: -8, arms: { at: [0.34, 2.0, 0.06], pole: [0.6, -0.4, 0.3] }, legs: kneesUp, feet: { heel: 48, out: 0 } },
-  { hip: [0, 1.3, -0.06], lean: -10, level: 0.8, nod: -6, arms: { at: [0.34, 2.0, 0.06], pole: [0.8, -1, -0.25] }, legs: kneesUp, feet: { heel: 48, out: 0 } },
+  {
+    hip: [0, 0.96, 0.02],
+    lean: 0,
+    level: 0.8,
+    nod: -8,
+    arms: { at: [0.34, 2.0, 0.06], pole: [0.6, -0.4, 0.3] },
+    legs: kneesUp,
+    feet: { heel: 48, out: 0 },
+  },
+  {
+    hip: [0, 1.3, -0.06],
+    lean: -10,
+    level: 0.8,
+    nod: -6,
+    arms: { at: [0.34, 2.0, 0.06], pole: [0.8, -1, -0.25] },
+    legs: kneesUp,
+    feet: { heel: 48, out: 0 },
+  },
   [1, 0.35, 1.6, 0.35],
-  { props: [{ k: 'rail', at: [0, 2.0, 0.06], w: 1.25, posts: true }], muscles: ['upper-back', 'biceps', 'forearm'], view: { yaw: 34, y: 1.12, h: 2.55 } },
+  {
+    props: [{ k: 'rail', at: [0, 2.0, 0.06], w: 1.25, posts: true }],
+    muscles: ['upper-back', 'biceps', 'forearm'],
+    view: { yaw: 34, y: 1.12, h: 2.55 },
+  },
 )
 const pulldown = lift(
-  { hip: [0, 0.56, -0.05], lean: -4, level: 0.85, nod: -6, arms: { at: [0.34, 1.6, 0.13], pole: [0.8, -0.4, 0.3] }, legs: { at: [0.16, 0.095, 0.34], pole: [0.2, 0.5, 1] }, feet: { out: 10 } },
-  { hip: [0, 0.56, -0.05], lean: -14, level: 0.85, nod: -4, arms: { at: [0.34, 1.09, 0.1], pole: [0.8, -1, -0.35] }, legs: { at: [0.16, 0.095, 0.34], pole: [0.2, 0.5, 1] }, feet: { out: 10 } },
+  {
+    hip: [0, 0.56, -0.05],
+    lean: -4,
+    level: 0.85,
+    nod: -6,
+    arms: { at: [0.34, 1.6, 0.13], pole: [0.8, -0.4, 0.3] },
+    legs: { at: [0.16, 0.095, 0.34], pole: [0.2, 0.5, 1] },
+    feet: { out: 10 },
+  },
+  {
+    hip: [0, 0.56, -0.05],
+    lean: -14,
+    level: 0.85,
+    nod: -4,
+    arms: { at: [0.34, 1.09, 0.1], pole: [0.8, -1, -0.35] },
+    legs: { at: [0.16, 0.095, 0.34], pole: [0.2, 0.5, 1] },
+    feet: { out: 10 },
+  },
   [0.9, 0.35, 1.5, 0.3],
-  { props: [{ k: 'pad', at: [0, 0.4, -0.02], size: [0.42, 0.09, 0.36] }, { k: 'cable', from: [0, 2.15, 0.16], handle: 0.92 }, { k: 'post', at: [0, 0, 0.62], h: 2.15 }], muscles: ['upper-back', 'biceps'], view: { yaw: 40, y: 1.0, h: 2.35 } },
+  {
+    props: [
+      { k: 'pad', at: [0, 0.4, -0.02], size: [0.42, 0.09, 0.36] },
+      { k: 'cable', from: [0, 2.15, 0.16], handle: 0.92 },
+      { k: 'post', at: [0, 0, 0.62], h: 2.15 },
+    ],
+    muscles: ['upper-back', 'biceps'],
+    view: { yaw: 40, y: 1.0, h: 2.35 },
+  },
 )
 const rearFly = lift(
   { ...rowBase, lean: 62, arms: { u: [0.1, -1, 0.05], f: [0.02, -1, 0.1], on: 'world' } },
-  { ...rowBase, lean: 62, arms: { u: [1, 0.12, 0.05], f: [1, -0.06, 0.2], on: 'world', pole: [0, 1, 0] } },
+  {
+    ...rowBase,
+    lean: 62,
+    arms: { u: [1, 0.12, 0.05], f: [1, -0.06, 0.2], on: 'world', pole: [0, 1, 0] },
+  },
   [1, 0.3, 1.4, 0.3],
-  { props: [{ k: 'dumbbells', axis: 'z' }], muscles: ['deltoids', 'upper-back', 'trapezius'], view: { yaw: 34, y: 0.8, h: 1.95, w: 1.9 } },
+  {
+    props: [{ k: 'dumbbells', axis: 'z' }],
+    muscles: ['deltoids', 'upper-back', 'trapezius'],
+    view: { yaw: 34, y: 0.8, h: 1.95, w: 1.9 },
+  },
 )
 const curl = lift(
-  { hip: [0, 0.888, 0], level: 0.9, arms: { u: [0.1, -1, 0.02], f: [0.06, -1, 0.16] }, legs: stand(0.14), feet: { out: 12 } },
-  { hip: [0, 0.888, 0.005], bend: -1, level: 0.9, arms: { u: [0.1, -1, 0.1], f: [0.03, 0.92, 0.42] }, legs: stand(0.14), feet: { out: 12 } },
+  {
+    hip: [0, 0.888, 0],
+    level: 0.9,
+    arms: { u: [0.1, -1, 0.02], f: [0.06, -1, 0.16] },
+    legs: stand(0.14),
+    feet: { out: 12 },
+  },
+  {
+    hip: [0, 0.888, 0.005],
+    bend: -1,
+    level: 0.9,
+    arms: { u: [0.1, -1, 0.1], f: [0.03, 0.92, 0.42] },
+    legs: stand(0.14),
+    feet: { out: 12 },
+  },
   [1, 0.35, 1.5, 0.3],
-  { props: [{ k: 'dumbbells', axis: 'x' }], muscles: ['biceps', 'forearm'], view: { yaw: 40, y: 0.95, h: 2.05 } },
+  {
+    props: [{ k: 'dumbbells', axis: 'x' }],
+    muscles: ['biceps', 'forearm'],
+    view: { yaw: 40, y: 0.95, h: 2.05 },
+  },
 )
 const barCurl: Move = { ...curl, props: [{ k: 'bar', plates: 1, short: true }] }
 const shrugM = lift(
   { hip: [0, 0.888, 0], level: 0.9, arms: DOWN, legs: stand(0.14), feet: { out: 12 } },
-  { hip: [0, 0.888, 0], level: 0.9, shrug: 0.055, arms: DOWN, legs: stand(0.14), feet: { out: 12 } },
+  {
+    hip: [0, 0.888, 0],
+    level: 0.9,
+    shrug: 0.055,
+    arms: DOWN,
+    legs: stand(0.14),
+    feet: { out: 12 },
+  },
   [0.8, 0.4, 1.1, 0.3],
-  { props: [{ k: 'dumbbells', axis: 'z' }], muscles: ['trapezius'], view: { yaw: 148, y: 0.95, h: 2.05 } },
+  {
+    props: [{ k: 'dumbbells', axis: 'z' }],
+    muscles: ['trapezius'],
+    view: { yaw: 148, y: 0.95, h: 2.05 },
+  },
 )
 
 /* ----------------------------------------------------------------------- core */
 const crunch = lift(
-  { ...lying(0.115, 0.02), nod: 4, arms: { at: [0.215, 1.6, -0.03], on: 'chest', pole: [1, 0.2, 0] }, legs: { at: [0.13, 0.095, 0.42], pole: [0.2, 1, 0.1] }, feet: { out: 8 } },
-  { ...lying(0.115, 0.02), bend: 44, nod: 4, arms: { at: [0.215, 1.6, -0.03], on: 'chest', pole: [1, 0.2, 0] }, legs: { at: [0.13, 0.095, 0.42], pole: [0.2, 1, 0.1] }, feet: { out: 8 } },
+  {
+    ...lying(0.115, 0.02),
+    nod: 4,
+    arms: { at: [0.215, 1.6, -0.03], on: 'chest', pole: [1, 0.2, 0] },
+    legs: { at: [0.13, 0.095, 0.42], pole: [0.2, 1, 0.1] },
+    feet: { out: 8 },
+  },
+  {
+    ...lying(0.115, 0.02),
+    bend: 44,
+    nod: 4,
+    arms: { at: [0.215, 1.6, -0.03], on: 'chest', pole: [1, 0.2, 0] },
+    legs: { at: [0.13, 0.095, 0.42], pole: [0.2, 1, 0.1] },
+    feet: { out: 8 },
+  },
   [0.9, 0.35, 1.2, 0.3],
-  { muscles: ['abs', 'obliques'], view: { yaw: 62, pitch: 13, y: 0.32, h: 1.2, z: -0.16, w: 1.95 } },
+  {
+    muscles: ['abs', 'obliques'],
+    view: { yaw: 62, pitch: 13, y: 0.32, h: 1.2, z: -0.16, w: 1.95 },
+  },
 )
 const plank: Move = {
   dur: 4,
@@ -642,8 +1122,19 @@ const plank: Move = {
   }),
 }
 const legRaise = lift(
-  { ...lying(0.115, 0.1), arms: { u: [0.2, 0, 1], f: [0.05, -0.04, 1], on: 'world' }, legs: { u: [0.05, 0.08, 1], f: [0.02, 0.06, 1], on: 'world' }, feet: { heel: -52, out: 4 } },
-  { ...lying(0.115, 0.1), bend: 5, arms: { u: [0.2, 0, 1], f: [0.05, -0.04, 1], on: 'world' }, legs: { u: [0.05, 1, 0.16], f: [0.02, 1, 0.08], on: 'world' }, feet: { heel: -130, out: 4 } },
+  {
+    ...lying(0.115, 0.1),
+    arms: { u: [0.2, 0, 1], f: [0.05, -0.04, 1], on: 'world' },
+    legs: { u: [0.05, 0.08, 1], f: [0.02, 0.06, 1], on: 'world' },
+    feet: { heel: -52, out: 4 },
+  },
+  {
+    ...lying(0.115, 0.1),
+    bend: 5,
+    arms: { u: [0.2, 0, 1], f: [0.05, -0.04, 1], on: 'world' },
+    legs: { u: [0.05, 1, 0.16], f: [0.02, 1, 0.08], on: 'world' },
+    feet: { heel: -130, out: 4 },
+  },
   [1, 0.25, 1.6, 0.3],
   { muscles: ['abs'], view: { yaw: 62, pitch: 10, y: 0.46, h: 1.35, z: 0.06, w: 2.2 } },
 )
@@ -652,16 +1143,65 @@ const carry: Move = {
   props: [{ k: 'dumbbells', axis: 'z' }],
   muscles: ['forearm', 'trapezius', 'abs'],
   view: { yaw: 50, y: 0.92, h: 2.05 },
-  pose: gait({ dur: 1.15, stride: 0.46, knee: 0.04, lean: 2, bob: 0.01, hipY: 0.876, arm: 'carry' }),
+  pose: gait({
+    dur: 1.15,
+    stride: 0.46,
+    knee: 0.04,
+    lean: 2,
+    bob: 0.01,
+    hipY: 0.876,
+    arm: 'carry',
+  }),
 }
 
 export const MOVES = {
-  idle, ready, wave, listen, think, talk, cheer, flex, breathe, drink, sleep,
-  run, walk,
-  squat, goblet, airSquat, deadlift, rdl, lunge, legPress, legExt, hamCurl, hipThrust, calf,
-  bench, dbBench, incline, pushup, press, dbPress, dip, fly, lateral, pushdown,
-  row, oneRow, cableRow, pullup, pulldown, rearFly, curl, barCurl, shrug: shrugM,
-  crunch, plank, legRaise, carry,
+  idle,
+  ready,
+  wave,
+  listen,
+  think,
+  talk,
+  cheer,
+  flex,
+  breathe,
+  drink,
+  sleep,
+  run,
+  walk,
+  squat,
+  goblet,
+  airSquat,
+  deadlift,
+  rdl,
+  lunge,
+  legPress,
+  legExt,
+  hamCurl,
+  hipThrust,
+  calf,
+  bench,
+  dbBench,
+  incline,
+  pushup,
+  press,
+  dbPress,
+  dip,
+  fly,
+  lateral,
+  pushdown,
+  row,
+  oneRow,
+  cableRow,
+  pullup,
+  pulldown,
+  rearFly,
+  curl,
+  barCurl,
+  shrug: shrugM,
+  crunch,
+  plank,
+  legRaise,
+  carry,
 } satisfies Record<string, Move>
 
 export type MoveId = keyof typeof MOVES

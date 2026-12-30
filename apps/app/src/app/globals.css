@@ -1,4 +1,4 @@
-@import "@syntropy/ui/tokens.css";
+@import "@syntropy/ui/kit.css";
 
 *,
 *::before,
@@ -18,7 +18,8 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-button {
+button,
+a {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -27,40 +28,23 @@ a {
   text-decoration: none;
 }
 
+p {
+  margin: 0;
+}
+
 :focus-visible {
-  outline: 2px solid rgba(255, 199, 176, 0.7);
+  outline: 3px solid var(--k-blue);
   outline-offset: 2px;
 }
-
-input::placeholder,
-textarea::placeholder {
-  color: rgba(243, 241, 236, 0.4);
-}
-
-.hide-scroll {
-  scrollbar-width: none;
-}
-
-.hide-scroll::-webkit-scrollbar {
-  display: none;
+[tabindex="-1"]:focus-visible {
+  outline: none;
 }
 
 /* Camera previews never show the WebView's built-in play button or controls. */
 video::-webkit-media-controls,
 video::-webkit-media-controls-overlay-play-button,
 video::-webkit-media-controls-start-playback-button {
+  /* biome-ignore lint/complexity/noImportantStyles: beats the WebView's own stylesheet */
   display: none !important;
   -webkit-appearance: none;
-}
-
-/* Loading shimmer for remote media (exercise animations). */
-.sy-shimmer {
-  background: linear-gradient(
-    100deg,
-    rgba(0, 0, 0, 0.03) 30%,
-    rgba(0, 0, 0, 0.08) 50%,
-    rgba(0, 0, 0, 0.03) 70%
-  );
-  background-size: 200% 100%;
-  animation: sy-shimmer 1.4s ease-in-out infinite;
 }

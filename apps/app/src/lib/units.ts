@@ -35,3 +35,9 @@ export function fmtFoodLabel(label: string, u: Units): string {
     return `${oz < 10 ? oz.toFixed(1) : Math.round(oz)} oz`
   })
 }
+
+/** Body weight in the user's unit: `to` for showing, `from` for saving. */
+export function useWeight() {
+  const u = useUnits()
+  return { unit: wUnit(u), to: (kg: number) => bodyW(kg, u), from: (v: number) => toKg(v, u) }
+}

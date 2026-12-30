@@ -1,0 +1,102 @@
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin: 0;
+  border: 0;
+  padding: 0 20px;
+  height: 50px;
+  border-radius: 25px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--k-ink);
+  background: var(--k-fill);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform var(--k-press),
+    opacity var(--k-press),
+    background-color var(--k-press);
+}
+.btn:active {
+  transform: scale(0.965);
+  opacity: 0.86;
+}
+.btn:disabled,
+.btn[data-busy="true"] {
+  pointer-events: none;
+}
+.btn:disabled {
+  opacity: 0.36;
+}
+.l {
+  height: 58px;
+  border-radius: 29px;
+  font-size: 17px;
+  padding: 0 26px;
+}
+.s {
+  height: 38px;
+  border-radius: 19px;
+  font-size: 14.5px;
+  padding: 0 14px;
+  gap: 6px;
+}
+/* Small buttons still take a full-size tap. */
+.s::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.block {
+  width: 100%;
+}
+.grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.solid {
+  background: var(--k-ink);
+  color: var(--k-ground);
+}
+.coach {
+  background: var(--k-coach);
+  color: var(--k-coach-ink);
+}
+.plain {
+  background: none;
+  padding: 0 8px;
+}
+.plain.s {
+  padding: 0 4px;
+}
+.surface {
+  background: var(--k-surface);
+}
+.danger {
+  background: var(--k-red-wash);
+  color: var(--k-red);
+}
+.round {
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.spin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.4px solid currentColor;
+  border-right-color: transparent;
+  animation: k-spin 0.8s linear infinite;
+}

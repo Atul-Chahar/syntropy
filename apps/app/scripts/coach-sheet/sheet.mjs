@@ -21,8 +21,10 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } })
 page.on('console', (m) => m.type() === 'error' && console.log(m.text()))
 page.on('pageerror', (e) => console.log(String(e)))
-await page.goto(`http://localhost:${server.config.server.port || server.httpServer.address().port}/?${query}`)
-await page.waitForFunction(() => document.title === 'ready', null, { timeout: 90000 })
+await page.goto(
+  `http://localhost:${server.config.server.port || server.httpServer.address().port}/?${query}`,
+)
+await page.waitForFunction(() => document.title.startsWith('ready'), null, { timeout: 90000 })
 await page.locator('#sheet').screenshot({ path: out })
 await browser.close()
 await server.close()

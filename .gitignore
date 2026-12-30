@@ -39,3 +39,4 @@ apps/app/android/captures/
 .DS_Store
 *.log
 apps/site/public/screens/
+/previews/

@@ -91,7 +91,12 @@ export class Rig {
     }
   }
 
-  private rest(a: keyof Figure['joints'], b: keyof Figure['joints'], c: keyof Figure['joints'], extra: number) {
+  private rest(
+    a: keyof Figure['joints'],
+    b: keyof Figure['joints'],
+    c: keyof Figure['joints'],
+    extra: number,
+  ) {
     const u = this.j[b].clone().sub(this.j[a])
     const f = this.j[c].clone().sub(this.j[b])
     const h = new Vector3().crossVectors(u, f).normalize()
@@ -123,7 +128,10 @@ export class Rig {
     const { p, q } = out
     const rot = (ax: Vector3, deg = 0) => new Quaternion().setFromAxisAngle(ax, deg * D)
     p[0].set(...pose.hip)
-    q[0].copy(rot(Y, pose.yaw)).multiply(rot(X, pose.lean)).multiply(rot(Z, -(pose.roll ?? 0)))
+    q[0]
+      .copy(rot(Y, pose.yaw))
+      .multiply(rot(X, pose.lean))
+      .multiply(rot(Z, -(pose.roll ?? 0)))
     const step = () =>
       rot(Y, (pose.twist ?? 0) / 2)
         .multiply(rot(X, (pose.bend ?? 0) / 2))
@@ -167,10 +175,12 @@ export class Rig {
       this.limbTo(out, L, legs[i], sg, hp, ti, new Vector3(0.18 * sg, 0, 1), false)
       const fi = ti + 2
       const ft = feet[i]
-      p[fi].copy(J[`ankle${s}`]).sub(J[`knee${s}`]).applyQuaternion(q[ti + 1]).add(p[ti + 1])
-      q[fi]
-        .copy(rot(Y, (pose.yaw ?? 0) + (ft.out ?? 10) * sg))
-        .multiply(rot(X, ft.heel ?? 0))
+      p[fi]
+        .copy(J[`ankle${s}`])
+        .sub(J[`knee${s}`])
+        .applyQuaternion(q[ti + 1])
+        .add(p[ti + 1])
+      q[fi].copy(rot(Y, (pose.yaw ?? 0) + (ft.out ?? 10) * sg)).multiply(rot(X, ft.heel ?? 0))
     })
     return out
   }
@@ -213,7 +223,9 @@ export class Rig {
       const alt = new Vector3().crossVectors(pole, u).normalize()
       const s = Math.min(1, h.length() / 0.3)
       if (h.lengthSq() > 1e-8) h.normalize()
-      h.multiplyScalar(s).addScaledVector(alt, 1 - s).normalize()
+      h.multiplyScalar(s)
+        .addScaledVector(alt, 1 - s)
+        .normalize()
     } else {
       const t = mx(spec.at, sg)
       if (spec.on === 'chest') t.copy(this.onChest(out, t))
@@ -256,11 +268,12 @@ const slerp3 = (a: V3, b: V3, t: number): V3 => {
 const DEF_POLE: V3 = [0.25, -0.35, -1]
 const mixLimb = (a: Limb, b: Limb, t: number): Limb => {
   const pole = a.pole || b.pole ? lerp3(a.pole ?? DEF_POLE, b.pole ?? DEF_POLE, t) : undefined
-  if (isAim(a) && isAim(b)) return { u: slerp3(a.u, b.u, t), f: slerp3(a.f, b.f, t), on: a.on, pole }
+  if (isAim(a) && isAim(b))
+    return { u: slerp3(a.u, b.u, t), f: slerp3(a.f, b.f, t), on: a.on, pole }
   if (!isAim(a) && !isAim(b)) return { at: lerp3(a.at, b.at, t), on: a.on, pole }
   return t < 0.5 ? a : b
 }
-const pair = <T,>(x: T | [T, T]): [T, T] => (Array.isArray(x) ? (x as [T, T]) : [x, x])
+const pair = <T>(x: T | [T, T]): [T, T] => (Array.isArray(x) ? (x as [T, T]) : [x, x])
 
 /** Blend two authored poses of the same movement. */
 export function mix(a: Pose, b: Pose, t: number): Pose {

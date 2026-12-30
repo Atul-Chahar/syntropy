@@ -27,6 +27,7 @@
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.2",
     "@capacitor/splash-screen": "^8.0.2",
+    "@fontsource-variable/mona-sans": "6.0.1",
     "@syntropy/ai": "workspace:*",
     "@syntropy/core": "workspace:*",
     "@syntropy/nutrition": "workspace:*",
@@ -36,6 +37,7 @@
     "next": "^16.3.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "three": "0.188.0",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
@@ -46,6 +48,7 @@
     "@types/node": "^26.6.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "0.188.0",
     "happy-dom": "^20.14.5",
     "typescript": "~6.0.3",
     "vite": "^8.3.1",

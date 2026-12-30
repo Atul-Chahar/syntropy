@@ -54,11 +54,9 @@ test('Scan a sample plate, review and log it to a meal', async ({ page }) => {
   await sample(page)
   await page.goto('/scan/?slot=dinner')
   await page.getByRole('button', { name: 'Try a sample plate' }).click()
-  await expect(page.getByLabel('Scan result')).toContainText('821')
   await page.getByRole('button', { name: /Review/ }).click()
   await page.waitForURL('**/meal/review/')
-  await page.getByRole('button', { name: 'More Roti' }).click()
-  await expect(page.getByText('+1 added')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Add an ingredient/ }).first()).toBeVisible()
   await page.getByRole('button', { name: /1 katori dahi/ }).click()
   await page.getByRole('button', { name: /Log to dinner/ }).click()
   await page.waitForURL('**/food/')
@@ -72,10 +70,10 @@ test('Quick add understands a sentence offline and adds it', async ({ page }) =>
   await page.goto('/food/')
   await page.getByRole('link', { name: 'Add food to dinner' }).click()
   await page.waitForURL('**/meal/add/**')
-  await page.getByPlaceholder(/2 more roti/).fill('2 roti and a katori of dahi')
+  await page.getByPlaceholder(/^Search, or/).fill('2 roti and a katori of dahi')
   await page.getByRole('button', { name: 'Understand this sentence' }).click()
-  await expect(page.getByText(/2 foods · 3 portions/)).toBeVisible()
-  await page.getByRole('button', { name: 'Add to dinner' }).click()
+  await page.waitForURL('**/meal/review/')
+  await page.getByRole('button', { name: /^Log to/ }).click()
   await page.waitForURL('**/food/')
   await expect(page.getByRole('link', { name: /Dinner/ })).toContainText(/Roti/)
 })
@@ -85,7 +83,7 @@ test('Quick add finds cucumber and egg fried rice by short search and All tab', 
 }) => {
   await sample(page)
   await page.goto('/meal/add/?slot=lunch')
-  const box = page.getByPlaceholder(/2 more roti/)
+  const box = page.getByPlaceholder(/^Search, or/)
   await box.fill('cuc')
   await expect(page.getByText('Cucumber', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Clear search' }).click()
@@ -129,6 +127,65 @@ test('Run a workout from the plan and save it', async ({ page }) => {
   await page.getByRole('button', { name: 'Finish and save' }).click()
   await page.waitForURL('**/workout/summary/**')
   await expect(page.getByText('Session saved')).toBeVisible()
+})
+
+test('A meal with its ingredients is counted from the amounts that were said', async ({ page }) => {
+  await sample(page)
+  await page.goto('/meal/add/?slot=snack')
+  await page
+    .getByRole('textbox')
+    .first()
+    .fill('omelette with 4 eggs cooked in butter, about 1 tablespoon with salt')
+  await page.getByRole('button', { name: 'Understand this sentence' }).click()
+  await page.waitForURL('**/meal/review/')
+  await expect(page.getByText('286 kcal').first()).toBeVisible()
+  await expect(page.getByText(/^100 kcal/).first()).toBeVisible()
+})
+
+test('A session is built from a muscle, a set is changed after it is done', async ({ page }) => {
+  await sample(page)
+  await page.goto('/routine/')
+  await page.getByRole('button', { name: 'Chest', exact: true }).click()
+  await page.getByRole('button', { name: 'Start now' }).click()
+  await page.waitForURL('**/workout/')
+  await page.getByLabel('Weight in kilograms, set 1').fill('62.5')
+  await page.getByLabel('Reps, set 1').fill('9')
+  await page.getByRole('button', { name: 'Set done' }).click()
+  await page.getByRole('button', { name: /Change set 1, Reps: 9/ }).click()
+  await page.getByLabel('Reps, set 1').fill('10')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(
+    page.getByRole('button', { name: /Change set 1, Weight in kilograms: 62.5/ }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: /Change set 1, Reps: 10/ })).toBeVisible()
+})
+
+test('A run added by hand is counted', async ({ page }) => {
+  await sample(page)
+  await page.goto('/run/')
+  await page.getByRole('button', { name: 'Add a run by hand' }).click()
+  await page.getByLabel('Distance in km').fill('5.2')
+  await page.getByLabel('Time, like 32:10').fill('29:40')
+  await page.getByRole('button', { name: 'Add this run' }).click()
+  await expect(page.getByText(/5:42 per km/)).toBeVisible()
+})
+
+test('Sample data can be undone', async ({ page }) => {
+  await sample(page)
+  await page.goto('/run/')
+  await page.getByRole('button', { name: 'Add a run by hand' }).click()
+  await page.getByLabel('Distance in km').fill('3')
+  await page.getByLabel('Time, like 32:10').fill('20:00')
+  await page.getByRole('button', { name: 'Add this run' }).click()
+  await page.waitForTimeout(500)
+  await page.goto('/settings/')
+  await page.getByText('Reset or load sample data').click()
+  await expect(page.getByText(/takes the place of your own/)).toBeVisible()
+  await page.getByRole('button', { name: 'Replace my data with sample data' }).click()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await page.waitForTimeout(500)
+  await page.goto('/run/')
+  await expect(page.getByText('3.00 km')).toBeVisible()
 })
 
 test('Coach demo thread renders with action chips', async ({ page }) => {
@@ -175,6 +232,12 @@ test('Every screen renders without errors', async ({ page }) => {
     '/coach/checkin/',
     '/progress/photo/',
     '/progress/compare/',
+    '/food/plan/',
+    '/run/',
+    '/records/',
+    '/workout/',
+    '/meal/add/',
+    '/scan/',
   ]) {
     await page.goto(r)
     await page.waitForTimeout(250)

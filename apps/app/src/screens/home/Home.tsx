@@ -16,11 +16,13 @@ import {
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { Avatar } from '@/components/Avatar'
+import { ContinueWithChatGPT } from '@/components/ChatGPT'
 import { PhotoPrompt } from '@/components/PhotoPrompt'
 import { addDays, fmt, greeting, kickerDate, today } from '@/lib/dates'
 import { proteinIdea } from '@/lib/protein'
 import { readinessOf, useToday, windowAverages } from '@/lib/summary'
-import { firstName, useGoal, useNutrition, useProfile, useTraining } from '@/stores'
+import { isDemoBuild } from '@/platform/native'
+import { firstName, useGoal, useNutrition, useProfile, useSettings, useTraining } from '@/stores'
 
 type Range = 'today' | 'd7' | 'd30' | 'd90'
 
@@ -71,6 +73,7 @@ export function HomeScreen() {
     }
   }, [range, t, S, meals])
 
+  const ready = useSettings((s) => s.hasKey || s.hasChatGPT) || isDemoBuild
   const left = Math.max(0, t.dt.kcal - t.eaten.kcal)
   const proteinLeft = Math.max(0, t.dt.protein - t.eaten.protein)
   const insight = t.training
@@ -114,6 +117,22 @@ export function HomeScreen() {
           { value: 'd90', label: '90D' },
         ]}
       />
+
+      {ready ? null : (
+        <GlassCard
+          tone="brown"
+          as="section"
+          aria-label="Connect ChatGPT"
+          padding={18}
+          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+        >
+          <span style={{ fontSize: 17, letterSpacing: '-0.02em' }}>Turn on your coach</span>
+          <span style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--sy-ink-mid)' }}>
+            Use your own ChatGPT plan to read meals and photos, answer questions and build plans.
+          </span>
+          <ContinueWithChatGPT />
+        </GlassCard>
+      )}
 
       {pending ? (
         <div

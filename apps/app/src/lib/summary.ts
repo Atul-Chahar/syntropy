@@ -18,12 +18,13 @@ import {
   workoutKcal,
 } from '@syntropy/nutrition'
 import { useMemo } from 'react'
-import { useGoal, useNutrition, useProfile, useTraining, useWater } from '@/stores'
+import { useGoal, useNutrition, useProfile, useRuns, useTraining, useWater } from '@/stores'
 import type { TrainingState, Workout } from '@/stores/training'
 import { waterOn } from '@/stores/water'
 import { checkinAdjustment, realMeals, sessionsPerWeek, weighInsOf } from './bodyData'
 import { addDays, today } from './dates'
 import { EX as EXIDX } from './ex'
+import { runKcalOn } from './run'
 
 export function bodyOf(
   p: ReturnType<typeof useProfile.getState>,
@@ -117,6 +118,7 @@ export function useToday(date: string = today()) {
   const S = useTraining((s) => s.S)
   const meals = useNutrition((s) => s.meals)
   const waterDays = useWater((s) => s.days)
+  const runs = useRuns((s) => s.runs)
   return useMemo(() => {
     const body = bodyOf(profile, S, date)
     const targets = targetsFor(profile, S, goal, meals, date)
@@ -125,9 +127,9 @@ export function useToday(date: string = today()) {
     const todays = meals.filter((m) => m.date === date)
     const eaten: Macros = dayTotals(todays)
     const water = waterOn(waterDays, date)
-    const out = energyOut(body, trainingKcalOn(S, date, body.weightKg))
+    const out = energyOut(body, trainingKcalOn(S, date, body.weightKg) + runKcalOn(runs, date))
     return { body, targets, dt, meals: todays, eaten, water, out, training }
-  }, [profile, goal, S, meals, waterDays, date])
+  }, [profile, goal, S, meals, waterDays, runs, date])
 }
 
 /** Readiness 0..100 from OpenGym's per-muscle fatigue (mean of the three most fatigued). */
@@ -224,7 +226,10 @@ export function windowAverages(
     if (!dm.length) continue
     logged++
     inSum += dayTotals(dm).kcal
-    outSum += energyOut(body, trainingKcalOn(S, d, body.weightKg)).total
+    outSum += energyOut(
+      body,
+      trainingKcalOn(S, d, body.weightKg) + runKcalOn(useRuns.getState().runs, d),
+    ).total
     n++
   }
   const vol = S.workouts

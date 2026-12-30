@@ -138,7 +138,7 @@ export function StatsScreen() {
   const profileKg = useProfile((p) => p.weightKg)
   const weighIns = weighInsOf(S.bodyweight, profileKg)
   const trend = weightTrend(weighIns)
-  const rate = trendRate(weighIns, 14, t)
+  const rate = trendRate(weighIns, 21, t)
   const last = trend[trend.length - 1]
   const month30 = trend.find((x) => x.d >= addDays(t, -30))
   const delta = last && month30 ? last.ema - month30.ema : 0

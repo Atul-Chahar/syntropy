@@ -10,7 +10,7 @@ import { ExerciseMedia } from '@/components/ExerciseMedia'
 import { parseIso, today } from '@/lib/dates'
 import { DOT, estMinutes, exTitle, mondayOf, weekDays, workoutMinutes } from '@/lib/training'
 import { tap } from '@/platform/haptics'
-import { toast, useTraining } from '@/stores'
+import { toast, useRuns, useTraining } from '@/stores'
 
 const DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -18,6 +18,7 @@ const LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 export function PlanScreen() {
   const router = useRouter()
   const S = useTraining((s) => s.S)
+  const running = useRuns((r) => !!r.live)
   const start = useTraining((s) => s.start)
   const setDay = useTraining((s) => s.setDay)
   const days = useMemo(() => weekDays(S), [S])
@@ -139,7 +140,7 @@ export function PlanScreen() {
           Build a session
         </PillButton>
         <PillButton variant="glass" icon="run" height={50} fontSize={14} href="/run/">
-          Go for a run
+          {running ? 'Back to your run' : 'Go for a run'}
         </PillButton>
       </div>
 

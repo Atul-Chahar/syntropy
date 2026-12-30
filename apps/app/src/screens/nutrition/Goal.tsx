@@ -172,15 +172,24 @@ function Projection({ t, now }: { t: Targets; now: number }) {
 
 export function GoalScreen() {
   const router = useRouter()
-  const onboarding = useSearchParams().get('onboarding') === '1'
+  const q = useSearchParams()
+  const onboarding = q.get('onboarding') === '1'
+  // The coach can suggest a goal. It is filled in here and saved only when it is confirmed.
+  const askedType = ORDER.find((x) => x === q.get('type'))
+  const askedPace = (['gentle', 'steady', 'faster'] as string[]).includes(q.get('pace') ?? '')
+    ? (q.get('pace') as Pace)
+    : undefined
+  const askedKg = Number(q.get('target'))
   const profile = useProfile()
   const S = useTraining((s) => s.S)
   const meals = useNutrition((s) => s.meals)
   const goal = useGoal()
-  const [type, setType] = useState<GoalType>(goal.type)
-  const [pace, setPace] = useState<Pace>(goal.pace)
+  const [type, setType] = useState<GoalType>(askedType ?? goal.type)
+  const [pace, setPace] = useState<Pace>(askedPace ?? goal.pace)
   // A custom target only carries over while the goal direction stays the same.
-  const [targetKg, setTargetKg] = useState<number | null>(goal.targetKg ?? null)
+  const [targetKg, setTargetKg] = useState<number | null>(
+    askedKg >= 30 && askedKg <= 250 ? askedKg : askedType ? null : (goal.targetKg ?? null),
+  )
   const t = targetsFor(profile, S, goal, meals, today(), type, pace, targetKg)
   const nowKg = weightNow(profile.weightKg, weighInsOf(S.bodyweight, profile.weightKg))
   const paced = type === 'cut' || type === 'gain'

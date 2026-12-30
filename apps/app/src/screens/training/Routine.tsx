@@ -316,7 +316,10 @@ export function RoutineScreen() {
               if (picks.length) make(picks, m)
               else rows(fitTo(r.ex, m))
             }}
-            options={TIMES.map((t) => ({ value: String(t), label: t === 60 ? '60 min' : String(t) }))}
+            options={TIMES.map((t) => ({
+              value: String(t),
+              label: t === 60 ? '60 min' : String(t),
+            }))}
           />
           <TextField
             label="Name"

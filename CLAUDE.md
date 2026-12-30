@@ -15,13 +15,16 @@ nutrition with Gemini photo analysis, an AI chat coach, adaptive targets, and An
 
 - **Phone-only, local-first.** No server. All data lives on the device; backup is an export file.
   A public web demo build uses seed data.
-- **Android only.** No iOS widgets or Live Activity.
+- **Android first, iOS later.** The owner wants both. There is no iOS project yet: it needs a Mac, a Swift
+  version of `SignInPlugin` and background location for runs. Widgets are Android only.
 - **No accounts.** SignUp creates a local profile; the Passkey/SignIn designs are a biometric
   app lock (enrol, unlock).
-- **AI = Gemini API free tier, called from the phone.** The user pastes their own key; it is
-  stored in the Android Keystore via secure storage and never bundled, logged, exported or synced.
-  No on-device models. Model names are a setting (defaults: `gemini-3.8-flash` for vision and
-  coach, `gemini-3.5-flash-lite` for chat and text parsing).
+- **AI = the user's own ChatGPT plan ("Sign in with ChatGPT"), Gemini free key as backup.** Called from
+  the phone through `withAi(job, task)` in `apps/app/src/lib/ai.ts`, which picks the provider and falls
+  back. Tokens and keys live in secure storage and are never bundled, logged, exported or synced.
+  No on-device models. Speech to text is the phone's own recogniser.
+- **Original screens and layout stay.** A full redesign (branch `redesign/coach-first`) and any coach
+  character were rejected by the owner. Colours, gradients, corners and boxes follow the owner's reference image.
 - **Next.js (static export) + Motion** for the UI, inside Capacitor 8.
 - **Missing pages are designed by Claude in the same design system**, shown to the owner as a
   390 x 844 screenshot for approval before real data is wired.
@@ -53,9 +56,10 @@ docs/           PRD, architecture, build plan, screens, design gaps
 
 ## Look and feel
 
-- Dark first. Ground `--sy-void`, text `--sy-bone`. Accents: sage (nutrition, recovery, "good"),
-  ember (training, energy), peach (highlights), water blue (hydration only).
-- Frosted glass cards (`.sy-glass`, `.sy-glass-dark`), pill buttons, 44 px minimum touch targets.
+- Dark first. Ground `--sy-void`, text `--sy-bone`. Accents: green (nutrition, "good"),
+  crimson and orange (training, energy, main buttons), warm yellow (highlights), water blue (hydration only).
+- Gradient cards (`GlassCard tone="crimson|orange|red|green|brown"`), dark cards (`.sy-glass`, `.sy-glass-dark`),
+  smooth squircle corners (`var(--sq-N)`), pill buttons, 44 px minimum touch targets.
 - Fonts (self-hosted by `next/font`): Geist (UI, 300 for big titles), Doto (metric numbers only),
   Geist Mono (small uppercase kickers).
 - Tone is calm and non-judgmental. No red error walls for going over a target.

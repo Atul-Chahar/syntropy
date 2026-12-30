@@ -24,7 +24,6 @@ type SettingsStore = {
   chatgptModel: string | null
   /** The one-time note that ChatGPT usage counts against the person's own plan. */
   chatgptNoted: boolean
-  coachName: string
   restSec: number
   set: (p: Partial<Omit<SettingsStore, 'set' | 'countUse' | 'remaining'>>) => void
   countUse: () => void
@@ -42,7 +41,6 @@ export const useSettings = persisted<SettingsStore>('settings', (set, get) => ({
   chatgptModels: [],
   chatgptModel: null,
   chatgptNoted: false,
-  coachName: 'Tro',
   restSec: 90,
   set: (p) => set(p),
   countUse: () => {

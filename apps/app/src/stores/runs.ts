@@ -34,6 +34,8 @@ export interface LiveRun {
   meters: number
   splits: number[]
   path: Fix[]
+  /** Just resumed: the way covered during the pause does not count. */
+  gap?: boolean
   target?: { meters?: number; sec?: number }
 }
 

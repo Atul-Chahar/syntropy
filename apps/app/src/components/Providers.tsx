@@ -72,6 +72,7 @@ export function Providers({ children }: { children: ReactNode }) {
       plan: '/plan/',
       workout: '/workout/',
       coach: '/coach/',
+      run: '/run/',
     }
     const openUrl = (url?: string) => {
       const m = url?.match(/^syntropy:\/\/([a-z]+)/)

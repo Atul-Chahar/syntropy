@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SyntropyWidgetsPlugin.class);
         registerPlugin(SignInPlugin.class);
+        registerPlugin(RunPlugin.class);
         super.onCreate(savedInstanceState);
         // The WebView paints a grey "play" poster on a <video> until its first frame arrives.
         // The camera previews must start from nothing, so the default poster is transparent.

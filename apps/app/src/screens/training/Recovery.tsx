@@ -130,6 +130,10 @@ export function RecoveryScreen() {
           ))}
         </div>
       </GlassCard>
+      <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--sy-ink-soft)' }}>
+        Readiness and the hours are estimates from your logged sets, not a measurement. If you feel
+        tired or sore, trust that first.
+      </p>
       <section
         aria-label="Muscle groups"
         style={{ display: 'flex', flexDirection: 'column', gap: 8 }}

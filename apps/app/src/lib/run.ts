@@ -28,7 +28,7 @@ export function addFix(
   if (r.pausedAt || p.accuracy > 35) return r
   const t = Math.max(0, p.time - r.start - r.paused)
   const last = r.path.at(-1)
-  if (!last) return { ...r, path: [[t, p.lat, p.lng]] }
+  if (!last || r.gap) return { ...r, gap: undefined, path: [...r.path, [t, p.lat, p.lng]] }
   const step = between([last[1], last[2]], [p.lat, p.lng])
   const dt = (t - last[0]) / 1000
   if (dt <= 0 || step / dt > 9) return r
@@ -44,7 +44,7 @@ export function addFix(
   return { ...r, meters, splits, path: [...r.path, [t, p.lat, p.lng]] }
 }
 
-/** Running costs about one kilocalorie per kilogram per kilometre. */
+/** Running costs about one kilocalorie per kilogram per kilometre above resting (Margaria 1963). */
 export const runKcal = (kg: number, meters: number) => Math.round((kg * meters) / 1000)
 
 /** Keeps the shape of a route with far fewer points (Douglas and Peucker). */
@@ -90,6 +90,25 @@ export function clock(sec: number) {
   const two = (n: number) => String(n).padStart(2, '0')
   return h ? `${h}:${two(m)}:${two(s % 60)}` : `${m}:${two(s % 60)}`
 }
+
+/** What was typed as a time: "32", "32:10" or "1:05:00". Seconds, or null. */
+export function readTime(text: string): number | null {
+  const p = text.trim().split(/[:.]/).map(Number)
+  if (!p[0] && !p[1]) return null
+  if (p.length > 3 || p.some((x) => !Number.isFinite(x) || x < 0)) return null
+  if (p.slice(1).some((x) => x > 59)) return null
+  const [h, m, s] = p.length === 3 ? p : p.length === 2 ? [0, p[0], p[1]] : [0, p[0], 0]
+  return h * 3600 + m * 60 + s
+}
+
+/** Pausing and going on again. */
+export const pauseRun = (r: LiveRun, now = Date.now()): LiveRun =>
+  r.pausedAt
+    ? { ...r, paused: r.paused + now - r.pausedAt, pausedAt: null, gap: true }
+    : { ...r, pausedAt: now }
+
+export const runKcalOn = (runs: Run[], date: string) =>
+  runs.filter((r) => r.d === date).reduce((a, r) => a + r.kcal, 0)
 
 export const km = (m: number, d = 2) => (m / 1000).toFixed(d)
 

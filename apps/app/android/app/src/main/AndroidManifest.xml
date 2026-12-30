@@ -27,6 +27,8 @@
             </intent-filter>
         </activity>
 
+        <service android:name=".RunService" android:exported="false" android:foregroundServiceType="location" />
+
         <receiver android:name=".widgets.WidgetActions" android:exported="false" />
         <receiver android:name=".widgets.TodayWidget" android:exported="true" android:label="Syntropy · Today">
             <intent-filter>
@@ -70,5 +72,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Only asked for when a run is started. Tracking never begins in the background. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

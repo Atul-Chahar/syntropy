@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { ModalHeader } from '@/components/BottomBar'
 import { aiToast, gemini, withAi } from '@/lib/ai'
+import { weighInsOf } from '@/lib/bodyData'
 import { addDays, fmt, today } from '@/lib/dates'
 import { primaryMusclesOf, useToday } from '@/lib/summary'
 import { muscleName } from '@/lib/training'
@@ -50,19 +51,22 @@ export function CheckinScreen() {
   const addCheckin = useGoal((g) => g.addCheckin)
   const resolveCheckin = useGoal((g) => g.resolveCheckin)
   const S = useTraining((s) => s.S)
+  const profileKg = useProfile((p) => p.weightKg)
   const meals = useNutrition((s) => s.meals)
   const model = useSettings((s) => s.models.chat)
   const t = useToday()
   const [busy, setBusy] = useState(false)
 
   const summary = useMemo(() => {
-    const observed = trendRate(S.bodyweight, 14)
+    const observed = trendRate(weighInsOf(S.bodyweight, profileKg), 14, today())
     const planned = plannedRateKgPerWeek(goalType, goalPace, t.body.weightKg)
     // Once maintenance is measured from the logs, targets already follow the trend.
     const adj =
       observed == null || t.targets.maintenanceSource !== 'formula'
         ? { kcal: 0, reason: 'on-track' as const }
         : weeklyAdjustment(observed, planned)
+    // Already at the lowest safe target: a further cut would change nothing.
+    if (t.targets.floored && adj.kcal < 0) adj.kcal = 0
     const days = Array.from({ length: 7 }, (_, i) => addDays(today(), -i - 1))
     const weekStart = addDays(today(), -7)
     const logged = days
@@ -94,7 +98,16 @@ export function CheckinScreen() {
         .map(([m]) => muscleName(m)),
       loggedDays: logged.length,
     }
-  }, [S, meals, goalType, goalPace, t.body.weightKg, t.targets.maintenanceSource])
+  }, [
+    S,
+    meals,
+    goalType,
+    goalPace,
+    t.body.weightKg,
+    t.targets.maintenanceSource,
+    t.targets.floored,
+    profileKg,
+  ])
 
   const existing = checkins.find((c) => c.date === today())
   const [draft, setDraft] = useState<Checkin | null>(null)
@@ -114,11 +127,13 @@ export function CheckinScreen() {
         ? 'Targets follow your data'
         : noTrend
           ? 'Not enough weigh-ins yet'
-          : k === 0
-            ? 'Right on track — targets hold'
-            : k > 0
-              ? `Losing a little fast — +${k} kcal a day`
-              : `Progress slowed — ${k} kcal a day`,
+          : t.targets.floored && summary.adj.reason === 'too-slow'
+            ? 'Slower than plan, at the lowest safe target'
+            : k === 0
+              ? 'Right on track — targets hold'
+              : k > 0
+                ? `Losing a little fast — +${k} kcal a day`
+                : `Progress slowed — ${k} kcal a day`,
       body: measured
         ? measuredBody(
             summary.observed,
@@ -129,13 +144,19 @@ export function CheckinScreen() {
           )
         : noTrend
           ? 'Log at least 2–3 weigh-ins over the week so Syntropy can read your weight trend. Your targets hold for now.'
-          : `Your trend moved ${fmtBodyW(summary.observed as number, useProfile.getState().units, 2)} a week against a plan of ${fmtBodyW(summary.planned, useProfile.getState().units, 2)}. ${k === 0 ? 'That is close enough, so nothing changes.' : 'A small, bounded change keeps the pace sustainable.'}`,
+          : `Your trend moved ${fmtBodyW(summary.observed as number, useProfile.getState().units, 2)} a week against a plan of ${fmtBodyW(summary.planned, useProfile.getState().units, 2)}. ${t.targets.floored && summary.adj.reason === 'too-slow' ? 'Your target will not go lower, so check that every meal, drink and cooking fat is logged.' : k === 0 ? 'That is close enough, so nothing changes.' : 'A small, bounded change keeps the pace sustainable.'}`,
       tips: summary.low.length
         ? [`${summary.low.join(', ')} got fewer than 10 sets. Add a couple of sets next week.`]
         : [],
       status: 'pending',
     }
-  }, [summary, t.targets.maintenanceSource, t.targets.maintenanceKcal, t.dt.kcal])
+  }, [
+    summary,
+    t.targets.maintenanceSource,
+    t.targets.maintenanceKcal,
+    t.targets.floored,
+    t.dt.kcal,
+  ])
 
   const c = existing ?? draft ?? computed
 

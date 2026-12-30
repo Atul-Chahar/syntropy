@@ -226,8 +226,14 @@ export function SettingsScreen() {
         <ListRow
           icon="sparkle"
           iconTone="peach"
-          title="AI & Gemini key"
-          subtitle={settings.hasKey ? 'Connected' : 'Add your free key'}
+          title="ChatGPT & AI"
+          subtitle={
+            settings.hasChatGPT
+              ? 'ChatGPT connected'
+              : settings.hasKey
+                ? 'Gemini connected'
+                : 'Connect your ChatGPT'
+          }
           href="/settings/ai/"
         />
         <ListRow

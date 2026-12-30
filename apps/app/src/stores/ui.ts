@@ -8,10 +8,12 @@ type UiStore = {
   unlocked: boolean
   toast: ToastMessage | null
   rest: { endsAt: number; total: number; label: string } | null
+  /** Something to ask the coach as soon as the chat opens. */
+  ask: { text: string; photo?: string } | null
   showToast: (text: string, opts?: Omit<ToastMessage, 'id' | 'text'>) => void
   dismissToast: () => void
   setRest: (r: UiStore['rest']) => void
-  set: (p: Partial<Pick<UiStore, 'hydrated' | 'unlocked'>>) => void
+  set: (p: Partial<Pick<UiStore, 'hydrated' | 'unlocked' | 'ask'>>) => void
 }
 
 let n = 0
@@ -22,6 +24,7 @@ export const useUi = create<UiStore>((set) => ({
   unlocked: false,
   toast: null,
   rest: null,
+  ask: null,
   showToast: (text, opts) => {
     clearTimeout(timer)
     set({ toast: { id: ++n, text, ...opts } })

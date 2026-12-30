@@ -11,11 +11,15 @@ import {
   SLOT_LABEL,
   trendRate,
 } from '@syntropy/nutrition'
-import { useGoal, useNutrition, useProfile, useTraining, useWater } from '@/stores'
+import { useGoal, useNutrition, useProfile, useRuns, useTraining, useWater } from '@/stores'
+import type { TrainingState } from '@/stores/training'
 import { waterOn } from '@/stores/water'
 import { weighInsOf } from './bodyData'
 import { addDays, today } from './dates'
+import { forecastLift } from './forecast'
 import { GYM_PRESETS } from './plan'
+import { planInWords } from './planEdit'
+import { pace } from './run'
 import { bodyOf, dayTargets, isTrainingDay, muscleRows, readinessOf, targetsFor } from './summary'
 import { exTitle, muscleName } from './training'
 
@@ -107,7 +111,7 @@ export function buildCoachContext(): CoachContext {
         prs: (w.prs ?? []).map(exTitle),
       })),
     nextSession: next,
-    weightTrend: lastW ? { current: lastW.w, kgPerWeek: trendRate(weighIns, 14, t) } : undefined,
+    weightTrend: lastW ? { current: lastW.w, kgPerWeek: trendRate(weighIns, 21, t) } : undefined,
     week: wk.length
       ? {
           avgKcal: Math.round(wk.reduce((a, x) => a + x.kcal, 0) / wk.length),
@@ -115,8 +119,58 @@ export function buildCoachContext(): CoachContext {
           trainingDays: S.workouts.filter((w) => w.d >= addDays(t, -7)).length,
         }
       : undefined,
+    plan: planInWords(S),
+    lifts: mainLifts(S),
+    runs: useRuns
+      .getState()
+      .runs.slice(-6)
+      .reverse()
+      .map((r) => ({
+        date: r.d,
+        km: Math.round(r.meters / 10) / 100,
+        minutes: Math.round(r.sec / 60),
+        pace: `${pace(r.sec, r.meters)} /km`,
+      })),
     foodsForActions: ids
       .filter((id) => FOOD_BY_ID[id])
       .map((id) => ({ id, name: FOOD_BY_ID[id].name, unit: FOOD_BY_ID[id].unitLabel })),
   }
+}
+
+/** The lifts trained most in the last two months, with recent best sets and the trend. */
+export function topLifts(S: TrainingState, limit = 5): string[] {
+  const from = addDays(today(), -60)
+  const n = new Map<string, number>()
+  for (const w of S.workouts)
+    if (w.d >= from)
+      for (const e of w.entries)
+        if (e.sets.some((s) => s.done && s.w > 0)) n.set(e.id, (n.get(e.id) ?? 0) + 1)
+  return [...n]
+    .sort((a, b) => b[1] - a[1])
+    .flatMap(([id, k]) => (k > 1 ? [id] : []))
+    .slice(0, limit)
+}
+
+function mainLifts(S: TrainingState): CoachContext['lifts'] {
+  return topLifts(S, 6).map((id) => {
+    const f = forecastLift(S, id)
+    const recent = S.workouts
+      .filter((w) => w.entries.some((e) => e.id === id))
+      .slice(-6)
+      .map((w) => {
+        const sets = w.entries.find((e) => e.id === id)?.sets.filter((s) => s.done && !s.warmup)
+        return `${w.d}: ${(sets ?? []).map((s) => `${s.w}x${s.r}${s.rpe ? `@${s.rpe}` : ''}`).join(' ')}`
+      })
+    return {
+      name: exTitle(id),
+      recent,
+      ...(f
+        ? {
+            trend: f.trend,
+            oneRepMaxKg: Math.round(f.now),
+            in4WeeksKg: Math.round(f.weeks[3].y),
+          }
+        : {}),
+    }
+  })
 }

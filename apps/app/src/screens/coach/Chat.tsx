@@ -1,59 +1,60 @@
 'use client'
 
-import {
-  type ChatTurn,
-  type CoachAction,
-  coachReply,
-  parseActions,
-  visiblePart,
-} from '@syntropy/ai'
-import { FOOD_BY_ID, itemFromFood, slotForHour } from '@syntropy/nutrition'
+import type { CoachAction } from '@syntropy/ai'
+import { FOOD_BY_ID, itemFromFood, readFood, slotForHour } from '@syntropy/nutrition'
 import { CoachOrb, fadedBorder, fadedBorderUser, Icon, IconButton, TypingDots } from '@syntropy/ui'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { DataChart } from '@/components/DataChart'
 import { Markdown } from '@/components/Markdown'
+import { PlanChange } from '@/components/PlanChange'
 import { ThaliArt } from '@/components/ThaliArt'
-import { GATE_COPY, geminiStream, withAi } from '@/lib/ai'
-import { buildCoachContext } from '@/lib/coachContext'
 import { hhmm, today } from '@/lib/dates'
+import { draftFrom, readMeal } from '@/lib/meals'
+import { startOnce } from '@/lib/planApply'
+import { findExercise } from '@/lib/planEdit'
+import { type Attached, sendChat, useAnswersWith, useLiveChat } from '@/lib/useChat'
+import { useDictation } from '@/lib/useDictation'
 import { compressImage } from '@/platform/camera'
 import { success, tap } from '@/platform/haptics'
 import { isDemoBuild } from '@/platform/native'
-import { getApiKey } from '@/platform/secrets'
-import { loadPhoto, savePhoto } from '@/platform/storage'
+import { loadPhoto } from '@/platform/storage'
 import {
   firstName,
   toast,
   useCoach,
   useNutrition,
   useProfile,
-  useSettings,
+  useTraining,
   useWater,
 } from '@/stores'
-import { type ChatMessage, msgId } from '@/stores/coach'
+import type { ChatMessage } from '@/stores/coach'
 
-type Pending = {
-  kind: 'photo' | 'pdf'
-  name: string
-  mime: string
-  data: string
-  preview?: string
-  size: string
+const OPEN: Record<Extract<CoachAction, { type: 'open' }>['to'], string> = {
+  scan: '/scan/',
+  food: '/food/',
+  plan: '/plan/',
+  recovery: '/recovery/',
+  progress: '/progress/',
+  goal: '/goal/',
+  forecast: '/records/',
+  run: '/run/',
 }
+const ANY_GYM = { equipment: [], injuries: [] }
 
-// Offline demo replies (the board's own script) for the web demo without a key.
+/** Offline demo replies for the web demo without an AI account. */
 function demoReply(q: string) {
   const s = q.toLowerCase()
   if (/roti|dinner|eat|food|meal|protein/.test(s))
-    return 'You have **80 kcal** and **35 g protein** left. For dinner, 150 g paneer tikka, or 1 katori Greek-style dahi with 1 roti, keeps you on target.\nACTIONS: [{"label":"Log 1 scoop whey","type":"log_food","foodId":"whey","qty":1},{"label":"Open food log","type":"open","to":"food"}]'
+    return 'You have room for a light, high-protein dinner. 150 g paneer tikka, or a katori of dahi with 1 roti, keeps you on target.\nACTIONS: [{"label":"Log 1 scoop whey","type":"log_food","foodId":"whey","qty":1},{"label":"Open food log","type":"open","to":"food"}]'
   if (/tired|sleep|recover|sore/.test(s))
-    return 'Readiness is **82**. Lats and quads are still recovering from this week. Keep tomorrow light: mobility and a 30 minute walk.\nACTIONS: [{"label":"Open recovery","type":"open","to":"recovery"}]'
+    return 'Your legs did the most work this week, so keep tomorrow light: mobility and a 30 minute walk.\nACTIONS: [{"label":"Open recovery","type":"open","to":"recovery"}]'
   if (/plan|week|split/.test(s))
-    return 'Draft for next week:\n\n- **Monday** Push\n- **Wednesday** Legs\n- **Thursday** Pull\n- **Saturday** Full body\n\nI moved hamstring work earlier because it sits below your target range.\nACTIONS: [{"label":"Open plan","type":"open","to":"plan"}]'
+    return 'Here is a three-day week that fits an hour a session. Look it over before you use it.\nACTIONS: [{"label":"Three-day week","type":"plan_new","days":3,"minutes":60,"why":"Each muscle twice a week"}]'
   if (/water|drink/.test(s))
-    return 'You are at **2.25 of 3.5 L**. Two glasses before dinner and one after gets you there.\nACTIONS: [{"label":"Log 500 ml water","type":"log_water","ml":500}]'
-  return "Got it. I checked today's meals, training and recovery. Want me to turn this into something you can log?"
+    return 'Two glasses before dinner and one after gets you to your target.\nACTIONS: [{"label":"Log 500 ml water","type":"log_water","ml":500}]'
+  return 'This is the demo, so I only know a few answers. In the app I read your meals, training and recovery first.'
 }
 
 function AttachmentCards({
@@ -222,155 +223,101 @@ export function ChatScreen() {
   const params = useSearchParams()
   const name = useProfile((p) => p.name)
   const coach = useCoach()
-  const model = useSettings((s) => s.models.chat)
   const [threadId, setThreadId] = useState<string | null>(params.get('id'))
   const thread = coach.threads.find((t) => t.id === threadId)
   const [draft, setDraft] = useState('')
-  const [thinking, setThinking] = useState(false)
-  const [streamText, setStreamText] = useState('')
-  const [pending, setPending] = useState<Pending[]>([])
+  const live = useLiveChat()
+  const thinking = !!threadId && live.busy === threadId
+  const streamText = thinking ? live.text : ''
+  const by = useAnswersWith()
+  const [pending, setPending] = useState<Attached[]>([])
+  const [working, setWorking] = useState<string | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const asked = useRef(false)
-  const abort = useRef<AbortController | null>(null)
 
   const messages = thread?.messages ?? []
+  const count = messages.length
+  // biome-ignore lint/correctness/useExhaustiveDependencies: follows the conversation as it grows
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })
-  }, [])
+  }, [count, streamText.length > 0, Math.floor(streamText.length / 160)])
 
-  const foodIds = useMemo(() => new Set(Object.keys(FOOD_BY_ID)), [])
-
-  const send = async (text: string) => {
+  const send = (text: string) => {
     const t = text.trim()
-    if ((!t && !pending.length) || thinking) return
+    if ((!t && !pending.length) || live.busy) return
     tap()
-    let tid = threadId
-    if (!tid || !coach.threads.find((x) => x.id === tid)) {
-      tid = useCoach.getState().newThread(t.slice(0, 48) || 'Attachment')
-      setThreadId(tid)
-      router.replace(`/coach/chat/?id=${tid}`)
-    }
-    const attachMeta: ChatMessage['attachments'] = []
-    for (const p of pending) {
-      if (p.kind === 'photo' && p.preview) {
-        const photoId = msgId()
-        await savePhoto(photoId, p.preview)
-        attachMeta.push({ kind: 'photo', name: p.name, photoId, size: p.size })
-      } else attachMeta.push({ kind: p.kind, name: p.name, size: p.size })
-    }
-    const userMsg: ChatMessage = {
-      id: msgId(),
-      role: 'user',
-      text: t,
-      at: Date.now(),
-      attachments: attachMeta.length ? attachMeta : undefined,
-    }
-    useCoach.getState().append(tid, userMsg)
-    const files = pending
+    const demo = !by && isDemoBuild ? demoReply(t) : undefined
+    const id = sendChat(threadId, t, pending, demo)
     setPending([])
     setDraft('')
-    setThinking(true)
-    setStreamText('')
-
-    const history: ChatTurn[] = [
-      ...(useCoach.getState().threads.find((x) => x.id === tid)?.messages ?? []),
-    ]
-      .slice(-12)
-      .map((m) => ({ role: m.role, text: m.text }))
-    if (files.length)
-      history[history.length - 1] = {
-        role: 'user',
-        text: t || 'Please look at this.',
-        attachments: files.map((f) => ({ mime: f.mime, data: f.data, name: f.name })),
-      }
-
-    const hasKey = !!(await getApiKey())
-    let full = ''
-    if (!hasKey && isDemoBuild) {
-      await new Promise((r) => setTimeout(r, 1400))
-      full = demoReply(t)
-    } else {
-      abort.current = new AbortController()
-      const r = await withAi(async () => {
-        let acc = ''
-        for await (const chunk of coachReply(
-          geminiStream,
-          model,
-          buildCoachContext(),
-          history,
-          abort.current?.signal,
-        )) {
-          acc += chunk
-          setStreamText(visiblePart(acc))
-        }
-        return acc
-      })
-      if (!r.ok) {
-        setThinking(false)
-        setStreamText('')
-        useCoach.getState().append(tid, {
-          id: msgId(),
-          role: 'coach',
-          text:
-            r.kind === 'no-key'
-              ? GATE_COPY['no-key']
-              : r.detail
-                ? `${r.message}\n\nGemini said: ${r.detail}`
-                : r.message,
-          at: Date.now(),
-          error: true,
-        })
-        return
-      }
-      full = r.value
+    if (id !== threadId) {
+      setThreadId(id)
+      router.replace(`/coach/chat/?id=${id}`)
     }
-    const { text: clean, actions } = parseActions(full, foodIds)
-    useCoach
-      .getState()
-      .append(tid, { id: msgId(), role: 'coach', text: clean, actions, at: Date.now() })
-    setThinking(false)
-    setStreamText('')
   }
+  const mic = useDictation(draft, setDraft, send)
 
   // A question passed in from the intro or elsewhere (?q=) is asked once.
   useEffect(() => {
     const q = params.get('q')
     if (q && !asked.current) {
       asked.current = true
-      void send(q)
+      send(q)
     }
   })
 
-  const runAction = (m: ChatMessage, a: CoachAction) => {
-    if (!threadId) return
+  const mark = (m: ChatMessage, label: string) => {
+    if (threadId) useCoach.getState().patch(threadId, m.id, { done: [...(m.done ?? []), label] })
+  }
+
+  const runAction = async (m: ChatMessage, a: CoachAction) => {
+    tap()
+    if (a.type === 'open') return router.push(OPEN[a.to])
+    if (a.type === 'meals')
+      return router.push(`/food/plan/?wish=${encodeURIComponent(a.wish.slice(0, 300))}`)
+    if (a.type === 'goal')
+      return router.push(
+        `/goal/?type=${a.goal}${a.pace ? `&pace=${a.pace}` : ''}${a.targetKg ? `&target=${a.targetKg}` : ''}`,
+      )
+    if (a.type === 'log_meal') {
+      setWorking(a.label)
+      const r = await readMeal(a.text, readFood(a.text, 'text'))
+      setWorking(null)
+      if (!r.dishes.length) return toast(r.trouble ?? 'I could not work that out')
+      useNutrition.getState().setDraft(draftFrom(r.dishes, { said: a.text, missed: r.missed }))
+      mark(m, a.label)
+      return router.push('/meal/review/')
+    }
+    if (a.type === 'workout') {
+      if (useTraining.getState().S.active) return toast('Finish the session you are in first')
+      if (!startOnce(a.name, a.ex)) return toast('None of these exercises fit your gym')
+      mark(m, a.label)
+      return router.push('/workout/')
+    }
     if (a.type === 'log_food') {
       const f = FOOD_BY_ID[a.foodId]
       if (!f) return
       const slot = slotForHour(new Date().getHours())
+      const before = useNutrition.getState().meals
       useNutrition.getState().addItems(
         today(),
         slot,
         [itemFromFood(f, a.qty, 'manual')],
-        useNutrition.getState().meals.some((x) => x.date === today() && x.slot === slot),
+        before.some((x) => x.date === today() && x.slot === slot),
       )
-      toast(`Logged ${a.qty} × ${f.name}`)
+      toast(`Logged ${a.qty} × ${f.name}`, {
+        action: { label: 'Undo', run: () => useNutrition.setState({ meals: before }) },
+      })
     } else if (a.type === 'log_water') {
       for (let ml = a.ml; ml > 0; ml -= 250) useWater.getState().add(Math.min(250, ml))
       toast(`${a.ml} ml water logged`, { icon: 'drop' })
-    } else {
-      const to = {
-        scan: '/scan/',
-        food: '/food/',
-        plan: '/plan/',
-        recovery: '/recovery/',
-        progress: '/progress/',
-        goal: '/goal/',
-      }[a.to]
-      router.push(to)
-      return
+    } else if (a.type === 'log_weight') {
+      useProfile.getState().set({ weightKg: a.kg })
+      useTraining.getState().addWeighIn(a.kg)
+      toast('Weight saved')
     }
     success()
-    useCoach.getState().patch(threadId, m.id, { done: [...(m.done ?? []), a.label] })
+    mark(m, a.label)
   }
 
   const addFiles = () => {
@@ -379,7 +326,7 @@ export function ChatScreen() {
     input.accept = 'image/*,application/pdf'
     input.multiple = true
     input.onchange = async () => {
-      const out: Pending[] = []
+      const out: Attached[] = []
       for (const f of Array.from(input.files ?? []).slice(0, 3)) {
         const dataUrl = await new Promise<string>((res) => {
           const r = new FileReader()
@@ -401,7 +348,7 @@ export function ChatScreen() {
             size: `PDF · ${size}`,
           })
         } else {
-          const small = await compressImage(dataUrl, 1280)
+          const small = await compressImage(dataUrl, 1024)
           out.push({
             kind: 'photo',
             name: f.name.replace(/\.[^.]+$/, '') || 'Photo',
@@ -428,13 +375,13 @@ export function ChatScreen() {
     {
       label: 'Plan week',
       icon: 'calendar' as const,
-      run: () => void send('Plan my training for next week from my logs.'),
+      run: () => send('Plan my training for next week from my logs.'),
       art: <PlanMini />,
     },
     {
       label: 'Voice chat',
       icon: 'waveform' as const,
-      run: () => toast('Tap the mic on your keyboard to talk, then send.', { icon: 'mic' }),
+      run: () => void mic.toggle(),
       art: <CoachOrb size={50} glow={false} />,
     },
   ]
@@ -471,7 +418,6 @@ export function ChatScreen() {
           icon="close"
           label="Close chat"
           onClick={() => {
-            abort.current?.abort()
             router.back()
           }}
         />
@@ -558,29 +504,34 @@ export function ChatScreen() {
                   }}
                 >
                   <Markdown text={m.text} />
-                  {m.error && /key/i.test(m.text) ? (
+                  {m.error ? (
                     <a
                       href="/settings/ai/"
-                      style={{ color: '#FFD98A', fontSize: 13, textDecoration: 'underline' }}
+                      style={{
+                        color: '#FFD98A',
+                        fontSize: 13,
+                        textDecoration: 'underline',
+                        lineHeight: '44px',
+                      }}
                     >
                       Open AI settings
                     </a>
                   ) : null}
-                  {m.actions?.length ? (
+                  {tapsOf(m).length ? (
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingTop: 2 }}>
-                      {m.actions.map((a, i) => {
+                      {tapsOf(m).map((a, i) => {
                         const done = m.done?.includes(a.label)
                         const primary = a.type !== 'open'
                         return (
                           <button
                             key={a.label + i}
                             type="button"
-                            disabled={done}
-                            onClick={() => runAction(m, a)}
+                            disabled={done || working === a.label}
+                            onClick={() => void runAction(m, a)}
                             style={{
-                              height: 36,
-                              padding: '0 12px',
-                              borderRadius: 18,
+                              minHeight: 44,
+                              padding: '0 14px',
+                              borderRadius: 22,
                               display: 'flex',
                               alignItems: 'center',
                               gap: 6,
@@ -596,13 +547,35 @@ export function ChatScreen() {
                             }}
                           >
                             {primary ? <Icon name={done ? 'check' : 'plus'} size={14} /> : null}
-                            {done ? `${a.label} ✓` : a.label}
+                            {a.label}
                           </button>
                         )
                       })}
                     </div>
                   ) : null}
                 </div>
+                {m.actions?.map((a, i) =>
+                  a.type === 'chart' ? (
+                    <DataChart
+                      key={a.label + i}
+                      of={a.of}
+                      exId={a.lift ? (findExercise(a.lift, ANY_GYM) ?? undefined) : undefined}
+                    />
+                  ) : a.type === 'plan' || a.type === 'plan_new' ? (
+                    <PlanChange
+                      key={a.label + i}
+                      action={a}
+                      state={
+                        m.done?.includes(a.label)
+                          ? 'used'
+                          : m.done?.includes(`-${a.label}`)
+                            ? 'kept'
+                            : undefined
+                      }
+                      onAnswer={(x) => mark(m, x === 'used' ? a.label : `-${a.label}`)}
+                    />
+                  ) : null,
+                )}
               </motion.div>
             ),
           )}
@@ -766,7 +739,7 @@ export function ChatScreen() {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          void send(draft)
+          send(draft)
         }}
         style={{
           ...fadedBorder,
@@ -792,7 +765,7 @@ export function ChatScreen() {
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Ask your coach anything"
+          placeholder={mic.on ? 'Listening…' : 'Ask your coach anything'}
           autoComplete="off"
           enterKeyHint="send"
           style={{
@@ -808,16 +781,16 @@ export function ChatScreen() {
           }}
         />
         <IconButton
-          icon="mic"
-          label="Speak"
+          icon={mic.on ? 'stop' : 'mic'}
+          label={mic.on ? 'Stop listening' : 'Speak'}
           variant="plain"
-          onClick={() => toast('Tap the mic on your keyboard to dictate.', { icon: 'mic' })}
-          style={{ color: 'rgba(255,255,255,0.75)' }}
+          onClick={() => void mic.toggle()}
+          style={{ color: mic.on ? '#FFD98A' : 'rgba(255,255,255,0.75)' }}
         />
         <button
-          type="submit"
-          aria-label="Send"
-          disabled={thinking}
+          type={thinking ? 'button' : 'submit'}
+          aria-label={thinking ? 'Stop the answer' : 'Send'}
+          onClick={thinking ? () => live.stop?.() : undefined}
           style={{
             width: 44,
             height: 44,
@@ -831,15 +804,18 @@ export function ChatScreen() {
             cursor: 'pointer',
             background: 'var(--sy-fab)',
             boxShadow: '0 8px 20px rgba(240,86,15,0.4), inset 0 1px 0 rgba(255,255,255,0.5)',
-            opacity: thinking ? 0.6 : 1,
           }}
         >
-          <Icon name="arrowUp" size={20} stroke={2} />
+          <Icon name={thinking ? 'stop' : 'arrowUp'} size={20} stroke={2} />
         </button>
       </form>
     </div>
   )
 }
+
+/** What becomes a button. Plans and charts are drawn as cards instead. */
+const tapsOf = (m: ChatMessage) =>
+  (m.actions ?? []).filter((a) => a.type !== 'plan' && a.type !== 'plan_new' && a.type !== 'chart')
 
 function ThaliMini() {
   return (

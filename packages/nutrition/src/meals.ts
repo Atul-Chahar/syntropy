@@ -1,4 +1,5 @@
 import type { Food, Unit } from './foods'
+import type { FoodPart } from './parts'
 
 /** 'extra' holds anything eaten between meals; each extra is its own timed entry. */
 export type MealSlot = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'extra'
@@ -20,6 +21,8 @@ export interface MealItem {
   addedLater: boolean
   /** Quantity at the time of the photo, for "+N added" tags. */
   baseQty?: number
+  /** Ingredients, when the dish was described or photographed in parts. */
+  parts?: FoodPart[]
 }
 
 export interface Meal {

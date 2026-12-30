@@ -12,17 +12,18 @@ import {
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { ContinueWithChatGPT } from '@/components/ChatGPT'
+import { hasAi } from '@/lib/ai'
 import { shortDate } from '@/lib/dates'
 import { isDemoBuild } from '@/platform/native'
-import { getApiKey } from '@/platform/secrets'
 import { AuthPage } from '@/screens/auth/parts'
 import { firstName, useCoach, useProfile } from '@/stores'
 
 const SUGGEST = [
   'What should I eat for dinner?',
   'Why am I tired today?',
-  'Plan next week',
-  'Is 3 roti too many?',
+  'Build me a new plan',
+  'Plan my meals this week',
 ]
 
 /** Coach.dc.html: the intro with the orb and suggested questions. */
@@ -32,8 +33,8 @@ export function CoachScreen() {
   const threads = useCoach((c) => c.threads)
   const remove = useCoach((c) => c.remove)
   const [hist, setHist] = useState(false)
-  const [hasKey, setHasKey] = useState(true)
-  useEffect(() => void getApiKey().then((k) => setHasKey(!!k || isDemoBuild)), [])
+  const [ready, setReady] = useState(true)
+  useEffect(() => setReady(hasAi() || isDemoBuild), [])
 
   return (
     <AuthPage>
@@ -118,7 +119,7 @@ export function CoachScreen() {
           color: 'var(--sy-ink-mid)',
         }}
       >
-        Ask about meals, training and recovery. It reads your logs, so every answer fits your day.
+        Ask anything about food, training and recovery, or have it change your plan. It reads your logs first.
       </p>
       <div
         style={{
@@ -148,14 +149,19 @@ export function CoachScreen() {
           </Link>
         ))}
       </div>
-      {!hasKey ? (
+      {!ready ? (
+        <div style={{ marginTop: 18 }}>
+          <ContinueWithChatGPT onDone={() => setReady(hasAi())} />
+        </div>
+      ) : null}
+      {!ready ? (
         <GlassCard
           tone="brown"
           href="/settings/ai/"
           radius={20}
           padding="12px 14px"
           style={{
-            marginTop: 18,
+            marginTop: 10,
             display: 'flex',
             alignItems: 'center',
             gap: 10,
@@ -164,7 +170,7 @@ export function CoachScreen() {
         >
           <Icon name="key" size={18} style={{ color: '#FFD98A' }} />
           <span style={{ flex: 1, fontSize: 13.5, color: 'rgba(255,255,255,0.8)' }}>
-            Connect your free Gemini key to talk to Coach.
+            No paid ChatGPT plan? Use a free Gemini key.
           </span>
           <Icon name="chevronRight" size={16} />
         </GlassCard>

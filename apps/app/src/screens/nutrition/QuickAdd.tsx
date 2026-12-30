@@ -1,6 +1,5 @@
 'use client'
 
-import { parseFoodText, parseFoodTextLocally } from '@syntropy/ai'
 import {
   byCuisine,
   FOOD_BY_ID,
@@ -11,20 +10,21 @@ import {
   itemFromFood,
   type MealItem,
   type MealSlot,
+  readFood,
   SLOT_LABEL,
   searchFoods,
   slotForHour,
 } from '@syntropy/nutrition'
 import { BottomSheet, Icon, IconButton, PillButton, Screen, TextField } from '@syntropy/ui'
-import { AnimatePresence, motion } from 'motion/react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ModalHeader } from '@/components/BottomBar'
-import { aiToast, gemini, withAi } from '@/lib/ai'
 import { today } from '@/lib/dates'
+import { draftFrom, readMeal } from '@/lib/meals'
 import { fmtFoodLabel, useUnits } from '@/lib/units'
+import { useDictation } from '@/lib/useDictation'
 import { success, tap } from '@/platform/haptics'
-import { toast, useNutrition, useProfile, useSettings } from '@/stores'
+import { toast, useNutrition, useProfile } from '@/stores'
 
 type Tab = 'frequent' | 'all' | 'indian' | 'global' | 'recent' | 'mine'
 type Cat = 'all' | 'veg' | 'grain' | 'curry' | 'protein' | 'snacks' | 'fruitdairy' | 'drink'
@@ -53,15 +53,17 @@ export function QuickAddScreen() {
   const recent = useNutrition((s) => s.recent)
   const custom = useNutrition((s) => s.customFoods)
   const addItems = useNutrition((s) => s.addItems)
-  const models = useSettings((s) => s.models)
   const cuisine = useProfile((p) => p.cuisine)
   const units = useUnits()
-  const [text, setText] = useState('')
+  /** Opened from a meal that is still being checked: what is picked goes back into it. */
+  const joining = q.get('draft') === '1'
+  const [text, setText] = useState(q.get('q') ?? '')
   const [tab, setTab] = useState<Tab>('frequent')
   const [cat, setCat] = useState<Cat>('all')
   const [counts, setCounts] = useState<Record<string, number>>({})
-  const [parsed, setParsed] = useState<MealItem[]>([])
   const [busy, setBusy] = useState(false)
+  const work = useRef<AbortController | null>(null)
+  useEffect(() => () => work.current?.abort(), [])
   const [createOpen, setCreateOpen] = useState(false)
 
   const byId = useMemo(
@@ -92,47 +94,58 @@ export function QuickAddScreen() {
   }
 
   const chosen = Object.entries(counts).filter(([, n]) => n > 0)
-  const items: MealItem[] = [
-    ...chosen.map(([id, n]) => itemFromFood(byId[id], n, 'manual')),
-    ...parsed,
-  ]
+  const items: MealItem[] = chosen.map(([id, n]) => itemFromFood(byId[id], n, 'manual'))
   const kcal = items.reduce((a, i) => a + i.per.kcal * i.qty, 0)
-  const portions = chosen.reduce((a, [, n]) => a + n, 0) + parsed.reduce((a, i) => a + i.qty, 0)
+  const portions = chosen.reduce((a, [, n]) => a + n, 0)
 
-  const parse = async () => {
-    const t = text.trim()
-    if (!t) return
+  /** Words become dishes with their ingredients, which are checked on the next screen. */
+  const parse = async (said = text) => {
+    const t = said.trim()
+    if (!t || busy) return
+    work.current?.abort()
+    const ctl = new AbortController()
+    work.current = ctl
     setBusy(true)
-    const r = await withAi(() => parseFoodText(gemini, { model: models.text, text: t, cuisine }))
-    let found: MealItem[] = r.ok ? r.value : []
-    if (!r.ok) {
-      found = parseFoodTextLocally(t)
-      if (!found.length) aiToast(r.message)
-    }
+    const r = await readMeal(t, readFood(t, 'text'), undefined, ctl.signal)
+    if (ctl.signal.aborted) return
     setBusy(false)
-    if (!found.length)
+    if (!r.dishes.length)
       return toast(
-        `Could not find foods in that sentence. Try “${cuisine === 'global' ? '2 eggs and a slice of toast' : '2 roti and a katori dal'}”.`,
-        {
-          icon: 'sparkle',
-        },
+        r.trouble ??
+          `Could not find foods in that. Try “${cuisine === 'global' ? '2 eggs fried in a spoon of butter' : '2 roti and a katori dal'}”.`,
+        { icon: 'sparkle' },
       )
-    // Table foods go into the steppers; anything else stays as its own row.
-    const next = { ...counts }
-    const rest: MealItem[] = []
-    for (const it of found) {
-      if (it.foodId && byId[it.foodId])
-        next[it.foodId] = Math.round(((next[it.foodId] ?? 0) + it.qty) * 100) / 100
-      else rest.push(it)
-    }
-    setCounts(next)
-    setParsed((p) => [...p, ...rest])
-    setText('')
+    const draft = draftFrom(r.dishes, { said: t, missed: r.missed, slot, date })
+    const N = useNutrition.getState()
+    const had = joining ? N.draft : null
+    N.setDraft({
+      ...draft,
+      ...had,
+      items: [...(had?.items ?? []), ...items, ...draft.items],
+      asks: { ...had?.asks, ...draft.asks },
+      missed: draft.missed,
+    })
     success()
+    router.replace('/meal/review/')
   }
+  const mic = useDictation(text, setText, (t) => void parse(t))
+
+  // The mic button elsewhere in the app opens this screen already listening.
+  const listenNow = useRef(q.get('speak') === '1')
+  useEffect(() => {
+    if (!listenNow.current) return
+    listenNow.current = false
+    void mic.toggle()
+  }, [mic.toggle])
 
   const save = () => {
     if (!items.length) return
+    const N = useNutrition.getState()
+    if (joining && N.draft) {
+      N.setDraft({ ...N.draft, items: [...N.draft.items, ...items] })
+      success()
+      return router.replace('/meal/review/')
+    }
     addItems(date, slot, items, !!existing)
     success()
     toast(`Added to ${SLOT_LABEL[slot].toLowerCase()}`)
@@ -177,9 +190,11 @@ export function QuickAddScreen() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={
-              cuisine === 'global'
-                ? 'Search foods or “a slice of pizza and a latte”'
-                : 'Search foods or “2 more roti and a katori of dahi”'
+              mic.on
+                ? 'Listening…'
+                : cuisine === 'global'
+                  ? 'Search, or “4 egg omelette in butter”'
+                  : 'Search, or “2 roti and a katori dal”'
             }
             style={{
               flexGrow: 1,
@@ -193,7 +208,16 @@ export function QuickAddScreen() {
               color: '#FFFFFF',
             }}
           />
-          {text.trim() ? (
+          {mic.on ? (
+            <IconButton
+              icon="stop"
+              label="Stop listening"
+              size={44}
+              iconSize={18}
+              variant="bone"
+              onClick={() => void mic.toggle()}
+            />
+          ) : text.trim() ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <IconButton
                 icon="close"
@@ -217,14 +241,12 @@ export function QuickAddScreen() {
           ) : (
             <IconButton
               icon="mic"
-              label="Speak instead"
-              size={42}
+              label="Say what you ate"
+              size={44}
               iconSize={18}
               variant="plain"
               style={{ background: 'rgba(255,255,255,0.08)' }}
-              onClick={() =>
-                toast('Tap the mic on your keyboard and say what you ate.', { icon: 'mic' })
-              }
+              onClick={() => void mic.toggle()}
             />
           )}
         </label>
@@ -326,40 +348,6 @@ export function QuickAddScreen() {
       ) : null}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingBottom: 130 }}>
-        <AnimatePresence initial={false}>
-          {parsed.map((it) => (
-            <motion.div
-              key={it.id}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'minmax(0,1fr) auto',
-                alignItems: 'center',
-                gap: 10,
-                height: 60,
-                padding: '0 8px 0 16px',
-                borderRadius: 'var(--sq-20)',
-                background: 'rgba(255,217,138,0.08)',
-                border: '1px solid rgba(255,217,138,0.3)',
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-                <span style={{ fontSize: 15 }}>{it.name}</span>
-                <span className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
-                  {it.qty} {it.unit} · {Math.round(it.per.kcal * it.qty)} kcal · Gemini
-                </span>
-              </div>
-              <IconButton
-                icon="close"
-                label={`Remove ${it.name}`}
-                variant="plain"
-                onClick={() => setParsed((p) => p.filter((x) => x.id !== it.id))}
-              />
-            </motion.div>
-          ))}
-        </AnimatePresence>
         {list.map((f) => {
           const n = counts[f.id] ?? 0
           return (
@@ -449,7 +437,7 @@ export function QuickAddScreen() {
             disabled={busy}
             onClick={() => void parse()}
           >
-            {busy ? 'Estimating with Gemini…' : `Ask Gemini to estimate “${text.trim()}”`}
+            {busy ? 'Working out the ingredients…' : `Work out “${text.trim()}”`}
           </PillButton>
         ) : null}
         {list.length === 0 && tab !== 'mine' && text.trim().length < 2 ? (
@@ -503,7 +491,7 @@ export function QuickAddScreen() {
           </span>
         </div>
         <PillButton icon="check" height={52} fontSize={15} onClick={save} disabled={!items.length}>
-          Add to {SLOT_LABEL[slot].toLowerCase()}
+          {joining ? 'Add' : `Add to ${SLOT_LABEL[slot].toLowerCase()}`}
         </PillButton>
       </div>
       <CreateFoodSheet

@@ -95,7 +95,7 @@ describe('Gemini client', () => {
     const [url, init] = f.mock.calls[0]
     expect(url).not.toContain('key=')
     expect(init.headers['x-goog-api-key']).toBe('k')
-    expect(JSON.parse(init.body).generationConfig.responseJsonSchema).toEqual({ type: 'object' })
+    expect(JSON.parse(init.body!).generationConfig.responseJsonSchema).toEqual({ type: 'object' })
   })
 
   it('fails fast without a key', async () => {
@@ -150,7 +150,7 @@ describe('Gemini client', () => {
       mime: 'image/jpeg',
       slot: 'lunch',
     })
-    const body = JSON.parse(f.mock.calls[0][1].body)
+    const body = JSON.parse(f.mock.calls[0][1].body!)
     expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' })
 
     const tf = vi.fn<FetchLike>(async () => {
@@ -314,6 +314,20 @@ describe('coach', () => {
     )
     expect(r.text).toBe('Have a scoop of whey.')
     expect(r.actions.map((a) => a.label)).toEqual(['Log 1 scoop whey', 'Open scan'])
+  })
+
+  it('keeps plan steps that are complete and drops the rest', () => {
+    const r = parseActions(
+      'Swap the press.\n**ACTIONS:** ```json\n[{"label":"See it","type":"plan","ops":[{"op":"swap","ex":"Overhead press","to":"Landmine press","why":"Pain"},{"op":"swap","ex":"Row"},{"op":"explode"}]},{"label":"Empty","type":"plan","ops":[]},{"label":"Weight","type":"log_weight","kg":7000},{"label":"Goal","type":"goal","goal":"cut","targetKg":3}]\n```',
+    )
+    expect(r.text).toBe('Swap the press.')
+    expect(r.actions).toHaveLength(2)
+    expect(r.actions[0]).toMatchObject({ type: 'plan', ops: [{ op: 'swap', ex: 'Overhead press' }] })
+    expect(r.actions[1]).toMatchObject({ goal: 'cut', targetKg: undefined })
+  })
+
+  it('never shows a broken ACTIONS line', () => {
+    expect(parseActions('Fine.\nACTIONS: [{"label":').text).toBe('Fine.')
   })
 
   it('hides a half-streamed ACTIONS line', () => {

@@ -151,6 +151,11 @@ Upstream JS keeps its own style and tests; `@syntropy/core` ships generated `.d.
 | Measured maintenance | [Sanghvi 2015](https://pubmed.ncbi.nlm.nih.gov/26040640/) | abstract | The energy-balance principle is validated; our simpler version is not. Needs honest logging: [Lichtman 1992](https://pubmed.ncbi.nlm.nih.gov/1454084/) found 47 % under-reporting in one group |
 | Water | EFSA 2010 ([doi](https://doi.org/10.2903/j.efsa.2010.1459)) | search summary | For temperate climates; heat needs more. The 0.5 L per hour is an app estimate |
 | Check-in step, 0.2 kg tolerance, trend smoothing, recomposition deficit, 100 kcal day split | none | – | App choices, kept small and bounded |
+| Longest next run (+10 % over the longest in 30 days) | [Frandsen 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110) | search summary | Fair: cohort of 5,205 runners, so a link and not proof of cause. Weekly totals did not predict injury, so the old weekly +10 % rule was removed |
+| Race time forecast (Riegel, 1.06) | [Vickers & Vertosick 2016](https://link.springer.com/article/10.1186/s13102-016-0052-y) | search summary | Good up to a half marathon, too fast for the marathon, which the app does not predict |
+| Running energy, 1 kcal per kg per km | none found yet | – | Common rule of thumb; runners differ by about 20 % ([running cost review](https://link.springer.com/10.1186/s40798-015-0007-y), search summary) |
+| Best single lift from a set | [Reynolds 2006](https://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf), [Mayhew 2008](https://pubmed.ncbi.nlm.nih.gov/18714230/) | search summary | Good up to about 10 reps, worse above |
+| Rest between sets, 90 s default | [Singer 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/) | search summary | Small benefit over 60 s, none clear past 90 s, from 9 studies |
 | Fatigue half-life, readiness | [MacDougall 1995](https://pubmed.ncbi.nlm.nih.gov/8563679/) | abstract | Weak: 6 men, muscle protein synthesis near baseline at 36 h. The score itself is not validated |
 
 Removed: +40 g carbs the day after a heavy leg session.

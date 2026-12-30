@@ -16,6 +16,11 @@ const ctx = await browser.newContext({
   reducedMotion: process.env.MOTION ? 'no-preference' : 'reduce',
 })
 const page = await ctx.newPage()
+await page.addInitScript(() => {
+  const hide = document.createElement('style')
+  hide.textContent = 'nextjs-portal { display: none }' // the dev server's badge
+  document.addEventListener('DOMContentLoaded', () => document.head.append(hide))
+})
 page.on('pageerror', (e) => console.error('pageerror', e.message))
 
 // Load sample data once through the Welcome screen.

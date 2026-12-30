@@ -1,5 +1,6 @@
 'use client'
 
+import type { Account } from '@syntropy/ai'
 import {
   Callout,
   GlassCard,
@@ -7,13 +8,17 @@ import {
   IconButton,
   PillButton,
   Screen,
+  Segmented,
   TextField,
   TileStepper,
 } from '@syntropy/ui'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ModalHeader } from '@/components/BottomBar'
-import { gemini, withAi } from '@/lib/ai'
+import { ChatGPTMark, ContinueWithChatGPT, USAGE_URL } from '@/components/ChatGPT'
+import { chatgpt, gemini } from '@/lib/ai'
+import { chatgptAuth } from '@/lib/chatgpt'
+import { today } from '@/lib/dates'
 import { success } from '@/platform/haptics'
 import { clearApiKey, getApiKey, maskKey, setApiKey } from '@/platform/secrets'
 import { toast, useSettings } from '@/stores'
@@ -21,20 +26,35 @@ import { DEFAULT_MODELS } from '@/stores/settings'
 
 const LEAVES = [
   ['scan', 'Meal photos you choose to scan'],
-  ['pencil', 'Food sentences you ask Gemini to read'],
+  [
+    'pencil',
+    'Meals you describe that the phone cannot work out alone. The words only, never your voice',
+  ],
   [
     'sparkle',
-    "For Coach: today's meals, targets, water, recent sessions, weight trend and your first name",
+    "For Coach: today's meals, targets, water, recent sessions and runs, your plan, weight trend and your first name",
   ],
 ] as const
 
-/** AI settings (DESIGN_GAPS #9): bring your own free Gemini key. */
+/** Who answers: the person's own ChatGPT plan, a free Gemini key, or both. */
 export function AiSettingsScreen() {
   const router = useRouter()
   const s = useSettings()
   const [key, setKey] = useState('')
   const [saved, setSaved] = useState<string | null>(null)
   const [testing, setTesting] = useState(false)
+  const [account, setAccount] = useState<Account | null>(null)
+  const loadAccount = useCallback(async () => {
+    const a = await chatgptAuth.account()
+    setAccount(a)
+    useSettings.getState().set({ hasChatGPT: !!a })
+    if (a && !useSettings.getState().chatgptModels.length)
+      await chatgpt
+        .models()
+        .then((chatgptModels) => useSettings.getState().set({ chatgptModels }))
+        .catch(() => {})
+  }, [])
+  useEffect(() => void loadAccount(), [loadAccount])
 
   useEffect(() => {
     void getApiKey().then((k) => {
@@ -57,29 +77,135 @@ export function AiSettingsScreen() {
 
   const test = async () => {
     setTesting(true)
-    const r = await withAi(() => gemini.ping(s.models.text))
+    const ok = await gemini.ping(s.models.text).then(
+      () => true,
+      () => false,
+    )
     setTesting(false)
-    toast(r.ok ? 'Gemini answered. You are all set.' : r.message, {
-      icon: r.ok ? 'check' : 'sparkle',
+    toast(ok ? 'Gemini answered. You are all set.' : 'Gemini did not accept this key', {
+      icon: ok ? 'check' : 'sparkle',
     })
   }
 
-  const used = s.usage.date === new Date().toISOString().slice(0, 10) ? s.usage.count : 0
+  const used = s.usage.date === today() ? s.usage.count : 0
 
   return (
     <Screen>
       <ModalHeader
         left={<IconButton icon="chevronLeft" label="Back" onClick={() => router.back()} />}
         title="AI settings"
-        sub="GEMINI · FREE TIER"
+        sub="CHATGPT OR GEMINI"
       />
+      <GlassCard
+        tone="crimson"
+        as="section"
+        aria-label="ChatGPT"
+        padding={20}
+        style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              display: 'grid',
+              placeItems: 'center',
+              border: '1px solid rgba(255,255,255,0.35)',
+              flexShrink: 0,
+            }}
+          >
+            <ChatGPTMark size={21} />
+          </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <span style={{ fontSize: 17, letterSpacing: '-0.02em' }}>
+              {account ? account.name || account.email || 'Signed in' : 'Use your ChatGPT'}
+            </span>
+            {account ? (
+              <span style={{ fontSize: 12.5, color: 'var(--sy-ink-soft)' }}>
+                {account.plan
+                  ? 'Using your ChatGPT plan'
+                  : 'Signed in, but your plan is not shared'}
+              </span>
+            ) : null}
+          </div>
+        </div>
+        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: 'var(--sy-ink-mid)' }}>
+          {account
+            ? 'Photos, spoken meals and Coach can run on the plan you already pay for.'
+            : 'You sign in on OpenAI’s own page and the sign-in stays on this phone. OpenAI asks for a paid ChatGPT plan here; with a free account, use the Gemini key below.'}
+        </p>
+        {account?.plan ? (
+          <>
+            {s.chatgptModels.length > 1 ? (
+              <div
+                className="hide-scroll"
+                style={{ overflowX: 'auto', margin: '0 -20px', padding: '0 20px' }}
+              >
+                <Segmented
+                  label="ChatGPT model"
+                  value={s.chatgptModel ?? s.chatgptModels[0].slug}
+                  onChange={(chatgptModel) => s.set({ chatgptModel })}
+                  options={s.chatgptModels.map((m) => ({ value: m.slug, label: m.name }))}
+                />
+              </div>
+            ) : null}
+            <div style={{ display: 'flex', gap: 8 }}>
+              <PillButton
+                variant="outline"
+                height={44}
+                block
+                icon="arrowUpRight"
+                iconSize={14}
+                onClick={() => window.open(USAGE_URL, '_blank', 'noopener')}
+              >
+                Usage
+              </PillButton>
+              <PillButton
+                variant="outline"
+                height={44}
+                block
+                onClick={async () => {
+                  await chatgptAuth.signOut()
+                  s.set({ hasChatGPT: false, chatgptModels: [], chatgptModel: null })
+                  toast('Signed out of ChatGPT')
+                  await loadAccount()
+                }}
+              >
+                Sign out
+              </PillButton>
+            </div>
+          </>
+        ) : (
+          <ContinueWithChatGPT onDone={() => void loadAccount()} />
+        )}
+      </GlassCard>
+      {account && saved ? (
+        <GlassCard
+          radius={24}
+          padding={16}
+          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+        >
+          <span style={{ fontSize: 13.5 }}>Ask first. The other one steps in when it is busy.</span>
+          <Segmented
+            label="Ask first"
+            fill
+            value={s.prefer}
+            onChange={(prefer) => s.set({ prefer })}
+            options={[
+              { value: 'chatgpt', label: 'ChatGPT' },
+              { value: 'gemini', label: 'Gemini' },
+            ]}
+          />
+        </GlassCard>
+      ) : null}
       <GlassCard padding={18} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <span style={{ fontSize: 17, fontWeight: 400, letterSpacing: '-0.02em' }}>
-          {saved ? 'Gemini is connected' : 'Connect your Gemini key'}
+          {saved ? 'Gemini is connected' : 'Or use a free Gemini key'}
         </span>
         <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: 'var(--sy-ink-mid)' }}>
           Syntropy has no server. Scans and Coach talk to Google Gemini directly from this phone
-          with your own free key, kept in Android&apos;s secure hardware storage.
+          with your own free key, kept in the phone&apos;s secure storage.
         </p>
         {saved ? (
           <div
@@ -192,7 +318,7 @@ export function AiSettingsScreen() {
             className="sy-mono"
             style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
           >
-            MODELS
+            GEMINI MODELS
           </span>
           <button
             type="button"

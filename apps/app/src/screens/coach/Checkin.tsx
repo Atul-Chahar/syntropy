@@ -12,14 +12,14 @@ import { Callout, CoachOrb, GlassCard, IconButton, PillButton, Screen } from '@s
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { ModalHeader } from '@/components/BottomBar'
-import { aiToast, gemini, withAi } from '@/lib/ai'
+import { aiToast, withAi } from '@/lib/ai'
 import { weighInsOf } from '@/lib/bodyData'
 import { addDays, fmt, today } from '@/lib/dates'
 import { primaryMusclesOf, useToday } from '@/lib/summary'
 import { muscleName } from '@/lib/training'
 import { bodyW, fmtBodyW, wUnit } from '@/lib/units'
 import { success } from '@/platform/haptics'
-import { toast, useGoal, useNutrition, useProfile, useSettings, useTraining } from '@/stores'
+import { toast, useGoal, useNutrition, useProfile, useTraining } from '@/stores'
 import type { Checkin } from '@/stores/goal'
 
 /** Weekly check-in (DESIGN_GAPS #14): code decides the change, Coach explains it. */
@@ -53,7 +53,6 @@ export function CheckinScreen() {
   const S = useTraining((s) => s.S)
   const profileKg = useProfile((p) => p.weightKg)
   const meals = useNutrition((s) => s.meals)
-  const model = useSettings((s) => s.models.chat)
   const t = useToday()
   const [busy, setBusy] = useState(false)
 
@@ -162,8 +161,8 @@ export function CheckinScreen() {
 
   const explain = async () => {
     setBusy(true)
-    const r = await withAi(() =>
-      explainCheckin(gemini, model, {
+    const r = await withAi('chat', ({ client, model }) =>
+      explainCheckin(client, model, {
         goal: GOAL_INFO[goalType].name,
         plannedKgPerWeek: summary.planned,
         observedKgPerWeek: summary.observed,

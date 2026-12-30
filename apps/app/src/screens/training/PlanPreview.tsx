@@ -15,7 +15,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { BottomBar, Header } from '@/components/BottomBar'
 import { ExerciseMedia } from '@/components/ExerciseMedia'
-import { aiToast, gemini, withAi } from '@/lib/ai'
+import { aiToast, withAi } from '@/lib/ai'
 import { EX, exTitle } from '@/lib/ex'
 import {
   alternatives,
@@ -27,7 +27,7 @@ import {
   type PlanInput,
 } from '@/lib/plan'
 import { success, tap } from '@/platform/haptics'
-import { toast, useProfile, useSettings, useTraining } from '@/stores'
+import { toast, useProfile, useTraining } from '@/stores'
 
 const DAYN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 const WEEK = [1, 2, 3, 4, 5, 6, 0]
@@ -48,7 +48,6 @@ export function PlanPreviewScreen() {
   const onboarding = useSearchParams().get('onboarding') === '1'
   const p = useProfile()
   const hasPlan = useTraining((s) => s.S.routines.length > 0)
-  const chatModel = useSettings((s) => s.models.chat)
 
   const input: PlanInput = useMemo(
     () => ({
@@ -90,8 +89,8 @@ export function PlanPreviewScreen() {
 
   const askCoach = async () => {
     setBusy(true)
-    const res = await withAi(() =>
-      refinePlan(gemini, chatModel, {
+    const res = await withAi('chat', ({ client, model }) =>
+      refinePlan(client, model, {
         request: ask.trim() || 'Review this plan for me.',
         profile: {
           goal: input.goal,

@@ -1,82 +1,82 @@
 'use client'
 
-import { analyzeMealPhoto, type MealAnalysis } from '@syntropy/ai'
-import {
-  FOOD_BY_ID,
-  formatQty,
-  itemFromFood,
-  type MealSlot,
-  mealTotals,
-  newId,
-  slotForHour,
-} from '@syntropy/nutrition'
+import { estimateFood, type SeenDish } from '@syntropy/ai'
+import { formatQty, type MealSlot, mealTotals, newId, slotForHour } from '@syntropy/nutrition'
 import { Dot, Icon, IconButton, PillButton, Skeleton, TrackSegmented } from '@syntropy/ui'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LiveVideo } from '@/components/LiveVideo'
 import { ThaliArt } from '@/components/ThaliArt'
-import { gemini, withAi } from '@/lib/ai'
-import { captureFrame, ensureCameraPermission, pickPhoto, takePhotoNative } from '@/platform/camera'
-import { success, thud } from '@/platform/haptics'
+import { hasAi, withAi } from '@/lib/ai'
+import { today } from '@/lib/dates'
+import { demoAi } from '@/lib/demoAi'
+import { draftFrom } from '@/lib/meals'
+import { SAMPLE_PLATE } from '@/lib/samplePlate'
+import { useDictation } from '@/lib/useDictation'
+import {
+  captureFrame,
+  compressImage,
+  ensureCameraPermission,
+  pickPhoto,
+  takePhotoNative,
+} from '@/platform/camera'
+import { success, tap, thud } from '@/platform/haptics'
 import { isDemoBuild, isNative } from '@/platform/native'
-import { getApiKey } from '@/platform/secrets'
 import { savePhoto } from '@/platform/storage'
-import { toast, useNutrition, useProfile, useSettings } from '@/stores'
+import { toast, useNutrition, useProfile } from '@/stores'
 
 type Phase = 'camera' | 'nocamera' | 'analysing' | 'result' | 'error'
 
-// Where detection labels sit around the viewfinder (Scan.dc.html positions, % of the 330 box).
-const SPOTS = [
-  { dot: [226, 255], label: [222, 196] },
-  { dot: [126, 265], label: [20, 208] },
-  { dot: [281, 335], label: [248, 372] },
-  { dot: [150, 380], label: [24, 400] },
-  { dot: [230, 440], label: [196, 452] },
-]
-
-/** The board's thali, used for the demo and when no key is set ("Try a sample plate"). */
-function samplePlate(): MealAnalysis {
-  const conf: Record<string, number> = {
-    'palak-paneer': 0.86,
-    'dal-tadka': 0.91,
-    roti: 0.94,
-    dahi: 0.89,
-    'jeera-rice': 0.84,
-  }
-  const items = [
-    ['palak-paneer', 1],
-    ['dal-tadka', 1],
-    ['dahi', 1],
-    ['roti', 2],
-    ['jeera-rice', 1],
-  ].map(([id, q]) =>
-    itemFromFood(FOOD_BY_ID[id as string], q as number, 'photo', {
-      confidence: conf[id as string],
-      baseQty: q as number,
-    }),
-  )
-  return { title: 'North Indian thali', items, notes: ['Sample result'], ms: 1600 }
+/** Where a dish sits on the screen, for a picture that covers it. */
+function spots(dishes: SeenDish[], nat: { w: number; h: number } | null) {
+  const w = window.innerWidth
+  const h = window.innerHeight
+  const taken: { x: number; y: number }[] = []
+  return dishes.slice(0, 6).map((d, i) => {
+    const k = nat ? Math.max(w / nat.w, h / nat.h) : 1
+    const at = d.at ?? [0.3 + 0.4 * (i % 2), 0.25 + 0.1 * i]
+    const dx = nat ? at[0] * nat.w * k - (nat.w * k - w) / 2 : at[0] * w
+    const dy = nat ? at[1] * nat.h * k - (nat.h * k - h) / 2 : at[1] * h
+    const dot = { x: Math.min(w - 20, Math.max(20, dx)), y: Math.min(h * 0.62, Math.max(120, dy)) }
+    const label = { x: Math.min(w - 152, Math.max(12, dot.x - 70)), y: dot.y + 14 }
+    while (taken.some((t) => Math.abs(t.x - label.x) < 146 && Math.abs(t.y - label.y) < 54))
+      label.y += 8
+    taken.push(label)
+    return { dot, label }
+  })
 }
+
+/** Enough to tell dal from kadhi, small enough to send in a blink. */
+const LONG_SIDE = 896
+
+type Result = { title: string; dishes: SeenDish[]; ms: number }
 
 export function ScanScreen() {
   const router = useRouter()
-  const slot = (useSearchParams().get('slot') as MealSlot) || slotForHour(new Date().getHours())
+  const q = useSearchParams()
+  const slot = (q.get('slot') as MealSlot) || slotForHour(new Date().getHours())
+  const date = q.get('d') ?? today()
   const setDraft = useNutrition((s) => s.setDraft)
-  const model = useSettings((s) => s.models.vision)
-  const fallbackModel = useSettings((s) => s.models.text)
   const video = useRef<HTMLVideoElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const [phase, setPhase] = useState<Phase>('camera')
   const [still, setStill] = useState<string | null>(null)
-  const [result, setResult] = useState<MealAnalysis | null>(null)
+  const [result, setResult] = useState<Result | null>(null)
+  const [nat, setNat] = useState<{ w: number; h: number } | null>(null)
+  const [next, setNext] = useState<string>()
+  const [sample, setSample] = useState(false)
+  const [words, setWords] = useState('')
+  const dictate = useDictation(words, setWords)
+  const work = useRef<AbortController | null>(null)
   const [error, setError] = useState('')
   const [torch, setTorch] = useState(false)
-  const [hasKey, setHasKey] = useState<boolean | null>(null)
+  const [ready, setReady] = useState<boolean | null>(null)
   const [mode, setMode] = useState<'library' | 'photo' | 'manual'>('photo')
 
   useEffect(() => {
-    void getApiKey().then((k) => setHasKey(!!k))
+    setReady(hasAi())
+    return () => work.current?.abort()
   }, [])
 
   const stop = useCallback(() => {
@@ -116,59 +116,52 @@ export function ScanScreen() {
     } catch {}
   }
 
-  const analyse = async (dataUrl: string | null) => {
-    if (!dataUrl) return
-    const imageBase64 = dataUrl.split(',')[1] ?? ''
-    if (!imageBase64) {
-      toast('Could not read that photo. Please try again.')
+  /** Dishes show up on the picture one by one, as they are recognised. */
+  const analyse = async (dataUrl: string | null, text?: string, example = false) => {
+    const [head, data] = (dataUrl ?? '').split(',')
+    if (!dataUrl || !data) {
+      if (dataUrl) toast('Could not read that photo. Please try again.')
       return
     }
     stop()
+    work.current?.abort()
+    const ctl = new AbortController()
+    work.current = ctl
     setStill(dataUrl)
+    setSample(example)
+    setResult(null)
+    setNext(undefined)
     setPhase('analysing')
     thud()
-    if (hasKey === false && isDemoBuild) {
-      await new Promise((r) => setTimeout(r, 1600))
-      setResult(samplePlate())
-      setPhase('result')
-      return success()
+    let seen = 0
+    const input = {
+      image: { data, mime: head.match(/data:([^;,]+)/)?.[1] ?? 'image/jpeg' },
+      text,
+      slot,
+      cuisine: useProfile.getState().cuisine,
+      signal: ctl.signal,
+      onProgress: (p: { dishes: SeenDish[]; next?: string; title?: string }) => {
+        if (ctl.signal.aborted) return
+        if (p.dishes.length > seen) tap()
+        seen = p.dishes.length
+        setResult({ title: p.title ?? '', dishes: p.dishes, ms: 0 })
+        setNext(p.next)
+      },
     }
-    let r = await withAi(() =>
-      analyzeMealPhoto(gemini, {
-        model,
-        imageBase64,
-        mime: 'image/jpeg',
-        slot,
-        cuisine: useProfile.getState().cuisine,
-      }),
-    )
-    if (
-      !r.ok &&
-      ['server', 'quota', 'timeout'].includes(r.kind) &&
-      fallbackModel &&
-      fallbackModel !== model
-    ) {
-      r = await withAi(() =>
-        analyzeMealPhoto(gemini, {
-          model: fallbackModel,
-          imageBase64,
-          mime: 'image/jpeg',
-          slot,
-          cuisine: useProfile.getState().cuisine,
-        }),
-      )
-    }
+    const r = example
+      ? { ok: true as const, value: await estimateFood(demoAi, { ...input, model: 'demo' }) }
+      : await withAi('vision', ({ client, model }) => estimateFood(client, { ...input, model }))
+    if (ctl.signal.aborted) return
     if (r.ok) {
       setResult(r.value)
       setPhase('result')
       success()
     } else {
+      setResult(null)
       setError(
         r.kind === 'blocked'
-          ? 'Could not read this plate. Try a clearer, top-down photo, or add items manually.'
-          : r.detail && ['server', 'bad-output', 'timeout', 'auth'].includes(r.kind)
-            ? `${r.message} (${r.detail})`
-            : r.message,
+          ? 'Could not find food in this photo. Try a clearer, top-down photo, or add items by name.'
+          : r.message,
       )
       setPhase('error')
     }
@@ -181,7 +174,7 @@ export function ScanScreen() {
       return
     }
     try {
-      const frame = await captureFrame(video.current, 1024)
+      const frame = await captureFrame(video.current, LONG_SIDE)
       if (!frame) {
         toast('Could not capture frame. Try again or pick from library.')
         return
@@ -195,7 +188,7 @@ export function ScanScreen() {
   const nativeCapture = async () => {
     try {
       const photo = await takePhotoNative()
-      if (photo) await analyse(photo)
+      if (photo) await analyse(await compressImage(photo, LONG_SIDE, 0.8))
     } catch {
       toast('Could not open camera. Pick a photo from your library instead.')
     }
@@ -205,40 +198,35 @@ export function ScanScreen() {
     try {
       const p = await pickPhoto()
       setMode('photo')
-      if (p) await analyse(p)
+      if (p) await analyse(await compressImage(p, LONG_SIDE, 0.8))
     } catch {
       setMode('photo')
       toast('Could not open photo library.')
     }
   }
 
-  const trySample = async () => {
-    stop()
-    setStill(null)
-    setPhase('analysing')
-    await new Promise((r) => setTimeout(r, 1400))
-    setResult(samplePlate())
-    setPhase('result')
-    success()
-  }
+  const trySample = () => analyse(SAMPLE_PLATE, undefined, true)
 
   const review = async () => {
     if (!result) return
     let photoId: string | undefined
-    if (still) {
-      try {
-        photoId = newId('ph')
-        await savePhoto(photoId, still)
-      } catch {
+    if (still && !sample) {
+      photoId = newId('ph')
+      await savePhoto(photoId, still).catch(() => {
         photoId = undefined
-      }
+      })
     }
-    setDraft({ title: result.title, items: result.items, slot, photoId, ms: result.ms })
+    setDraft({
+      ...draftFrom(result.dishes, { slot, date, photoId, ms: result.ms }),
+      title: result.title,
+    })
     router.push('/meal/review/')
   }
 
-  const tot = result ? mealTotals({ items: result.items }) : null
-  const showLabels = phase === 'result' && result
+  const items = result?.dishes.map((d) => d.item) ?? []
+  const tot = result ? mealTotals({ items }) : null
+  const places = result ? spots(result.dishes, nat) : []
+  const showLabels = (phase === 'result' || phase === 'analysing') && result
 
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#050505' }}>
@@ -258,6 +246,9 @@ export function ScanScreen() {
         <img
           src={still}
           alt="Your meal"
+          onLoad={(e) =>
+            setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
+          }
           style={{
             position: 'absolute',
             inset: 0,
@@ -353,21 +344,21 @@ export function ScanScreen() {
       {/* Detection labels */}
       <AnimatePresence>
         {showLabels
-          ? result.items.slice(0, 5).map((it, i) => {
-              const s = SPOTS[i]
+          ? result.dishes.slice(0, 6).map(({ item: it }, i) => {
+              const s = places[i]
               return (
                 <motion.div
                   key={it.id}
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.12 * i }}
+                  transition={{ duration: 0.25 }}
                 >
                   <div
                     aria-hidden="true"
                     style={{
                       position: 'absolute',
-                      left: `calc(50% - 195px + ${s.dot[0]}px)`,
-                      top: `calc(${s.dot[1]}px + var(--sy-safe-top) - 24px)`,
+                      left: s.dot.x - 9,
+                      top: s.dot.y - 9,
                       width: 18,
                       height: 18,
                       borderRadius: 9,
@@ -391,8 +382,8 @@ export function ScanScreen() {
                     className="sy-glass-dark"
                     style={{
                       position: 'absolute',
-                      left: `clamp(12px, calc(50% - 195px + ${s.label[0]}px), calc(100% - 152px))`,
-                      top: `calc(${s.label[1]}px + var(--sy-safe-top) - 24px)`,
+                      left: s.label.x,
+                      top: s.label.y,
                       maxWidth: 140,
                       padding: '8px 12px',
                       borderRadius: 'var(--sq-14)',
@@ -414,8 +405,7 @@ export function ScanScreen() {
                       {it.name}
                     </div>
                     <div className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-mid)' }}>
-                      {formatQty(it.qty, it.unit)}
-                      {it.confidence != null ? ` · ${Math.round(it.confidence * 100)}%` : ''}
+                      {Math.round(it.per.kcal * it.qty)} kcal
                     </div>
                   </div>
                 </motion.div>
@@ -463,15 +453,15 @@ export function ScanScreen() {
               width: 7,
               height: 7,
               borderRadius: 4,
-              background: hasKey === false ? '#FFD98A' : '#9FC46E',
+              background: ready === false ? '#FFD98A' : '#9FC46E',
               animation: 'sy-pulse 1.6s ease-in-out infinite',
             }}
           />
-          {hasKey !== false
-            ? 'Gemini Vision · any cuisine'
+          {ready !== false
+            ? 'Any plate, any cuisine'
             : isDemoBuild
               ? 'Demo · sample results'
-              : 'Add a Gemini key to scan'}
+              : 'Connect ChatGPT to scan'}
         </div>
         <IconButton
           icon="flash"
@@ -516,7 +506,7 @@ export function ScanScreen() {
               >
                 {isNative()
                   ? 'Live preview is unavailable. Tap below to open your camera or pick a photo from Library.'
-                  : `Camera is not available here. Pick a photo from your gallery${hasKey === false ? ' or try a sample plate' : ''}.`}
+                  : `Camera is not available here. Pick a photo from your gallery${ready === false ? ' or try a sample plate' : ''}.`}
               </div>
             ) : null}
             <button
@@ -527,7 +517,7 @@ export function ScanScreen() {
                   ? shutter
                   : isNative()
                     ? nativeCapture
-                    : hasKey !== false
+                    : ready !== false
                       ? fromLibrary
                       : trySample
               }
@@ -557,7 +547,7 @@ export function ScanScreen() {
               value={mode}
               onChange={async (m) => {
                 setMode(m)
-                if (m === 'manual') return router.push(`/meal/add/?slot=${slot}`)
+                if (m === 'manual') return router.push(`/meal/add/?slot=${slot}&d=${date}`)
                 if (m === 'library') await fromLibrary()
               }}
               options={[
@@ -566,7 +556,7 @@ export function ScanScreen() {
                 { value: 'manual', label: 'Manual', icon: 'pencil' },
               ]}
             />
-            {hasKey === false ? (
+            {ready === false ? (
               <button
                 type="button"
                 onClick={trySample}
@@ -639,9 +629,18 @@ export function ScanScreen() {
                     size={16}
                     style={{ color: '#FFD98A', animation: 'sy-pulse 1s infinite' }}
                   />
-                  Reading your plate…
+                  {next ? `Weighing the ${next.toLowerCase()}…` : 'Reading your plate…'}
                 </div>
-                <Skeleton height={48} width="55%" radius={12} />
+                {tot && items.length ? (
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, height: 48 }}>
+                    <span className="sy-dot" style={{ fontSize: 48, lineHeight: 1 }}>
+                      {Math.round(tot.kcal).toLocaleString('en-IN')}
+                    </span>
+                    <span style={{ fontSize: 15, color: 'var(--sy-ink-mid)' }}>kcal so far</span>
+                  </div>
+                ) : (
+                  <Skeleton height={48} width="55%" radius={12} />
+                )}
                 <div style={{ display: 'flex', gap: 8 }}>
                   <Skeleton height={32} width={100} radius={16} />
                   <Skeleton height={32} width={100} radius={16} />
@@ -661,7 +660,7 @@ export function ScanScreen() {
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <div style={{ fontSize: 13, color: 'var(--sy-ink-mid)' }}>
-                      {result.items.length} items · {result.title}
+                      {items.length} {items.length === 1 ? 'item' : 'items'} · {result.title}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                       <span className="sy-dot" style={{ fontSize: 54, lineHeight: 0.9 }}>
@@ -711,6 +710,72 @@ export function ScanScreen() {
                     </div>
                   ))}
                 </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    if (words.trim()) void analyse(still, words.trim(), sample)
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    height: 52,
+                    padding: '0 4px 0 16px',
+                    borderRadius: 'var(--sq-20)',
+                    background: 'rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                  }}
+                >
+                  <label htmlFor="scan-words" className="sy-sr-only">
+                    Say what the photo cannot show
+                  </label>
+                  <input
+                    id="scan-words"
+                    value={words}
+                    onChange={(e) => setWords(e.target.value)}
+                    placeholder={dictate.on ? 'Listening…' : 'Anything hidden? “1 tbsp ghee”'}
+                    enterKeyHint="send"
+                    autoComplete="off"
+                    style={{
+                      flexGrow: 1,
+                      minWidth: 0,
+                      height: 44,
+                      border: 0,
+                      outline: 'none',
+                      background: 'transparent',
+                      font: 'inherit',
+                      fontSize: 14.5,
+                      color: '#FFFFFF',
+                    }}
+                  />
+                  {words.trim() && !dictate.on ? (
+                    <button
+                      type="submit"
+                      aria-label="Read the plate again with this"
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 22,
+                        border: 0,
+                        display: 'grid',
+                        placeItems: 'center',
+                        background: '#FFFFFF',
+                        color: '#0A0A0A',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Icon name="arrowUp" size={18} />
+                    </button>
+                  ) : (
+                    <IconButton
+                      icon={dictate.on ? 'stop' : 'mic'}
+                      label={dictate.on ? 'Stop listening' : 'Speak'}
+                      variant="plain"
+                      onClick={() => void dictate.toggle()}
+                    />
+                  )}
+                </form>
                 <PillButton height={56} icon="chevronRight" iconAfter block onClick={review}>
                   Review &amp; log
                 </PillButton>
@@ -738,18 +803,24 @@ export function ScanScreen() {
                     onClick={() => {
                       setStill(null)
                       setResult(null)
+                      setWords('')
                       void start()
                     }}
                   >
                     Retake
                   </PillButton>
-                  <PillButton height={54} block icon="pencil" href={`/meal/add/?slot=${slot}`}>
+                  <PillButton
+                    height={54}
+                    block
+                    icon="pencil"
+                    href={`/meal/add/?slot=${slot}&d=${date}`}
+                  >
                     Add manually
                   </PillButton>
                 </div>
-                {hasKey === false ? (
+                {ready === false ? (
                   <PillButton variant="ghost" height={44} href="/settings/ai/">
-                    Add a Gemini key
+                    Connect ChatGPT or Gemini
                   </PillButton>
                 ) : null}
               </>

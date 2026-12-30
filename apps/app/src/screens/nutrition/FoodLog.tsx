@@ -292,6 +292,23 @@ export function FoodLogScreen() {
         </div>
       </GlassCard>
 
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 54px 54px', gap: 8 }}>
+        <PillButton
+          icon="mic"
+          height={54}
+          href={`/meal/add/?speak=1&d=${date}${isToday ? '' : '&slot=lunch'}`}
+        >
+          Say what you ate
+        </PillButton>
+        <IconButton
+          icon="camera"
+          label="Photograph a meal"
+          size={54}
+          href={`/scan/?d=${date}`}
+        />
+        <IconButton icon="calendar" label="Meals for the week" size={54} href="/food/plan/" />
+      </div>
+
       <section aria-label="Meals" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {MAIN_SLOTS.map((slot) => {
           const m = t.meals.find((x) => x.slot === slot)

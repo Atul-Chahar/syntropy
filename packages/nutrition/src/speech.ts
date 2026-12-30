@@ -4,10 +4,11 @@ import {
   INGREDIENT_NAMES,
   type Ingredient,
   type Measure,
+  matchIngredient,
   nameKey,
 } from './ingredients'
 import { type ItemSource, itemFromFood, type MealItem, newId } from './meals'
-import { type FoodPart, partFrom, withParts } from './parts'
+import { type FoodPart, fatMissing, partFrom, withParts } from './parts'
 
 /*
  * Reads a spoken or typed description of food without any AI:
@@ -21,8 +22,14 @@ import { type FoodPart, partFrom, withParts } from './parts'
 
 export interface Ask {
   q: string
-  /** `text` replaces the dish when chosen, and is read by the same parser. */
-  options: { label: string; text: string }[]
+  options: AskOption[]
+}
+export interface AskOption {
+  label: string
+  /** Replaces the dish when chosen, and is read by the same parser. */
+  text?: string
+  /** Or sets how much of one ingredient is in the dish. */
+  part?: { name: string; grams: number }
 }
 export interface Dish {
   item: MealItem
@@ -643,4 +650,40 @@ export function readFood(text: string, source: ItemSource = 'text'): Reading {
   }
   const missed = toks.flatMap((t) => (t.t === 'miss' ? [t.w] : []))
   return { dishes, missed, sure: dishes.length > 0 && missed.length === 0 }
+}
+
+const FATS: AskOption[] = [
+  { label: 'No', part: { name: 'oil', grams: 0 } },
+  { label: '1 tsp oil', part: { name: 'oil', grams: 4.5 } },
+  { label: '1 tbsp oil', part: { name: 'oil', grams: 13.5 } },
+  { label: '1 tsp ghee', part: { name: 'ghee', grams: 4.5 } },
+  { label: '1 tbsp butter', part: { name: 'butter', grams: 14 } },
+]
+/** The question worth asking about a dish: its own, or the cooking fat nobody mentioned. */
+export function askAbout(dish: Dish): Ask | undefined {
+  if (dish.ask) return dish.ask
+  return fatMissing(dish.item) ? { q: 'Cooked in oil or butter?', options: FATS } : undefined
+}
+
+/** The dish after an answer was picked. */
+export function answerAsk(dish: Dish, opt: AskOption): Dish {
+  if (opt.text) {
+    const next = readFood(opt.text, dish.item.source).dishes[0]
+    return next ? { ...next, item: { ...next.item, id: dish.item.id } } : dish
+  }
+  if (!opt.part) return { item: dish.item }
+  const { name, grams } = opt.part
+  const ing = matchIngredient(name)
+  const same = (p: FoodPart) =>
+    (ing && p.ingId === ing.id) || p.name.toLowerCase() === name.toLowerCase()
+  const had = dish.item.parts ?? []
+  if (!ing) {
+    // Something only the AI knows: scale what it already listed.
+    const parts = had.map((p) => (same(p) ? { ...p, grams } : p))
+    return { item: withParts(dish.item, parts) }
+  }
+  const at = had.findIndex(same)
+  const part = partFrom(ing, grams)
+  const parts = at < 0 ? [...had, part] : had.map((p, i) => (i === at ? { ...part, id: p.id } : p))
+  return { item: withParts(dish.item, parts) }
 }

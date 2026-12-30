@@ -95,7 +95,7 @@ describe('Gemini client', () => {
     const [url, init] = f.mock.calls[0]
     expect(url).not.toContain('key=')
     expect(init.headers['x-goog-api-key']).toBe('k')
-    expect(JSON.parse(init.body).generationConfig.responseJsonSchema).toEqual({ type: 'object' })
+    expect(JSON.parse(init.body!).generationConfig.responseJsonSchema).toEqual({ type: 'object' })
   })
 
   it('fails fast without a key', async () => {
@@ -150,7 +150,7 @@ describe('Gemini client', () => {
       mime: 'image/jpeg',
       slot: 'lunch',
     })
-    const body = JSON.parse(f.mock.calls[0][1].body)
+    const body = JSON.parse(f.mock.calls[0][1].body!)
     expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' })
 
     const tf = vi.fn<FetchLike>(async () => {

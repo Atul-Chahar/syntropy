@@ -1,6 +1,6 @@
 'use client'
 
-import { beatsWeight, betterWeight } from '@syntropy/core/exercises'
+import { beatsWeight, betterWeight, registerCustom } from '@syntropy/core/exercises'
 import { buildCompletedWorkout } from '@syntropy/core/finish-workout'
 import { bestWeightFor, bestWeightForEntry, workoutVolume } from '@syntropy/core/history'
 import { is1RMRecord } from '@syntropy/core/onerm'
@@ -19,6 +19,10 @@ export type SetRow = {
   rir?: number
   phase?: 'work' | 'warmup'
   warmup?: boolean
+  /** Held sets: seconds. Cardio: minutes, and speed in km/h. */
+  sec?: number
+  min?: number
+  speed?: number
 }
 export type RoutineEx = {
   id: string
@@ -83,6 +87,8 @@ export interface TrainingState {
   exWeights: Record<string, { w: number; d: string }>
   workouts: Workout[]
   active: Active | null
+  /** Rest after a set, for exercises that need another time than the usual. */
+  exRest?: Record<string, number>
   customEx: unknown[]
   exNotes: Record<string, string>
   favEx: string[]
@@ -187,7 +193,15 @@ export const useTraining = persisted<TrainingStore>('training', (set, get) => ({
       const e = s.active?.entries[ei]
       if (!e) return
       const last = e.sets[e.sets.length - 1]
-      e.sets.push({ w: last?.w ?? 0, r: last?.r ?? 8, done: false, phase: 'work' })
+      e.sets.push({
+        ...last,
+        w: last?.w ?? 0,
+        r: last?.r ?? 8,
+        done: false,
+        phase: 'work',
+        warmup: undefined,
+        rpe: undefined,
+      })
     }),
   setCurrent: (ei) =>
     get().update((s) => {
@@ -257,3 +271,8 @@ export const useTraining = persisted<TrainingStore>('training', (set, get) => ({
 }))
 
 export { exTitle as exName } from '@/lib/ex'
+
+/* Your own exercises are part of the catalogue, also after a restart or a restored backup. */
+useTraining.subscribe((t, before) => {
+  if (t.S.customEx !== before.S.customEx) registerCustom(t.S.customEx as never)
+})

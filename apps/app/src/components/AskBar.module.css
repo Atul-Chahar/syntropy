@@ -1,0 +1,68 @@
+.bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 56px;
+  padding: 6px 6px 6px 20px;
+  border-radius: 28px;
+  background: var(--k-surface);
+}
+.bar textarea {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: none;
+  font: inherit;
+  color: var(--k-ink);
+  padding: 0;
+  max-height: 120px;
+}
+.bar textarea::placeholder {
+  color: var(--k-ink-2);
+  opacity: 1;
+}
+.bar:focus-within {
+  box-shadow: inset 0 0 0 2px var(--k-ink);
+}
+.wait {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--k-ink-2);
+}
+.wait svg {
+  animation: turn 1s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait svg {
+    animation-duration: 4s;
+  }
+}
+.asked {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.asked p {
+  margin: 0;
+}
+.you {
+  align-self: flex-start;
+  max-width: 88%;
+  background: var(--k-ink);
+  color: var(--k-ground);
+  border-radius: 22px 22px 22px 6px;
+  padding: 11px 16px;
+}
+.coach {
+  text-wrap: pretty;
+}

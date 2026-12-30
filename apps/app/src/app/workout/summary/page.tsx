@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense } from 'react'
-import { SummaryScreen } from '@/screens/training/Summary'
+import { SummaryScreen } from '@/screens/train/Summary'
 
 export default function Page() {
   return (

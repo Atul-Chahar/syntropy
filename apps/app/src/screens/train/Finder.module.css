@@ -1,0 +1,20 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.search {
+  position: relative;
+}
+.search > svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  color: var(--k-ink-2);
+  pointer-events: none;
+}
+.search input {
+  padding-left: 46px;
+}

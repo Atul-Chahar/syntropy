@@ -70,4 +70,34 @@ Object.assign(window, {
     return url
   },
 })
+/* Every exercise movement at its most telling moment, square, on a transparent ground. */
+Object.assign(window, {
+  stills(px: number) {
+    const out: Record<string, string> = {}
+    const big = px * 2
+    const small = document.createElement('canvas')
+    small.width = px
+    small.height = px
+    const c2 = small.getContext('2d') as CanvasRenderingContext2D
+    c2.imageSmoothingQuality = 'high'
+    for (const isDark of [false, true]) {
+      const c = document.createElement('canvas')
+      const st = new CoachStage(c, fig, { look: 'form', dark: isDark, still: true, shadow: false })
+      st.renderer.setPixelRatio(1)
+      st.resize(big, big)
+      for (const id of Object.keys(MOVES) as MoveId[]) {
+        const m = MOVES[id]
+        if (!m.muscles?.length && !['run', 'walk'].includes(id)) continue
+        st.play(id, { cut: true })
+        st.setMuscles(null)
+        st.frame(m.still ?? 0)
+        c2.clearRect(0, 0, px, px)
+        c2.drawImage(c, 0, 0, px, px)
+        out[isDark ? `${id}-dark` : id] = small.toDataURL('image/webp', 0.86)
+      }
+      st.dispose()
+    }
+    return out
+  },
+})
 document.title = 'ready to cut'

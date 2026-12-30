@@ -1,0 +1,34 @@
+.name {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  outline: none;
+  background: none;
+  color: var(--k-ink);
+  font-family: inherit;
+  padding: 0;
+}
+.name:focus {
+  box-shadow: 0 2px 0 var(--k-ink);
+  border-radius: 0;
+}
+.says {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.says span:last-child {
+  flex: 1;
+  text-wrap: pretty;
+}
+.dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 2px var(--k-fill-2);
+  transition: box-shadow 160ms;
+}
+.dot[data-on="true"] {
+  box-shadow: inset 0 0 0 8px var(--k-ink);
+}

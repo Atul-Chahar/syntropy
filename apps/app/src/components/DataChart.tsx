@@ -29,11 +29,11 @@ const Frame = ({ title, children }: { title: string; children: React.ReactNode }
   </Panel>
 )
 
-export function LiftChart({ exId }: { exId: string }) {
+export function LiftChart({ exId, empty = null }: { exId: string; empty?: React.ReactNode }) {
   const S = useTraining((t) => t.S)
   const kg = useWeight()
   const f = useMemo(() => forecastLift(S, exId, 4), [S, exId])
-  if (!f) return null
+  if (!f) return empty
   const x = (t: number) => (t - Date.now()) / DAY_MS
   return (
     <Frame title={`${exTitle(exId)}, best single you could lift`}>

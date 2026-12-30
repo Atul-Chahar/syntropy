@@ -1,12 +1,12 @@
 'use client'
 
 import { Suspense } from 'react'
-import { RoutineScreen } from '@/screens/training/Routine'
+import { BuilderScreen } from '@/screens/train/Builder'
 
 export default function Page() {
   return (
     <Suspense>
-      <RoutineScreen />
+      <BuilderScreen />
     </Suspense>
   )
 }

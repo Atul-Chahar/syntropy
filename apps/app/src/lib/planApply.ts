@@ -130,14 +130,18 @@ export function putPlan(plan: Plan, setup?: Partial<Setup>): () => void {
 
 /** Starts a single session that is not part of the week. */
 export function startOnce(name: string, list: PlannedEx[]): boolean {
+  const { rows } = toRows(list, rulesOf(useProfile.getState()), useTraining.getState().S)
+  return startRows(name, rows)
+}
+
+/** Starts a session from plan rows. The plan itself stays as it was. */
+export function startRows(name: string, rows: RoutineEx[]): boolean {
   const T = useTraining.getState()
-  if (T.S.active) return false
-  const { rows } = toRows(list, rulesOf(useProfile.getState()), T.S)
-  if (!rows.length) return false
+  if (T.S.active || !rows.length) return false
   const id = `once-${Date.now().toString(36)}`
   T.saveRoutine({ id, name: name.slice(0, 40), ex: rows })
   T.start([id])
-  // The session keeps its own copy of the exercises, so the plan stays as it was.
+  // The session keeps its own copy of the exercises.
   T.update((s) => {
     s.routines = s.routines.filter((r) => r.id !== id)
   })

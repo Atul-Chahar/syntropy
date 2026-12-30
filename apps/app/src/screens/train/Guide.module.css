@@ -1,0 +1,87 @@
+.stage {
+  position: relative;
+  height: min(396px, 48dvh);
+  margin: calc(-1 * var(--k-safe-top)) -20px 0;
+  padding-top: var(--k-safe-top);
+}
+.figure {
+  position: absolute;
+  inset: calc(var(--k-safe-top) + 4px) 6px 0;
+}
+.video {
+  position: absolute;
+  inset: calc(var(--k-safe-top) + 62px) 72px 0;
+}
+.back {
+  position: absolute;
+  left: 12px;
+  top: calc(var(--k-safe-top) + 10px);
+  z-index: 1;
+}
+.views {
+  position: absolute;
+  right: 20px;
+  top: calc(var(--k-safe-top) + 10px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.views button {
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--k-surface);
+  color: var(--k-ink);
+  cursor: pointer;
+  transition:
+    background 160ms,
+    color 160ms;
+}
+.views button[aria-pressed="true"] {
+  background: var(--k-ink);
+  color: var(--k-ground);
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.steps li {
+  display: flex;
+  gap: 14px;
+}
+.steps li b {
+  flex-shrink: 0;
+  width: 20px;
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--k-coach-text);
+}
+.steps li span {
+  flex: 1;
+  text-wrap: pretty;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.says {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.says p {
+  margin: 0;
+  flex: 1;
+  text-wrap: pretty;
+}

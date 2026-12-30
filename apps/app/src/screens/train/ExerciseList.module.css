@@ -1,0 +1,85 @@
+.card {
+  background: var(--k-surface);
+  border-radius: var(--k-r-l);
+  padding: 4px 6px 4px 16px;
+}
+.group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--k-surface);
+  border-radius: 18px;
+}
+.item + .item::before {
+  content: "";
+  position: absolute;
+  left: 76px;
+  right: 10px;
+  top: 0;
+  height: 1px;
+  background: var(--k-line);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--k-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.main > span:last-child {
+  flex: 1;
+  min-width: 0;
+}
+.main b {
+  display: block;
+  font-weight: 620;
+}
+.grip {
+  width: 44px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  color: var(--k-ink-2);
+  touch-action: none;
+  cursor: grab;
+}
+.add {
+  width: calc(100% - 10px);
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-top: 1px solid var(--k-line);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--k-ink);
+  cursor: pointer;
+}
+.card > .add:first-child,
+.group:empty + .add {
+  border-top: 0;
+}
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.line b {
+  font-weight: 620;
+}

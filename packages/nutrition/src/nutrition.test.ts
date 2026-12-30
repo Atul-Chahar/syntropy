@@ -88,7 +88,9 @@ describe('targets', () => {
   })
 
   it('cuts at 0.75 % of body weight a week with the week total kept', () => {
-    const t = computeTargets(atul, 'cut', 'steady')
+    // Active enough that this pace stays inside the 25 % limit.
+    const t = computeTargets({ ...atul, activity: 'active' }, 'cut', 'steady')
+    expect(t.floored).toBe(false)
     expect(t.rateKgPerWeek).toBeCloseTo(-0.56, 2)
     expect(t.deltaKcal).toBe(Math.round((-74.2 * 0.0075 * 7700) / 7))
     expect(t.targetWeightKg).toBeLessThan(74.2)
@@ -97,10 +99,64 @@ describe('targets', () => {
     expect(t.carbsTraining * 4 + t.protein * 4 + t.fat * 9).toBeLessThanOrEqual(t.kcalTraining + 20)
   })
 
-  it('uses a set target weight and never goes below resting energy', () => {
+  it('uses a set target weight and caps the deficit at 25 % of maintenance', () => {
     const t = computeTargets(atul, 'cut', 'faster', { targetKg: 70 })
     expect(t.targetWeightKg).toBe(70)
-    expect(t.kcalRest).toBeGreaterThanOrEqual(Math.round(bmr(atul) / 10) * 10 - 10)
+    expect(t.floored).toBe(true)
+    const avg = (t.kcalTraining * 4 + t.kcalRest * 3) / 7
+    expect(Math.abs(avg - t.maintenanceKcal * 0.75)).toBeLessThan(15)
+    expect(t.rateKgPerWeek).toBeCloseTo(((avg - t.maintenanceKcal) * 7) / 7700, 1)
+  })
+
+  // A heavier, mostly sitting person: resting energy is 83 % of maintenance, so a floor at
+  // resting energy left almost no room for a deficit.
+  const heavy = {
+    sex: 'male' as const,
+    age: 30,
+    heightCm: 180,
+    weightKg: 95,
+    activity: 'sedentary' as const,
+    bodyFatPct: 27,
+    trainingDaysPerWeek: 3,
+    sessionsPerWeek: 0,
+  }
+
+  it('leaves room for a real deficit when someone mostly sits', () => {
+    const t = computeTargets(heavy, 'cut', 'steady')
+    const avg = (t.kcalTraining * 3 + t.kcalRest * 4) / 7
+    const deficit = t.maintenanceKcal - avg
+    expect(deficit).toBeGreaterThan(500)
+    expect(deficit).toBeLessThan(750)
+    expect(t.kcalRest).toBeGreaterThanOrEqual(1500)
+  })
+
+  it('keeps resting energy as the floor for minors and already lean people', () => {
+    for (const p of [
+      { ...heavy, age: 16 },
+      { ...heavy, bodyFatPct: 11 },
+    ]) {
+      const t = computeTargets(p, 'cut', 'faster')
+      expect(t.kcalRest).toBeGreaterThanOrEqual(Math.floor(bmr(p) / 10) * 10)
+    }
+  })
+
+  it('counts the sessions actually done, at the extra cost above resting', () => {
+    const none = computeTargets(heavy, 'maintain', 'steady').maintenanceKcal
+    expect(none).toBe(Math.round(bmr(heavy) * 1.2))
+    const three = computeTargets({ ...heavy, sessionsPerWeek: 3 }, 'maintain', 'steady')
+    expect(three.maintenanceKcal - none).toBe(Math.round((2.5 * 95 * 3) / 7))
+  })
+
+  it('leaves half-logged days out of measured maintenance', () => {
+    const days = Array.from({ length: 28 }, (_, i) =>
+      new Date(Date.UTC(2026, 8, 1 + i)).toISOString().slice(0, 10),
+    )
+    const weigh = days.map((d) => ({ d, w: 80 }))
+    // Every other day only one meal was logged.
+    const intake = days.map((d, i) =>
+      i % 2 ? { d, kcal: 900, entries: 1 } : { d, kcal: 2400, entries: 3 },
+    )
+    expect(measuredMaintenance(intake, weigh, '2026-09-29')?.kcal).toBe(2400)
   })
 
   it('maintain has no deficit and no end date', () => {
@@ -148,6 +204,11 @@ describe('weight trend and weekly check-in', () => {
     const r = trendRate(series, 21)
     expect(r).not.toBeNull()
     expect(r!).toBeLessThan(0)
+  })
+
+  it('reports no rate when the last weigh-in is old', () => {
+    expect(trendRate(series, 21, '2026-10-02')).not.toBeNull()
+    expect(trendRate(series, 21, '2026-11-28')).toBeNull()
   })
 
   it('holds targets when on track and moves by at most 150 kcal', () => {

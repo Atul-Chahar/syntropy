@@ -14,6 +14,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { BottomBar, Header } from '@/components/BottomBar'
+import { weighInsOf } from '@/lib/bodyData'
 import { addDays, fmt, parseIso, shortDate, today } from '@/lib/dates'
 import { targetsFor } from '@/lib/summary'
 import { fmtBodyW } from '@/lib/units'
@@ -51,11 +52,13 @@ function maintenanceNote(t: Targets): string {
 /** Weight trend for the last 4 weeks, then the planned path to the target. */
 function Projection({ t, now }: { t: Targets; now: number }) {
   const S = useTraining((s) => s.S)
+  const profileKg = useProfile((p) => p.weightKg)
+  const weighIns = useMemo(() => weighInsOf(S.bodyweight, profileKg), [S.bodyweight, profileKg])
   const past = useMemo(() => {
     const from = addDays(today(), -28)
-    return weightTrend(S.bodyweight).filter((x) => x.d >= from)
-  }, [S.bodyweight])
-  const observed = trendRate(S.bodyweight, 21)
+    return weightTrend(weighIns).filter((x) => x.d >= from)
+  }, [weighIns])
+  const observed = trendRate(weighIns, 21, today())
   const weeks = t.weeks ?? 8
   const W = 320
   const H = 116
@@ -179,7 +182,7 @@ export function GoalScreen() {
   // A custom target only carries over while the goal direction stays the same.
   const [targetKg, setTargetKg] = useState<number | null>(goal.targetKg ?? null)
   const t = targetsFor(profile, S, goal, meals, today(), type, pace, targetKg)
-  const nowKg = weightNow(profile.weightKg, S.bodyweight)
+  const nowKg = weightNow(profile.weightKg, weighInsOf(S.bodyweight, profile.weightKg))
   const paced = type === 'cut' || type === 'gain'
 
   const pick = (k: GoalType) => {
@@ -538,7 +541,7 @@ export function GoalScreen() {
             ? ` Your goal ${t.deltaKcal < 0 ? 'takes' : 'adds'} ${fmt(Math.abs(t.deltaKcal))} kcal a day.`
             : ''}
           {t.floored
-            ? ` Calories are held at your resting energy (${fmt(t.kcalRest)} kcal) for safety, so the real pace is ${showKg(Math.abs(t.rateKgPerWeek), 2)} a week.`
+            ? ` The daily cut is limited to protect muscle, so the real pace is ${showKg(Math.abs(t.rateKgPerWeek), 2)} a week.`
             : ''}
         </Callout>
         <span className="sy-mono" style={{ ...kicker, fontSize: 9.5, lineHeight: 1.5 }}>

@@ -2,6 +2,7 @@
 
 import type { Activity, CuisinePref, Sex } from '@syntropy/nutrition'
 import { persisted } from './persist'
+import { useTraining } from './training'
 
 export interface Profile {
   name: string
@@ -83,9 +84,14 @@ export const DEFAULT_PROFILE: Profile = {
   trainingDone: false,
 }
 
-export const useProfile = persisted<ProfileStore>('profile', (set) => ({
+export const useProfile = persisted<ProfileStore>('profile', (set, get) => ({
   ...DEFAULT_PROFILE,
-  set: (p) => set(p),
+  set: (p) => {
+    // Correcting your weight is a weigh-in: targets follow the weigh-ins, not this field.
+    if (p.weightKg != null && p.weightKg !== get().weightKg)
+      useTraining.getState().addWeighIn(p.weightKg)
+    set(p)
+  },
   reset: () => set({ ...DEFAULT_PROFILE }),
 }))
 

@@ -20,6 +20,7 @@ import {
 } from '@/stores'
 import type { Thread } from '@/stores/coach'
 import { DEF, type TrainingState } from '@/stores/training'
+import { SAMPLE_WEIGHT_KG } from './bodyData'
 import { addDays, today } from './dates'
 
 /*
@@ -176,7 +177,7 @@ export function buildSeed() {
     if (i > 0 && rnd() < 0.18) continue
     const p = (89 - i) / 89
     const w = 76.9 - 2.7 * p + (rnd() - 0.5) * 0.9 + (i % 7 === 1 ? 0.3 : 0)
-    bodyweight.push({ d: addDays(t, -i), w: i === 0 ? 74.2 : Math.round(w * 10) / 10 })
+    bodyweight.push({ d: addDays(t, -i), w: i === 0 ? SAMPLE_WEIGHT_KG : Math.round(w * 10) / 10 })
   }
 
   const S: TrainingState = {
@@ -310,7 +311,7 @@ export function buildSeed() {
       sex: 'male' as const,
       age: 27,
       heightCm: 176,
-      weightKg: 74.2,
+      weightKg: SAMPLE_WEIGHT_KG,
       activity: 'light' as const,
       bodyFatPct: 16,
       trainingDaysPerWeek: 3,

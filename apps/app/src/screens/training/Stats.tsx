@@ -18,12 +18,13 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { Header } from '@/components/BottomBar'
 import { Trophy } from '@/components/RecordBits'
+import { weighInsOf } from '@/lib/bodyData'
 import { addDays, monthShort, parseIso, today } from '@/lib/dates'
 import { allRecords } from '@/lib/records'
 import { muscleRows, primaryMusclesOf, trendRate } from '@/lib/summary'
 import { exTitle, mondayOf, muscleName, streakWeeks } from '@/lib/training'
 import { bodyW, fmtBodyW, useUnits, wUnit } from '@/lib/units'
-import { useTraining } from '@/stores'
+import { useProfile, useTraining } from '@/stores'
 
 const MONTHS = [
   'January',
@@ -134,7 +135,10 @@ export function StatsScreen() {
   const [range, setRange] = useState<Range>('wk')
   const t = today()
   const month = S.workouts.filter((w) => w.d.slice(0, 7) === t.slice(0, 7)).length
-  const trend = weightTrend(S.bodyweight)
+  const profileKg = useProfile((p) => p.weightKg)
+  const weighIns = weighInsOf(S.bodyweight, profileKg)
+  const trend = weightTrend(weighIns)
+  const rate = trendRate(weighIns, 14, t)
   const last = trend[trend.length - 1]
   const month30 = trend.find((x) => x.d >= addDays(t, -30))
   const delta = last && month30 ? last.ema - month30.ema : 0
@@ -541,9 +545,7 @@ export function StatsScreen() {
         style={{ textAlign: 'center', fontSize: 13, color: 'rgba(243,241,236,0.6)' }}
       >
         Body progress
-        {trendRate(S.bodyweight) != null
-          ? ` · ${fmtBodyW(trendRate(S.bodyweight) as number, units, 2)} / week`
-          : ''}
+        {rate != null ? ` · ${fmtBodyW(rate, units, 2)} / week` : ''}
       </Link>
     </Screen>
   )

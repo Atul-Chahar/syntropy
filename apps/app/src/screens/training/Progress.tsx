@@ -18,13 +18,14 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { Header } from '@/components/BottomBar'
 import { PhotoPrompt } from '@/components/PhotoPrompt'
+import { weighInsOf } from '@/lib/bodyData'
 import { addDays, fmt, shortDate, today } from '@/lib/dates'
 import { useProgressPhotos, weightNear } from '@/lib/photos'
 import { useToday, windowAverages } from '@/lib/summary'
 import { bodyW, fmtBodyW, toKg, useUnits, wUnit } from '@/lib/units'
 import { success } from '@/platform/haptics'
 import { loadPhoto } from '@/platform/storage'
-import { toast, useNutrition, useTraining } from '@/stores'
+import { toast, useNutrition, useProfile, useTraining } from '@/stores'
 
 type Range = 'd7' | 'd30' | 'd90'
 const DAYS: Record<Range, number> = { d7: 7, d30: 30, d90: 90 }
@@ -138,14 +139,16 @@ export function ProgressScreen() {
   const t = useToday()
   const [range, setRange] = useState<Range>('d30')
   const [open, setOpen] = useState(false)
-  const last = S.bodyweight[S.bodyweight.length - 1]
-  const [w, setW] = useState(last?.w ?? 72)
+  const profileKg = useProfile((p) => p.weightKg)
+  const weighIns = useMemo(() => weighInsOf(S.bodyweight, profileKg), [S.bodyweight, profileKg])
+  const last = weighIns[weighIns.length - 1]
+  const [w, setW] = useState(last?.w ?? profileKg)
   const units = useUnits()
   const photos = useProgressPhotos()
 
   const chart = useMemo(() => {
     const from = addDays(today(), -DAYS[range])
-    const tr = weightTrend(S.bodyweight).filter((x) => x.d >= from)
+    const tr = weightTrend(weighIns).filter((x) => x.d >= from)
     if (tr.length < 2) return null
     const vals = tr.flatMap((x) => [x.w, x.ema])
     const lo = Math.min(...vals) - 0.3
@@ -174,7 +177,7 @@ export function ProgressScreen() {
       delta,
       current: tr[tr.length - 1].ema,
     }
-  }, [S.bodyweight, range])
+  }, [weighIns, range])
 
   const avg = useMemo(
     () => windowAverages(S, meals, t.body, DAYS[range]),
@@ -189,10 +192,10 @@ export function ProgressScreen() {
         : [front[0], front[Math.floor(front.length / 2)], front[front.length - 1]]
     return picks.map((p) => ({
       ...p,
-      w: weightNear(S.bodyweight, p.d),
+      w: weightNear(weighIns, p.d),
       day1: p.id === front[0]?.id,
     }))
-  }, [photos, S.bodyweight])
+  }, [photos, weighIns])
 
   const save = () => {
     addWeighIn(Math.round(w * 10) / 10, today())

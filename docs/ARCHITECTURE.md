@@ -110,11 +110,15 @@ Upstream JS keeps its own style and tests; `@syntropy/core` ships generated `.d.
 
 - **BMR** (Mifflin-St Jeor): `10·kg + 6.25·cm − 5·age + 5` (men) or `− 161` (women).
 - **Maintenance** = BMR × daily-life factor (1.2 sitting · 1.3 light · 1.4 on-feet · 1.5 physical) + average daily training
-  (`5.5 MET × kg × 1 h × sessions per week / 7`).
-- **Targets** (Goal board): training day = maintenance + 100 + goal delta, rest day = maintenance − 100 + delta.
-  Deltas: cut −250/−400/−600, gain +150/+250/+400, recomp −150. Protein 2.0 g/kg (1.8 to maintain), fat 0.9 g/kg,
+  (`2.5 MET above resting × kg × hours × sessions per week / 7`). Sessions are the plan for the first two weeks, then
+  what was logged in the last four. Once 10+ full days and weigh-ins exist it is measured from them instead.
+- **Targets**: maintenance + the planned rate of change × 7700 / 7 (cut 0.5/0.75/1 % of body weight a week), with 100 kcal
+  more on training days taken from rest days. A cut is at most 25 % of maintenance and never under 1,500 kcal (men) or
+  1,200 (women); under-18s and already lean people never go below BMR. Protein is set per kg of lean mass, fat 0.9 g/kg,
   carbs fill the rest. Water = 35 ml/kg + 900 ml.
-- **Energy out today** = BMR + BMR × (factor − 1) + logged training (`5.5 MET × kg × session hours`).
+- **Energy out today** = BMR + BMR × (factor − 1) + logged training (`2.5 MET above resting × kg × session hours`).
+- **Whose data**: sample weigh-ins (no `t`) and sample meals (`createdAt: 0`) are ignored once there are real ones
+  (`lib/bodyData.ts`).
 - **Weight trend**: exponential moving average with α = 0.1 per day, adjusted for gaps between weigh-ins.
 - **Weekly check-in**: observed kg/week (trend over 14 days) vs planned `delta × 7 / 7700`. If they differ by
   ≥ 0.1 kg/week, the calorie target moves by `−diff × 7700 / 7`, rounded to 50 and capped at ±150 kcal.

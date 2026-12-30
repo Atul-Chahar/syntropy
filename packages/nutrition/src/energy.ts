@@ -1,4 +1,4 @@
-import { ACTIVITY_FACTOR, type BodyProfile, bmr } from './targets'
+import { ACTIVITY_FACTOR, type BodyProfile, bmr, sessionKcal } from './targets'
 
 export type WeighIn = { d: string; w: number }
 
@@ -30,11 +30,18 @@ export function weightTrend(
   return out
 }
 
-/** kg per week from the trend over the last `days` days (null without enough data). */
-export function trendRate(entries: WeighIn[], days = 14): number | null {
+/** A trend older than this says nothing about the current week. */
+const STALE_DAYS = 10
+
+/**
+ * kg per week from the trend over the last `days` days (null without enough data). Pass `asOf`
+ * (today) to also get null when the last weigh-in is too old to describe the present.
+ */
+export function trendRate(entries: WeighIn[], days = 14, asOf?: string): number | null {
   const tr = weightTrend(entries)
   if (tr.length < 2) return null
   const last = tr[tr.length - 1]
+  if (asOf && t(asOf) - t(last.d) > STALE_DAYS * DAY) return null
   const cutoff = t(last.d) - days * DAY
   const first = tr.find((x) => t(x.d) >= cutoff) ?? tr[0]
   const span = (t(last.d) - t(first.d)) / DAY
@@ -42,9 +49,9 @@ export function trendRate(entries: WeighIn[], days = 14): number | null {
   return ((last.ema - first.ema) / span) * 7
 }
 
-/** Rough training energy from session length (5.5 MET for resistance work). */
+/** Extra energy of one logged session, on top of resting (see NET_MET). */
 export function workoutKcal(weightKg: number, minutes: number): number {
-  return Math.round(5.5 * weightKg * (Math.max(10, minutes) / 60))
+  return sessionKcal(weightKg, Math.max(10, minutes))
 }
 
 export interface EnergyOut {
@@ -76,17 +83,20 @@ export function carbBoost(yesterdayVolumeKg: number, legDay: boolean): number {
 /**
  * Maintenance measured from the user's own data: average logged intake minus the energy in the
  * weight change over the same window (a fitted line through the weigh-ins) (energy balance, ~7,700 kcal per kg). Needs at least
- * 10 fully logged days (800+ kcal) and a trend spanning 10+ days; returns null otherwise.
+ * 10 fully logged days (800+ kcal, more than one meal) and a trend spanning 10+ days; returns null
+ * otherwise. Half-logged days would make maintenance look lower than it is.
  */
 export function measuredMaintenance(
-  intake: { d: string; kcal: number }[],
+  intake: { d: string; kcal: number; entries?: number }[],
   weighIns: WeighIn[],
   endDate: string,
   windowDays = 28,
 ): { kcal: number; days: number; kgPerWeek: number } | null {
   const end = t(endDate)
   const start = end - windowDays * DAY
-  const logged = intake.filter((x) => t(x.d) >= start && t(x.d) < end && x.kcal >= 800)
+  const logged = intake.filter(
+    (x) => t(x.d) >= start && t(x.d) < end && x.kcal >= 800 && (x.entries ?? 2) > 1,
+  )
   if (logged.length < 10) return null
   // Least-squares slope of the raw weigh-ins: unbiased, unlike the lagging EMA endpoints.
   const pts = weighIns

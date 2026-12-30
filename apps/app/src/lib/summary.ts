@@ -21,13 +21,19 @@ import { useMemo } from 'react'
 import { useGoal, useNutrition, useProfile, useTraining, useWater } from '@/stores'
 import type { TrainingState, Workout } from '@/stores/training'
 import { waterOn } from '@/stores/water'
+import { realMeals, sessionsPerWeek, weighInsOf } from './bodyData'
 import { addDays, today } from './dates'
 import { EX as EXIDX } from './ex'
 
-export function bodyOf(p: ReturnType<typeof useProfile.getState>, S: TrainingState): BodyProfile {
+export function bodyOf(
+  p: ReturnType<typeof useProfile.getState>,
+  S: TrainingState,
+  date: string = today(),
+): BodyProfile {
   // The smoothed trend, not the last noisy weigh-in.
-  const trend = weightTrend(S.bodyweight)
+  const trend = weightTrend(weighInsOf(S.bodyweight, p.weightKg))
   const last = trend[trend.length - 1]
+  const planned = Math.max(1, Object.keys(S.week).length || p.trainingDaysPerWeek)
   return {
     sex: p.sex,
     age: p.age,
@@ -35,7 +41,8 @@ export function bodyOf(p: ReturnType<typeof useProfile.getState>, S: TrainingSta
     weightKg: last ? Math.round(last.ema * 10) / 10 : p.weightKg,
     activity: p.activity,
     bodyFatPct: p.bodyFatPct ?? undefined,
-    trainingDaysPerWeek: Math.max(1, Object.keys(S.week).length || p.trainingDaysPerWeek),
+    trainingDaysPerWeek: planned,
+    sessionsPerWeek: sessionsPerWeek(S.workouts, planned, p.createdAt, date),
     sessionMin: p.sessionMin ?? 60,
     cardio: p.cardio ?? 'none',
   }
@@ -72,11 +79,11 @@ export function trainingKcalOn(S: TrainingState, date: string, weightKg: number)
     .reduce((a, w) => a + workoutKcal(weightKg, durMin(w)), 0)
 }
 
-/** kcal eaten per logged day. */
-export function intakeByDay(meals: Meal[]): { d: string; kcal: number }[] {
+/** kcal eaten and meals logged per day. */
+export function intakeByDay(meals: Meal[]): { d: string; kcal: number; entries: number }[] {
   const by = new Map<string, Meal[]>()
-  for (const m of meals) by.set(m.date, [...(by.get(m.date) ?? []), m])
-  return [...by].map(([d, ms]) => ({ d, kcal: dayTotals(ms).kcal }))
+  for (const m of realMeals(meals)) by.set(m.date, [...(by.get(m.date) ?? []), m])
+  return [...by].map(([d, ms]) => ({ d, kcal: dayTotals(ms).kcal, entries: ms.length }))
 }
 
 /**
@@ -94,8 +101,12 @@ export function targetsFor(
   pace = goal.pace,
   targetKg: number | null | undefined = goal.targetKg,
 ): Targets {
-  const measured = measuredMaintenance(intakeByDay(meals), S.bodyweight, date)
-  return computeTargets(bodyOf(profile, S), type, pace, {
+  const measured = measuredMaintenance(
+    intakeByDay(meals),
+    weighInsOf(S.bodyweight, profile.weightKg),
+    date,
+  )
+  return computeTargets(bodyOf(profile, S, date), type, pace, {
     adjustKcal: measured ? 0 : goal.adjustKcal,
     targetKg,
     measured,
@@ -110,7 +121,7 @@ export function useToday(date: string = today()) {
   const meals = useNutrition((s) => s.meals)
   const waterDays = useWater((s) => s.days)
   return useMemo(() => {
-    const body = bodyOf(profile, S)
+    const body = bodyOf(profile, S, date)
     const targets = targetsFor(profile, S, goal, meals, date)
     const training = isTrainingDay(S, date)
     const dt = dayTargets(targets, training)
@@ -209,9 +220,10 @@ export function windowAverages(
   let outSum = 0
   let n = 0
   let logged = 0
+  const own = realMeals(meals)
   for (let i = 0; i < days; i++) {
     const d = addDays(end, -i)
-    const dm = meals.filter((m) => m.date === d)
+    const dm = own.filter((m) => m.date === d)
     if (!dm.length) continue
     logged++
     inSum += dayTotals(dm).kcal

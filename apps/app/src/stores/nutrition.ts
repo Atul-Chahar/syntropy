@@ -1,22 +1,39 @@
 'use client'
 
-import { type Food, type Meal, type MealItem, type MealSlot, newId } from '@syntropy/nutrition'
+import {
+  type Ask,
+  type Food,
+  type Meal,
+  type MealItem,
+  type MealSlot,
+  newId,
+} from '@syntropy/nutrition'
 import { hhmm, today } from '@/lib/dates'
 import { persisted } from './persist'
+
+/** Food that was understood but not saved yet. */
+export type Draft = {
+  title: string
+  items: MealItem[]
+  slot: MealSlot
+  photoId?: string
+  ms?: number
+  mealId?: string
+  date?: string
+  time?: string
+  /** Open questions, by item id. */
+  asks?: Record<string, Ask>
+  /** What was said, and the words nobody understood. */
+  said?: string
+  missed?: string[]
+}
 
 type NutritionStore = {
   meals: Meal[]
   customFoods: Food[]
   recent: string[]
   /** Items waiting on the Meal review screen (not saved yet). */
-  draft: {
-    title: string
-    items: MealItem[]
-    slot: MealSlot
-    photoId?: string
-    ms?: number
-    mealId?: string
-  } | null
+  draft: Draft | null
   setDraft: (d: NutritionStore['draft']) => void
   saveMeal: (
     m: Omit<Meal, 'id' | 'createdAt' | 'date' | 'time'> & Partial<Pick<Meal, 'date' | 'time'>>,

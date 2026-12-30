@@ -1,12 +1,12 @@
 'use client'
 
 import { Suspense } from 'react'
-import { QuickAddScreen } from '@/screens/nutrition/QuickAdd'
+import { FindScreen } from '@/screens/food/Find'
 
 export default function Page() {
   return (
     <Suspense>
-      <QuickAddScreen />
+      <FindScreen />
     </Suspense>
   )
 }

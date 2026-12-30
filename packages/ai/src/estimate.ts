@@ -84,6 +84,36 @@ export const ESTIMATE_SCHEMA = {
   required: ['food', 'title', 'dishes'],
 } as const
 
+/** For photos: also where each dish is, so that its name can be put on the picture. */
+const { name: NAME, ...REST } = ESTIMATE_SCHEMA.properties.dishes.items.properties
+const SEEN_SCHEMA = {
+  ...ESTIMATE_SCHEMA,
+  properties: {
+    ...ESTIMATE_SCHEMA.properties,
+    dishes: {
+      ...ESTIMATE_SCHEMA.properties.dishes,
+      items: {
+        ...ESTIMATE_SCHEMA.properties.dishes.items,
+        properties: {
+          name: NAME,
+          at: {
+            type: 'array',
+            minItems: 2,
+            maxItems: 2,
+            items: { type: 'number' },
+            description: 'middle of the dish in the photo as [y, x], each 0 to 1000',
+          },
+          ...REST,
+        },
+        required: [...ESTIMATE_SCHEMA.properties.dishes.items.required, 'at'],
+      },
+    },
+  },
+}
+
+/** A dish, and for photos where it is: 0..1 from the left and from the top. */
+export type SeenDish = Dish & { at?: [number, number] }
+
 export const ESTIMATE_SYSTEM = `You weigh food by eye for a nutrition app. You know Indian home cooking and food from everywhere else.
 For every dish or drink give its ingredients with grams as eaten (cooked weight, not raw), and calories and protein (p), carbs (c), fat (f) for those grams.
 - Always list the cooking fat (oil, ghee, butter, cream) as its own ingredient with a realistic amount. It is the part people forget.
@@ -99,6 +129,7 @@ For every dish or drink give its ingredients with grams as eaten (cooked weight,
 type RawPart = { name?: string; grams?: number; kcal?: number; p?: number; c?: number; f?: number }
 type RawDish = {
   name?: string
+  at?: number[]
   count?: number
   unit?: string
   grams?: number
@@ -220,13 +251,13 @@ export interface EstimateInput {
   slot?: MealSlot
   cuisine?: CuisinePref
   /** Called each time another dish is ready. `next` is the one being worked out now. */
-  onProgress?: (p: { title?: string; dishes: Dish[]; next?: string }) => void
+  onProgress?: (p: { title?: string; dishes: SeenDish[]; next?: string }) => void
   signal?: AbortSignal
   timeoutMs?: number
 }
 export interface Estimate {
   title: string
-  dishes: Dish[]
+  dishes: SeenDish[]
   ms: number
 }
 
@@ -247,7 +278,7 @@ export async function estimateFood(ai: AiClient, input: EstimateInput): Promise<
   }
   let timer = setTimeout(expire, limit)
 
-  const ready: Dish[] = []
+  const ready: SeenDish[] = []
   let seen = 0
   let out = ''
   let title: string | undefined
@@ -256,8 +287,10 @@ export async function estimateFood(ai: AiClient, input: EstimateInput): Promise<
     const now = readPartial(out)
     title = now.title ?? title
     for (; seen < now.dishes.length; seen++) {
-      const d = toDish(now.dishes[seen], source)
-      if (d) ready.push(d)
+      const raw = now.dishes[seen]
+      const d = toDish(raw, source)
+      const [y, x] = raw.at ?? []
+      if (d) ready.push(ok(x, 0, 1000) && ok(y, 0, 1000) ? { ...d, at: [x / 1000, y / 1000] } : d)
     }
     const key = `${ready.length}|${now.next ?? ''}|${title ?? ''}`
     if (key !== last) input.onProgress?.({ title, dishes: [...ready], next: now.next })
@@ -268,7 +301,7 @@ export async function estimateFood(ai: AiClient, input: EstimateInput): Promise<
       {
         model: input.model,
         system: ESTIMATE_SYSTEM,
-        schema: ESTIMATE_SCHEMA,
+        schema: input.image ? SEEN_SCHEMA : ESTIMATE_SCHEMA,
         temperature: 0.2,
         thinkingLevel: 'low',
         imageDetail: 'medium',

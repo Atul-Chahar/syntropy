@@ -96,9 +96,11 @@ export function sayToday(f: Facts, date = today()): Line {
       main:
         f.proteinLeft > 15
           ? { label: 'Log food', run: 'talk' }
-          : { label: 'See the session', href: `/summary/?id=${w.id}` },
+          : { label: 'See the session', href: `/workout/summary/?id=${w.id}` },
       other:
-        f.proteinLeft > 15 ? { label: 'See the session', href: `/summary/?id=${w.id}` } : undefined,
+        f.proteinLeft > 15
+          ? { label: 'See the session', href: `/workout/summary/?id=${w.id}` }
+          : undefined,
     }
   }
   if (ran.length)

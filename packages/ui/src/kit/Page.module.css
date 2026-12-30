@@ -182,7 +182,6 @@ button.row:active {
   align-items: center;
   gap: 8px;
   color: var(--k-ink-2);
-  font-variant-numeric: tabular-nums;
 }
 .chev {
   color: var(--k-ink-3);

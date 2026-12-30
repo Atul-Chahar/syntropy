@@ -15,6 +15,16 @@ type SettingsStore = {
   usage: { date: string; count: number }
   aiConsent: boolean
   hasKey: boolean
+  /** Signed in with ChatGPT and allowed to use the plan. The tokens are in secure storage. */
+  hasChatGPT: boolean
+  /** Which one answers when both are set up. */
+  prefer: 'chatgpt' | 'gemini'
+  /** Models this ChatGPT account can use, in OpenAI's order, and the one picked. */
+  chatgptModels: { slug: string; name: string }[]
+  chatgptModel: string | null
+  /** The one-time note that ChatGPT usage counts against the person's own plan. */
+  chatgptNoted: boolean
+  coachName: string
   restSec: number
   set: (p: Partial<Omit<SettingsStore, 'set' | 'countUse' | 'remaining'>>) => void
   countUse: () => void
@@ -27,6 +37,12 @@ export const useSettings = persisted<SettingsStore>('settings', (set, get) => ({
   usage: { date: today(), count: 0 },
   aiConsent: false,
   hasKey: false,
+  hasChatGPT: false,
+  prefer: 'chatgpt',
+  chatgptModels: [],
+  chatgptModel: null,
+  chatgptNoted: false,
+  coachName: 'Tro',
   restSec: 90,
   set: (p) => set(p),
   countUse: () => {

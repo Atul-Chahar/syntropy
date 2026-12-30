@@ -1,12 +1,12 @@
 'use client'
 
 import { Suspense } from 'react'
-import { MealReviewScreen } from '@/screens/nutrition/MealReview'
+import { MealScreen } from '@/screens/food/Meal'
 
 export default function Page() {
   return (
     <Suspense>
-      <MealReviewScreen />
+      <MealScreen />
     </Suspense>
   )
 }

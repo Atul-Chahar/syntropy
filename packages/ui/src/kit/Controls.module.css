@@ -205,7 +205,6 @@ textarea.input {
   text-align: center;
   font-size: 17px;
   font-weight: 620;
-  font-variant-numeric: tabular-nums;
 }
 .dial {
   position: relative;
@@ -243,7 +242,6 @@ textarea.input {
   bottom: 0;
   transform: translateX(-50%);
   font-size: 13px;
-  font-variant-numeric: tabular-nums;
   color: var(--k-ink-2);
 }
 .needle {

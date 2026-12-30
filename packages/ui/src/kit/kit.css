@@ -31,6 +31,7 @@
 
   --k-blue: #1f6fe5;
   --k-yellow: #eaa400;
+  --k-yellow-text: #8a6000;
   --k-red: #dd3a35;
   --k-green: #15934f;
   --k-sky: #169bd6;
@@ -41,8 +42,10 @@
   --k-sky-wash: #dcf1fb;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-theme="dark"] {
   color-scheme: dark;
+  color: var(--k-ink);
   --k-ground: #000000;
   --k-surface: #16181b;
   --k-raised: #1f2226;
@@ -64,6 +67,7 @@
 
   --k-blue: #5c9dff;
   --k-yellow: #ffc93d;
+  --k-yellow-text: #ffc93d;
   --k-red: #ff6f66;
   --k-green: #3fcf80;
   --k-sky: #58c6f7;
@@ -148,7 +152,6 @@ body {
   font-weight: 720;
   font-stretch: 116%;
   letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 .k-clip {

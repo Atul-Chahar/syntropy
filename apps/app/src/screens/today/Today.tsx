@@ -148,7 +148,9 @@ export function TodayScreen() {
         {weekDays(S).map((d) => (
           <Link
             key={d.date}
-            href={d.done.length ? `/summary/?id=${d.done.at(-1)?.id}` : `/plan/?d=${d.date}`}
+            href={
+              d.done.length ? `/workout/summary/?id=${d.done.at(-1)?.id}` : `/plan/?d=${d.date}`
+            }
             className={s.day}
             data-s={d.status === 'rest' && runs.some((r) => r.d === d.date) ? 'done' : d.status}
             data-now={d.date === date}

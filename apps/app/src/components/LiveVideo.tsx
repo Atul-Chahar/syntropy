@@ -39,17 +39,7 @@ export function LiveVideo({
             pointerEvents: 'none',
           }}
         >
-          <span
-            className="sy-mono"
-            style={{
-              fontSize: 10.5,
-              letterSpacing: '0.12em',
-              color: 'rgba(243,241,236,0.5)',
-              animation: 'sy-pulse 1.6s ease-in-out infinite',
-            }}
-          >
-            STARTING CAMERA
-          </span>
+          <span style={{ fontSize: 15, color: 'rgba(255,255,255,0.7)' }}>Starting the camera</span>
         </div>
       ) : null}
       <video
@@ -73,7 +63,7 @@ export function LiveVideo({
           background: 'transparent',
           transform: mirror ? 'scaleX(-1)' : undefined,
           opacity: visible && ready ? 1 : 0,
-          transition: 'opacity 320ms var(--sy-ease)',
+          transition: 'opacity 320ms ease',
           ...style,
         }}
       />

@@ -1,12 +1,12 @@
 'use client'
 
 import { Suspense } from 'react'
-import { ScanScreen } from '@/screens/nutrition/Scan'
+import { PhotoScreen } from '@/screens/food/Photo'
 
 export default function Page() {
   return (
     <Suspense>
-      <ScanScreen />
+      <PhotoScreen />
     </Suspense>
   )
 }

@@ -74,6 +74,8 @@ export interface Coach3DProps {
   onRep?: (n: number) => void
   label?: string
   className?: string
+  /** Set when the coach stands on a screen that is always dark. */
+  dark?: boolean
 }
 
 export function Coach3D({
@@ -87,12 +89,13 @@ export function Coach3D({
   onRep,
   label,
   className,
+  dark: always,
 }: Coach3DProps) {
   const el = useRef<HTMLDivElement>(null)
   const host = useRef<Host | null>(null)
   const [on, setOn] = useState(false)
   const [failed, setFailed] = useState(false)
-  const dark = useTheme() === 'dark'
+  const dark = useTheme() === 'dark' || !!always
   const still = useReducedMotion()
   const viewKey = JSON.stringify(view ?? null)
   const muscleKey = JSON.stringify(muscles ?? null)

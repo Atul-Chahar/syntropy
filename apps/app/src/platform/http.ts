@@ -17,7 +17,11 @@ async function nativeRequest(url: string, init: Parameters<FetchLike>[1]) {
     url,
     method: init.method,
     headers: init.headers,
-    data: JSON.parse(init.body),
+    // A form body goes through as text; JSON as an object, which is what the bridge expects.
+    data:
+      init.body && init.headers['content-type']?.includes('json')
+        ? JSON.parse(init.body)
+        : init.body,
     responseType: 'json',
     connectTimeout: 20000,
     readTimeout: 45000,
@@ -32,16 +36,20 @@ async function nativeRequest(url: string, init: Parameters<FetchLike>[1]) {
   }
 }
 
+/** The native client hands over a whole body at once, so it is no use for a streamed answer. */
+const streams = (url: string, init: Parameters<FetchLike>[1]) =>
+  url.includes('alt=sse') || !!init.body?.includes('"stream":true')
+
 /**
- * Fetch for Gemini. Prefers WebView `window.fetch` (Chromium HTTP/2, Happy Eyeballs, AbortSignal,
+ * Fetch for the AI services. Prefers WebView `window.fetch` (Chromium HTTP/2, Happy Eyeballs, AbortSignal,
  * and zero bridge serialization overhead for meal photos); falls back to native `CapacitorHttp`
  * only if WebView fetch hits a TypeError (e.g. CORS on a custom endpoint).
  */
-export const geminiFetch: FetchLike = async (url, init) => {
+export const aiFetch: FetchLike = async (url, init) => {
   try {
     return await window.fetch(url, init)
   } catch (e) {
-    if (isNative() && !url.includes('alt=sse') && e instanceof TypeError) {
+    if (isNative() && !streams(url, init) && e instanceof TypeError) {
       return nativeRequest(url, init)
     }
     throw e

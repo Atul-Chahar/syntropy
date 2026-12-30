@@ -109,7 +109,7 @@ describe('reading a sentence', () => {
   it('every ready answer can be read', () => {
     for (const w of ['smoothie', 'shake', 'salad', 'curry', 'omelette'])
       for (const o of readFood(w).dishes[0].ask?.options ?? []) {
-        const r = readFood(o.text)
+        const r = readFood(o.text!)
         expect(r.sure, o.text).toBe(true)
         expect(r.dishes, o.text).toHaveLength(1)
         expect(itemMacros(r.dishes[0].item).kcal, o.text).toBeGreaterThan(30)

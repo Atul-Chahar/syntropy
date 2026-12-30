@@ -31,6 +31,7 @@ export function Finder({
   not = [],
   first,
   end,
+  start,
 }: {
   onPick?: (id: string) => void
   hrefFor?: (id: string) => string
@@ -39,12 +40,16 @@ export function Finder({
   /** Shown before anything is typed, such as good swaps. */
   first?: { title: string; ids: string[] }
   end?: (id: string) => ReactNode
+  /** The muscle group it opens on. */
+  start?: Group | null
 }) {
   const S = useTraining((t) => t.S)
   const gym = useProfile((p) => p.equipment)
   const known = S.routines.length + S.workouts.length > 0
   const [q, setQ] = useState('')
-  const [group, setGroup] = useState<Group | null>(first ? null : known ? 'mine' : 'chest')
+  const [group, setGroup] = useState<Group | null>(
+    first ? null : (start ?? (known ? 'mine' : 'chest')),
+  )
   const [kit, setKit] = useState<string | null>(gym.length ? 'mine' : null)
   const [limit, setLimit] = useState(30)
   const [create, setCreate] = useState(false)

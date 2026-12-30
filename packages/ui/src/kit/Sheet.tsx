@@ -1,7 +1,8 @@
 'use client'
 
 import { AnimatePresence, animate, motion, useDragControls, useMotionValue } from 'motion/react'
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Icon, type IconName } from '../icons/Icon'
 import { RoundButton } from './Button'
 import { project, quick, settle } from './motion'
@@ -23,14 +24,38 @@ export function Sheet({
   foot?: ReactNode
   children: ReactNode
 }) {
+  // It sits above everything, the tab bar included, but keeps the light or dark it came from.
+  const here = useRef<HTMLSpanElement>(null)
+  const [theme, setTheme] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const own = here.current?.closest<HTMLElement>('[data-theme]')
+    setTheme(own && own !== document.documentElement ? (own.dataset.theme ?? null) : null)
+    setReady(true)
+  }, [open])
   return (
-    <AnimatePresence>
-      {open ? (
-        <SheetBody onClose={onClose} title={title} hideTitle={hideTitle} foot={foot}>
-          {children}
-        </SheetBody>
-      ) : null}
-    </AnimatePresence>
+    <>
+      <span ref={here} hidden />
+      {ready
+        ? createPortal(
+            <AnimatePresence>
+              {open ? (
+                <SheetBody
+                  onClose={onClose}
+                  title={title}
+                  hideTitle={hideTitle}
+                  foot={foot}
+                  theme={theme}
+                >
+                  {children}
+                </SheetBody>
+              ) : null}
+            </AnimatePresence>,
+            document.body,
+          )
+        : null}
+    </>
   )
 }
 
@@ -39,12 +64,14 @@ function SheetBody({
   title,
   hideTitle,
   foot,
+  theme,
   children,
 }: {
   onClose: () => void
   title: string
   hideTitle?: boolean
   foot?: ReactNode
+  theme: string | null
   children: ReactNode
 }) {
   const id = useId()
@@ -69,7 +96,7 @@ function SheetBody({
   }, [])
 
   return (
-    <div className={s.root}>
+    <div className={s.root} data-theme={theme ?? undefined}>
       <motion.div
         aria-hidden="true"
         className={s.scrim}

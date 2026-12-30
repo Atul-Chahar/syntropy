@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense } from 'react'
-import { RecordsScreen } from '@/screens/training/Records'
+import { RecordsScreen } from '@/screens/you/Records'
 
 export default function Page() {
   return (

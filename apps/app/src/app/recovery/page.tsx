@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense } from 'react'
-import { RecoveryScreen } from '@/screens/training/Recovery'
+import { RecoveryScreen } from '@/screens/you/Recovery'
 
 export default function Page() {
   return (

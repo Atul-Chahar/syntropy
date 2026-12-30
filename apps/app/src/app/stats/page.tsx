@@ -1,12 +1,12 @@
 'use client'
 
 import { Suspense } from 'react'
-import { StatsScreen } from '@/screens/training/Stats'
+import { ForecastScreen } from '@/screens/you/Forecast'
 
 export default function Page() {
   return (
     <Suspense>
-      <StatsScreen />
+      <ForecastScreen />
     </Suspense>
   )
 }

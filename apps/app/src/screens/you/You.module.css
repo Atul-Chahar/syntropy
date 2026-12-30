@@ -1,0 +1,120 @@
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+.big span:last-child {
+  font-size: 20px;
+  color: var(--k-ink-2);
+}
+.slide {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+}
+.slide input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.slide input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--k-coach) var(--at, 50%), var(--k-fill-2) var(--at, 50%));
+}
+.slide input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 14px;
+  background: var(--k-coach);
+  border: 4px solid var(--k-surface);
+  box-shadow: var(--k-lift);
+}
+.slide div {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -6px;
+}
+.says {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.says p {
+  margin: 0;
+  flex: 1;
+  text-wrap: pretty;
+}
+.body {
+  position: relative;
+  height: min(380px, 46dvh);
+  margin: 0 -20px;
+}
+.body > div:first-child {
+  position: absolute;
+  inset: 0;
+}
+.turn {
+  position: absolute;
+  right: 20px;
+  bottom: 8px;
+}
+.part {
+  display: grid;
+  grid-template-columns: 104px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--k-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.part b {
+  font-weight: 620;
+}
+.part small {
+  min-width: 78px;
+  text-align: right;
+  font-size: 15px;
+  color: var(--k-ink-2);
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.two > * {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.reps {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.reps small {
+  font-size: 15px;
+  color: var(--k-ink-2);
+}
+.end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

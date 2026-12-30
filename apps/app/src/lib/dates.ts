@@ -87,3 +87,6 @@ export const dayName = (s: string, now: string = today()) => {
   if (n === -1) return 'Tomorrow'
   return Math.abs(n) < 7 ? weekdayName(s) : shortDate(s)
 }
+/** The same inside a sentence: "today", "tomorrow", but "Monday". */
+export const dayWord = (s: string, now: string = today()) =>
+  dayName(s, now).replace(/^(Today|Yesterday|Tomorrow)$/, (x) => x.toLowerCase())

@@ -3,7 +3,7 @@
 import { fatigueOf } from '@syntropy/core/recovery'
 import { Button, Chips, Empty, List, Page, RoundButton, Row, Seg, Sheet } from '@syntropy/ui/kit'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CoachFace } from '@/coach/CoachFace'
 import { AskBar, Asked } from '@/components/AskBar'
 import { talkDraft } from '@/lib/draftTalk'
@@ -51,6 +51,12 @@ export function BuilderScreen() {
     return ex ? [newRow(ex, S)] : []
   })
   const [picks, setPicks] = useState<string[]>([])
+  // "Build a session for it" from Recovery and the coach.
+  const train = q.get('train')
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the screen opens
+  useEffect(() => {
+    if (train && !saved) make([train], minutes)
+  }, [])
   const [kit, setKit] = useState<string[] | undefined>()
   const [minutes, setMinutes] = useState(() =>
     nearest(saved ? estimateMinutes({ ex: saved.ex }) : profile.sessionMin || 45),

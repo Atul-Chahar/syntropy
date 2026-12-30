@@ -35,6 +35,7 @@ export function LiftChart({ exId, empty = null }: { exId: string; empty?: React.
   const f = useMemo(() => forecastLift(S, exId, 4), [S, exId])
   if (!f) return empty
   const x = (t: number) => (t - Date.now()) / DAY_MS
+  const tail = f.points[f.points.length - 1]
   return (
     <Frame title={`${exTitle(exId)}, best single you could lift`}>
       <LineChart
@@ -50,7 +51,10 @@ export function LiftChart({ exId, empty = null }: { exId: string; empty?: React.
           y: kg.to(w.y),
           label: i === 3 ? 'in 4 weeks' : undefined,
         }))}
-        band={f.weeks.map((w) => ({ x: x(w.t), lo: kg.to(w.lo), hi: kg.to(w.hi) }))}
+        band={[
+          { x: x(tail.t), lo: kg.to(tail.y), hi: kg.to(tail.y) },
+          ...f.weeks.map((w) => ({ x: x(w.t), lo: kg.to(w.lo), hi: kg.to(w.hi) })),
+        ]}
         format={(v) => `${Math.round(v)} ${kg.unit}`}
       />
     </Frame>

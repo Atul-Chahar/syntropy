@@ -8,10 +8,10 @@ import { predictWeight } from './records'
 /*
  * What a lift is likely to do next, from what it has done.
  *
- * Strength rises fast at first and then slows, so the fit is a straight line through the
- * logarithm of training time, weighted towards recent sessions. The spread of the sessions
- * around that line gives the range. With fewer than four sessions there is no forecast: the
- * honest answer is "not yet".
+ * A line through the sessions, weighted towards recent ones, gives today's strength and the
+ * pace it is changing at. Progress slows down, so each coming week adds a little less than the
+ * one before (a damped trend). The spread of the sessions around the line gives the range. With
+ * fewer than four sessions there is no forecast: the honest answer is "not yet".
  */
 
 type Point = { t: number; y: number; d: string; w: number; r: number }
@@ -43,10 +43,9 @@ export function forecastLift(
   for (let i = 1; i < all.length; i++) if (all[i].t - all[i - 1].t > 60 * DAY_MS) from = i
   const pts = all.slice(from).slice(-24)
   if (pts.length < 4 || now - pts[pts.length - 1].t > 60 * DAY_MS) return null
-  const t0 = pts[0].t - 3 * WEEK
-  const X = (t: number) => Math.log((t - t0) / WEEK)
   const last = pts[pts.length - 1].t
-  const wt = pts.map((p) => 0.5 ** ((last - p.t) / (6 * WEEK)))
+  const X = (t: number) => (t - last) / WEEK
+  const wt = pts.map((p) => 0.5 ** ((last - p.t) / (5 * WEEK)))
   const sw = wt.reduce((a, b) => a + b, 0)
   const mx = pts.reduce((a, p, i) => a + wt[i] * X(p.t), 0) / sw
   const my = pts.reduce((a, p, i) => a + wt[i] * p.y, 0) / sw
@@ -56,20 +55,24 @@ export function forecastLift(
     sxx += wt[i] * (X(p.t) - mx) ** 2
     sxy += wt[i] * (X(p.t) - mx) * (p.y - my)
   })
-  let b = sxx > 1e-6 ? sxy / sxx : 0
-  // Few sessions deserve a cautious slope.
-  b *= pts.length / (pts.length + 3)
-  const line = (t: number) => my + b * (X(t) - mx)
+  const b = sxx > 1e-6 ? sxy / sxx : 0
+  const fit = (t: number) => my + b * (X(t) - mx)
+  // When the last sessions all sit above (or below) the line, that is where they are now.
+  const recent = pts.slice(-3)
+  const drift = 0.7 * (recent.reduce((a, p) => a + p.y - fit(p.t), 0) / recent.length)
   const sd = Math.max(
     my * 0.012,
-    Math.sqrt(pts.reduce((a, p, i) => a + wt[i] * (p.y - line(p.t)) ** 2, 0) / sw),
+    Math.sqrt(pts.reduce((a, p, i) => a + wt[i] * (p.y - fit(p.t)) ** 2, 0) / sw),
   )
-  const base = line(now)
-  // Nobody adds more than about 2 % a week for long.
-  const cap = (w: number) => base * (1 + 0.02 * w)
+  const base = fit(last) + drift
+  // Few sessions deserve a cautious pace, and nobody adds more than about 1.5 % a week for long.
+  const most = base * 0.015
+  const step = Math.max(-most, Math.min(most, (b * pts.length) / (pts.length + 3)))
+  const DAMP = 0.9
+  const gain = (w: number) => (step * DAMP * (1 - DAMP ** w)) / (1 - DAMP)
   const weeks = Array.from({ length: horizon }, (_, i) => {
     const w = i + 1
-    const y = Math.min(cap(w), line(now + w * WEEK))
+    const y = base + gain(w)
     const spread = sd * (1 + w * 0.14)
     return { t: now + w * WEEK, y, lo: y - spread, hi: y + spread }
   })
@@ -89,6 +92,23 @@ export function forecastLift(
 /** The best weight for `reps` today, from the fitted line rather than one lucky set. */
 export const likelyWeight = (f: Forecast, reps: number, week = 0) =>
   predictWeight(week ? f.weeks[week - 1].y : f.now, reps)
+
+/** The next round number for sets of `reps`, and when: 5 kg steps, 2.5 for small lifts, 10 for big ones. */
+export function milestone(f: Forecast, reps: number): { w: number; t: number } | null {
+  const at = (y: number) => (reps === 1 ? y : y / (1 + reps / 30))
+  const now = at(f.now)
+  const step = now < 40 ? 2.5 : now < 100 ? 5 : 10
+  let w = Math.ceil(now / step + 0.05) * step
+  // One that is all but there is no news.
+  if (w - now < step * 0.12) w += step
+  const i = f.weeks.findIndex((k) => at(k.y) >= w)
+  if (i < 0) return null
+  // Somewhere inside that week.
+  const to = f.weeks[i]
+  const from = i ? f.weeks[i - 1] : { t: to.t - WEEK, y: f.now }
+  const part = (w - at(from.y)) / (at(to.y) - at(from.y) || 1)
+  return { w, t: from.t + part * (to.t - from.t) }
+}
 
 export interface NextSet {
   w: number

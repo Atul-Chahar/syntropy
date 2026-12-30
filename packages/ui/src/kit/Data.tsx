@@ -130,6 +130,7 @@ export function LineChart({
   color = 'ink',
   format = (v) => show(v, 1),
   onPick,
+  at: fixed,
   label,
 }: {
   data: Pt[]
@@ -142,6 +143,8 @@ export function LineChart({
   color?: Tone
   format?: (v: number) => string
   onPick?: (p: Pt | null) => void
+  /** Marks one x, such as the week a slider points at. */
+  at?: number
   label: string
 }) {
   const box = useRef<SVGSVGElement>(null)
@@ -209,6 +212,14 @@ export function LineChart({
     onPick?.(null)
   }
   const tail = data.at(-1)
+  const marked =
+    fixed == null
+      ? pick
+      : [...(tail ? [tail] : []), ...(forecast ?? [])].reduce<Pt | null>(
+          (a, p) => (!a || Math.abs(p.x - fixed) < Math.abs(a.x - fixed) ? p : a),
+          null,
+        )
+  const ahead = marked && tail && marked.x > tail.x ? 'var(--k-coach)' : tone(color)
   return (
     <svg
       ref={box}
@@ -247,8 +258,8 @@ export function LineChart({
                 .reverse()
                 .map((b) => `${g.X(b.x)} ${g.Y(b.lo)}`)
                 .join('L')}Z`}
-              fill={tone(color)}
-              opacity={0.12}
+              fill="var(--k-coach)"
+              opacity={0.16}
             />
           ) : null}
           {(dots ?? []).map((p, i) => (
@@ -276,13 +287,13 @@ export function LineChart({
             <path
               d={g.path([tail, ...forecast])}
               fill="none"
-              stroke={tone(color)}
+              stroke="var(--k-coach)"
               strokeWidth={3}
               strokeLinecap="round"
               strokeDasharray="0.1 8"
             />
           ) : null}
-          {tail && !pick ? (
+          {tail && marked !== tail ? (
             <circle
               cx={g.X(tail.x)}
               cy={g.Y(tail.y)}
@@ -292,21 +303,21 @@ export function LineChart({
               strokeWidth={3}
             />
           ) : null}
-          {pick ? (
+          {marked ? (
             <g>
               <line
-                x1={g.X(pick.x)}
-                x2={g.X(pick.x)}
+                x1={g.X(marked.x)}
+                x2={g.X(marked.x)}
                 y1={0}
                 y2={height - 20}
                 stroke="var(--k-line)"
                 strokeWidth={2}
               />
               <circle
-                cx={g.X(pick.x)}
-                cy={g.Y(pick.y)}
+                cx={g.X(marked.x)}
+                cy={g.Y(marked.y)}
                 r={7}
-                fill={tone(color)}
+                fill={ahead}
                 stroke="var(--k-surface)"
                 strokeWidth={3}
               />

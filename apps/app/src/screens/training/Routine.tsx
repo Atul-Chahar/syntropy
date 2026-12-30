@@ -318,7 +318,7 @@ export function RoutineScreen() {
             }}
             options={TIMES.map((t) => ({
               value: String(t),
-              label: t === 60 ? '60 min' : String(t),
+              label: t === 60 ? '1 h' : String(t),
             }))}
           />
           <TextField

@@ -141,7 +141,9 @@ export function MealPlanScreen() {
             padding={18}
             style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
           >
-            <span style={{ fontSize: 13, color: 'var(--sy-ink-mid)' }}>{relDay(day.date)}</span>
+            <span style={{ fontSize: 13, color: 'var(--sy-ink-mid)' }}>
+              {relDay(day.date).replace(/^./, (c) => c.toUpperCase())}
+            </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
               <span className="sy-dot" style={{ fontSize: 44, lineHeight: 0.95 }}>
                 {fmt(Math.round(tot.kcal))}

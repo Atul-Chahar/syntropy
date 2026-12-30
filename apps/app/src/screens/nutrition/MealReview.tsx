@@ -185,7 +185,7 @@ export function MealReviewScreen() {
       <Screen>
         <ModalHeader
           left={<IconButton icon="chevronLeft" label="Back" onClick={() => router.back()} />}
-          title="Review meal"
+          title="Review"
         />
         <GlassCard padding={20}>
           <p style={{ margin: 0, color: 'var(--sy-ink-mid)' }}>
@@ -206,7 +206,7 @@ export function MealReviewScreen() {
     <Screen>
       <ModalHeader
         left={<IconButton icon="chevronLeft" label="Back" onClick={() => router.back()} />}
-        title={editing ? 'Meal' : 'Review meal'}
+        title={editing ? 'Meal' : 'Review'}
         right={
           <button
             type="button"

@@ -5,9 +5,11 @@ import { isNative } from './native'
 
 /** Resize and re-encode an image to at most `max` px on the long side as JPEG. */
 export async function compressImage(dataUrl: string, max = 1280, quality = 0.82): Promise<string> {
+  if (!dataUrl || dataUrl === 'data:,') return ''
   const img = new Image()
   img.src = dataUrl
   await img.decode()
+  if (!img.width || !img.height) return ''
   const scale = Math.min(1, max / Math.max(img.width, img.height))
   const w = Math.round(img.width * scale)
   const h = Math.round(img.height * scale)
@@ -20,6 +22,7 @@ export async function compressImage(dataUrl: string, max = 1280, quality = 0.82)
 
 /** Frame from a live <video> as a compressed JPEG data URL. */
 export async function captureFrame(video: HTMLVideoElement, max = 1280): Promise<string> {
+  if (!video.videoWidth || !video.videoHeight) return ''
   const canvas = document.createElement('canvas')
   canvas.width = video.videoWidth
   canvas.height = video.videoHeight
@@ -86,11 +89,17 @@ export async function pickPhoto(): Promise<string | null> {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = 'image/*'
+    input.oncancel = () => resolve(null)
     input.onchange = () => {
       const file = input.files?.[0]
       if (!file) return resolve(null)
       const reader = new FileReader()
-      reader.onload = () => resolve(compressImage(String(reader.result)))
+      reader.onerror = () => resolve(null)
+      reader.onload = () => {
+        void compressImage(String(reader.result))
+          .then((res) => resolve(res || null))
+          .catch(() => resolve(null))
+      }
       reader.readAsDataURL(file)
     }
     input.click()

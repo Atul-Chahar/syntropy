@@ -6,6 +6,7 @@ import {
   FOOD_BY_ID,
   FOODS,
   type Food,
+  type FoodCategory,
   frequentIds,
   itemFromFood,
   type MealItem,
@@ -25,7 +26,23 @@ import { fmtFoodLabel, useUnits } from '@/lib/units'
 import { success, tap } from '@/platform/haptics'
 import { toast, useNutrition, useProfile, useSettings } from '@/stores'
 
-type Tab = 'frequent' | 'indian' | 'global' | 'recent' | 'mine'
+type Tab = 'frequent' | 'all' | 'indian' | 'global' | 'recent' | 'mine'
+type Cat = 'all' | 'veg' | 'grain' | 'curry' | 'protein' | 'snacks' | 'fruitdairy' | 'drink'
+
+const CATS: { key: Cat; label: string; cats: FoodCategory[] | null }[] = [
+  { key: 'all', label: 'All types', cats: null },
+  { key: 'veg', label: 'Veg & salad', cats: ['veg', 'sabzi'] },
+  { key: 'grain', label: 'Rice & bread', cats: ['bread', 'rice'] },
+  { key: 'curry', label: 'Dal & curry', cats: ['dal', 'south', 'mideast'] },
+  { key: 'protein', label: 'Eggs & meat', cats: ['egg', 'nonveg', 'meat', 'protein'] },
+  {
+    key: 'snacks',
+    label: 'Meals & snacks',
+    cats: ['snack', 'sweet', 'breakfast', 'fastfood', 'chinese', 'asian', 'meal'],
+  },
+  { key: 'fruitdairy', label: 'Fruit & dairy', cats: ['fruit', 'dairy'] },
+  { key: 'drink', label: 'Drinks', cats: ['drink'] },
+]
 
 export function QuickAddScreen() {
   const router = useRouter()
@@ -41,6 +58,7 @@ export function QuickAddScreen() {
   const units = useUnits()
   const [text, setText] = useState('')
   const [tab, setTab] = useState<Tab>('frequent')
+  const [cat, setCat] = useState<Cat>('all')
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [parsed, setParsed] = useState<MealItem[]>([])
   const [busy, setBusy] = useState(false)
@@ -52,14 +70,19 @@ export function QuickAddScreen() {
   )
   const list: Food[] = useMemo(() => {
     if (text.trim().length >= 2)
-      return byCuisine(searchFoods(text, [...custom, ...FOODS], 30), cuisine).slice(0, 20)
+      return byCuisine(searchFoods(text, [...custom, ...FOODS], 40), cuisine).slice(0, 40)
     const frequent = frequentIds(cuisine)
     if (tab === 'frequent') return frequent.map((id) => byId[id]).filter(Boolean)
     if (tab === 'recent')
       return (recent.length ? recent : frequent).map((id) => byId[id]).filter(Boolean)
     if (tab === 'mine') return custom
-    return FOODS.filter((f) => f.cuisine === tab)
-  }, [text, tab, recent, custom, byId, cuisine])
+    const base =
+      tab === 'all'
+        ? [...custom, ...byCuisine(FOODS, cuisine)]
+        : FOODS.filter((f) => f.cuisine === tab)
+    const allowed = CATS.find((c) => c.key === cat)?.cats
+    return allowed ? base.filter((f) => allowed.includes(f.category)) : base
+  }, [text, tab, cat, recent, custom, byId, cuisine])
 
   const existing =
     slot === 'extra' ? undefined : meals.find((m) => m.date === date && m.slot === slot)
@@ -148,11 +171,11 @@ export function QuickAddScreen() {
           }}
         >
           <Icon
-            name="sparkle"
+            name={text.trim().length >= 2 ? 'search' : 'sparkle'}
             size={18}
             style={{ color: '#FFC7B0', animation: busy ? 'sy-pulse 1s infinite' : undefined }}
           />
-          <span className="sy-sr-only">Describe what you ate</span>
+          <span className="sy-sr-only">Search foods or describe what you ate</span>
           <input
             type="text"
             enterKeyHint="done"
@@ -160,8 +183,8 @@ export function QuickAddScreen() {
             onChange={(e) => setText(e.target.value)}
             placeholder={
               cuisine === 'global'
-                ? '“a slice of pizza and a latte”'
-                : '“2 more roti and a katori of dahi”'
+                ? 'Search foods or “a slice of pizza and a latte”'
+                : 'Search foods or “2 more roti and a katori of dahi”'
             }
             style={{
               flexGrow: 1,
@@ -176,15 +199,26 @@ export function QuickAddScreen() {
             }}
           />
           {text.trim() ? (
-            <IconButton
-              icon="arrowUp"
-              label="Understand this sentence"
-              size={42}
-              iconSize={18}
-              variant="bone"
-              onClick={() => void parse()}
-              disabled={busy}
-            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <IconButton
+                icon="close"
+                label="Clear search"
+                size={36}
+                iconSize={16}
+                variant="plain"
+                onClick={() => setText('')}
+                style={{ color: 'rgba(243,241,236,0.65)' }}
+              />
+              <IconButton
+                icon="arrowUp"
+                label="Understand this sentence"
+                size={42}
+                iconSize={18}
+                variant="bone"
+                onClick={() => void parse()}
+                disabled={busy}
+              />
+            </div>
           ) : (
             <IconButton
               icon="mic"
@@ -207,6 +241,7 @@ export function QuickAddScreen() {
         {(
           [
             ['frequent', 'Frequent'],
+            ['all', 'All'],
             ...(cuisine === 'global'
               ? [
                   ['global', 'Global'],
@@ -228,6 +263,7 @@ export function QuickAddScreen() {
               aria-pressed={on}
               onClick={() => {
                 setTab(k)
+                setCat('all')
                 setText('')
               }}
               style={{
@@ -251,6 +287,48 @@ export function QuickAddScreen() {
           )
         })}
       </div>
+      {text.trim().length < 2 && (tab === 'all' || tab === 'indian' || tab === 'global') ? (
+        <div
+          className="hide-scroll"
+          style={{
+            display: 'flex',
+            gap: 6,
+            overflowX: 'auto',
+            margin: '0 -20px',
+            padding: '0 20px',
+          }}
+        >
+          {CATS.map((c) => {
+            const on = cat === c.key
+            return (
+              <button
+                key={c.key}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setCat(c.key)}
+                style={{
+                  height: 30,
+                  padding: '0 11px',
+                  borderRadius: 15,
+                  display: 'flex',
+                  alignItems: 'center',
+                  font: 'inherit',
+                  fontSize: 12,
+                  whiteSpace: 'nowrap',
+                  cursor: 'pointer',
+                  background: on ? 'rgba(255,199,176,0.16)' : 'rgba(255,255,255,0.04)',
+                  color: on ? '#FFD6C4' : 'rgba(243,241,236,0.65)',
+                  border: on
+                    ? '1px solid rgba(255,199,176,0.4)'
+                    : '1px solid rgba(255,255,255,0.08)',
+                }}
+              >
+                {c.label}
+              </button>
+            )
+          })}
+        </div>
+      ) : null}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingBottom: 130 }}>
         <AnimatePresence initial={false}>
@@ -367,9 +445,21 @@ export function QuickAddScreen() {
             Create a food
           </PillButton>
         ) : null}
-        {list.length === 0 && tab !== 'mine' ? (
+        {text.trim().length >= 2 ? (
+          <PillButton
+            variant="glass"
+            icon="sparkle"
+            height={48}
+            block
+            disabled={busy}
+            onClick={() => void parse()}
+          >
+            {busy ? 'Estimating with Gemini…' : `Ask Gemini to estimate “${text.trim()}”`}
+          </PillButton>
+        ) : null}
+        {list.length === 0 && tab !== 'mine' && text.trim().length < 2 ? (
           <p style={{ textAlign: 'center', color: 'rgba(243,241,236,0.55)', fontSize: 13 }}>
-            No match in the table. Press ↑ to let Gemini read the sentence.
+            No foods in this category.
           </p>
         ) : null}
       </div>

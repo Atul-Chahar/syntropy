@@ -43,10 +43,13 @@ export async function withAi<T>(
     return { ok: true, value: await task() }
   } catch (e) {
     const kind = e instanceof GeminiError ? e.kind : 'network'
+    const detail = e instanceof Error ? e.message : String(e)
+    console.warn('[Syntropy AI]', kind, detail)
     return {
       ok: false,
       message: ERROR_COPY[kind as keyof typeof ERROR_COPY] ?? ERROR_COPY.network,
       kind,
+      detail,
     }
   }
 }

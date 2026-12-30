@@ -31,11 +31,16 @@ export function HomeScreen() {
   const S = useTraining((s) => s.S)
   const meals = useNutrition((s) => s.meals)
   const checkins = useGoal((g) => g.checkins)
-  const pending =
-    checkins.find((c) => c.status === 'pending') ??
-    (new Date().getDay() === 0 && !checkins.some((c) => c.date === today())
-      ? { headline: 'Review the week and adjust your targets' }
-      : undefined)
+  const snoozedCheckinUntil = useGoal((g) => g.snoozedCheckinUntil)
+  const dismissPendingCheckin = useGoal((g) => g.dismissPendingCheckin)
+  const hasLogs = meals.length > 0 || S.workouts.length > 0 || S.bodyweight.length >= 2
+  const checkinVisible = !snoozedCheckinUntil || today() >= snoozedCheckinUntil
+  const pending = checkinVisible
+    ? (checkins.find((c) => c.status === 'pending') ??
+      (hasLogs && new Date().getDay() === 0 && !checkins.some((c) => c.date === today())
+        ? { headline: 'Review the week and adjust your targets' }
+        : undefined))
+    : undefined
   const t = useToday()
   const [range, setRange] = useState<Range>('today')
 
@@ -122,37 +127,60 @@ export function HomeScreen() {
       />
 
       {pending ? (
-        <GlassCard
-          href="/coach/checkin/"
-          radius={22}
-          padding="12px 14px"
+        <div
+          className="sy-glass"
           style={{
+            borderRadius: 22,
+            borderColor: 'rgba(255,199,176,0.3)',
+            padding: '10px 4px 10px 14px',
             display: 'flex',
             alignItems: 'center',
-            gap: 12,
-            borderColor: 'rgba(255,199,176,0.3)',
+            gap: 8,
           }}
         >
-          <span
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 12,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'var(--sy-fab)',
-              color: '#1A0E08',
-            }}
+          <Link
+            href="/coach/checkin/"
+            style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}
           >
-            <Icon name="sparkle" size={18} />
-          </span>
-          <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1 }}>
-            <span style={{ fontSize: 14.5, fontWeight: 500 }}>Your weekly check-in is ready</span>
-            <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)' }}>{pending.headline}</span>
-          </span>
-          <Icon name="chevronRight" size={18} style={{ color: 'rgba(243,241,236,0.5)' }} />
-        </GlassCard>
+            <span
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 12,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--sy-fab)',
+                color: '#1A0E08',
+                flexShrink: 0,
+              }}
+            >
+              <Icon name="sparkle" size={18} />
+            </span>
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+              <span style={{ fontSize: 14.5, fontWeight: 500 }}>Your weekly check-in is ready</span>
+              <span
+                style={{
+                  fontSize: 12,
+                  color: 'rgba(243,241,236,0.6)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {pending.headline}
+              </span>
+            </span>
+          </Link>
+          <IconButton
+            icon="close"
+            label="Dismiss check-in"
+            iconSize={16}
+            variant="plain"
+            onClick={() => dismissPendingCheckin(addDays(today(), 7))}
+            style={{ color: 'var(--sy-text-55)', flexShrink: 0 }}
+          />
+        </div>
       ) : null}
 
       <PhotoPrompt />

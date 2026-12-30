@@ -80,6 +80,19 @@ test('Quick add understands a sentence offline and adds it', async ({ page }) =>
   await expect(page.getByRole('link', { name: /Dinner/ })).toContainText(/Roti/)
 })
 
+test('Quick add finds cucumber and egg fried rice by short search and All tab', async ({
+  page,
+}) => {
+  await sample(page)
+  await page.goto('/meal/add/?slot=lunch')
+  const box = page.getByPlaceholder(/2 more roti/)
+  await box.fill('cuc')
+  await expect(page.getByText('Cucumber', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await box.fill('egg fried')
+  await expect(page.getByText('Egg fried rice', { exact: true })).toBeVisible()
+})
+
 test('Water tracker adds and removes glasses', async ({ page }) => {
   await sample(page)
   await page.goto('/food/')

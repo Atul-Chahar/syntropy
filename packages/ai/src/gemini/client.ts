@@ -66,17 +66,25 @@ export interface GenerateRequest {
   schema?: object
   temperature?: number
   maxOutputTokens?: number
+  /** Optional reasoning effort for Gemini 3.x models ("low" keeps vision/JSON fast). */
+  thinkingLevel?: 'low' | 'medium' | 'high'
+  /** Per-request timeout override in ms. */
+  timeoutMs?: number
 }
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta'
 
 function bodyOf(req: GenerateRequest) {
+  const supportsThinkingLevel = /^gemini-3\./i.test(req.model) && !/lite/i.test(req.model)
   return JSON.stringify({
     ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
     contents: req.contents,
     generationConfig: {
       temperature: req.temperature ?? 0.4,
       ...(req.maxOutputTokens ? { maxOutputTokens: req.maxOutputTokens } : {}),
+      ...(req.thinkingLevel && supportsThinkingLevel
+        ? { thinkingConfig: { thinkingLevel: req.thinkingLevel } }
+        : {}),
       ...(req.schema
         ? { responseMimeType: 'application/json', responseJsonSchema: req.schema }
         : {}),
@@ -132,8 +140,9 @@ export function createGemini(opts: GeminiOptions) {
 
   async function once(req: GenerateRequest): Promise<string> {
     const k = await key()
+    const limit = req.timeoutMs ?? timeoutMs
     const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+    const timer = setTimeout(() => ctrl.abort(), limit)
     try {
       const res = await doFetch(`${base}/models/${encodeURIComponent(req.model)}:generateContent`, {
         method: 'POST',
@@ -145,20 +154,28 @@ export function createGemini(opts: GeminiOptions) {
       return textOf((await res.json()) as GenResponse)
     } catch (e) {
       if (e instanceof GeminiError) throw e
-      if ((e as Error)?.name === 'AbortError') throw new GeminiError('timeout', 'timed out')
-      throw new GeminiError('network', (e as Error)?.message ?? 'network error')
+      const msg = (e as Error)?.message ?? 'network error'
+      if ((e as Error)?.name === 'AbortError' || /timeout|timed out/i.test(msg))
+        throw new GeminiError('timeout', 'timed out')
+      throw new GeminiError('network', msg)
     } finally {
       clearTimeout(timer)
     }
   }
 
-  /** One retry on timeouts, network blips and 5xx. */
+  /** One retry with brief backoff on network blips, 5xx, and short timeouts. */
   async function generate(req: GenerateRequest): Promise<string> {
+    const limit = req.timeoutMs ?? timeoutMs
     try {
       return await once(req)
     } catch (e) {
-      if (e instanceof GeminiError && ['timeout', 'network', 'server'].includes(e.kind))
+      if (
+        e instanceof GeminiError &&
+        (['network', 'server'].includes(e.kind) || (e.kind === 'timeout' && limit <= 25000))
+      ) {
+        if (e.kind === 'server') await new Promise((r) => setTimeout(r, 800))
         return once(req)
+      }
       throw e
     }
   }

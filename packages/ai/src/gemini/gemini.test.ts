@@ -142,6 +142,39 @@ describe('Gemini client', () => {
     ).rejects.toBeInstanceOf(GeminiError)
   })
 
+  it('sends thinkingConfig for Gemini 3 flash models and maps timeouts cleanly', async () => {
+    const f = vi.fn<FetchLike>(async () => answer(JSON.stringify(THALI)))
+    await analyzeMealPhoto(gem(f), {
+      model: 'gemini-3.8-flash',
+      imageBase64: 'AA',
+      mime: 'image/jpeg',
+      slot: 'lunch',
+    })
+    const body = JSON.parse(f.mock.calls[0][1].body)
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' })
+
+    const tf = vi.fn<FetchLike>(async () => {
+      throw new Error('SocketTimeoutException: timeout')
+    })
+    await expect(
+      gem(tf).generate({ model: 'gemini-3.8-flash', contents: [], timeoutMs: 45000 }),
+    ).rejects.toMatchObject({ kind: 'timeout' })
+    expect(tf).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects empty meal image payloads before calling Gemini', async () => {
+    const f = vi.fn<FetchLike>()
+    await expect(
+      analyzeMealPhoto(gem(f), {
+        model: 'gemini-3.8-flash',
+        imageBase64: '   ',
+        mime: 'image/jpeg',
+        slot: 'lunch',
+      }),
+    ).rejects.toMatchObject({ kind: 'bad-output' })
+    expect(f).not.toHaveBeenCalled()
+  })
+
   it('streams server-sent events', async () => {
     const enc = new TextEncoder()
     const chunks = [

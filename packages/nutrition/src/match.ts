@@ -57,17 +57,25 @@ export function matchFood(name: string, threshold = 0.6): FoodMatch | null {
   return best && best.score >= threshold ? best : null
 }
 
-/** Ranked search for the food picker. */
-export function searchFoods(query: string, pool: Food[] = FOODS, limit = 30): Food[] {
+/** Ranked search for the food picker (supports short 2+ char prefixes and substrings). */
+export function searchFoods(query: string, pool: Food[] = FOODS, limit = 40): Food[] {
   const q = norm(query)
   if (!q) return pool.slice(0, limit)
+  const qt = tokens(q)
   return pool
-    .map((food) => ({
-      food,
-      s:
-        score(q, [food.name, ...(food.aliases ?? [])].map(norm)) +
-        (norm(food.name).startsWith(q) ? 0.3 : 0),
-    }))
+    .map((food) => {
+      const names = [food.name, ...(food.aliases ?? [])].map(norm)
+      let s = score(q, names)
+      if (names[0].startsWith(q)) s += 0.45
+      else if (names.some((n) => n.startsWith(q))) s += 0.3
+      else if (names.some((n) => n.includes(q))) s += 0.22
+      if (qt.length > 0) {
+        const allTokens = names.flatMap((n) => tokens(n))
+        const hits = qt.filter((t) => allTokens.some((nt) => nt.startsWith(t))).length
+        if (hits === qt.length) s = Math.max(s, 0.35 + (names[0].includes(q) ? 0.2 : 0))
+      }
+      return { food, s }
+    })
     .filter((x) => x.s > 0.25)
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)

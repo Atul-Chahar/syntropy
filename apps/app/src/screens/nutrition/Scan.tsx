@@ -17,12 +17,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { LiveVideo } from '@/components/LiveVideo'
 import { ThaliArt } from '@/components/ThaliArt'
 import { gemini, withAi } from '@/lib/ai'
-import { captureFrame, ensureCameraPermission, pickPhoto } from '@/platform/camera'
+import { captureFrame, ensureCameraPermission, pickPhoto, takePhotoNative } from '@/platform/camera'
 import { success, thud } from '@/platform/haptics'
-import { isDemoBuild } from '@/platform/native'
+import { isDemoBuild, isNative } from '@/platform/native'
 import { getApiKey } from '@/platform/secrets'
 import { savePhoto } from '@/platform/storage'
-import { useNutrition, useProfile, useSettings } from '@/stores'
+import { toast, useNutrition, useProfile, useSettings } from '@/stores'
 
 type Phase = 'camera' | 'nocamera' | 'analysing' | 'result' | 'error'
 
@@ -64,6 +64,7 @@ export function ScanScreen() {
   const slot = (useSearchParams().get('slot') as MealSlot) || slotForHour(new Date().getHours())
   const setDraft = useNutrition((s) => s.setDraft)
   const model = useSettings((s) => s.models.vision)
+  const fallbackModel = useSettings((s) => s.models.text)
   const video = useRef<HTMLVideoElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const [phase, setPhase] = useState<Phase>('camera')
@@ -71,7 +72,7 @@ export function ScanScreen() {
   const [result, setResult] = useState<MealAnalysis | null>(null)
   const [error, setError] = useState('')
   const [torch, setTorch] = useState(false)
-  const [hasKey, setHasKey] = useState(true)
+  const [hasKey, setHasKey] = useState<boolean | null>(null)
   const [mode, setMode] = useState<'library' | 'photo' | 'manual'>('photo')
 
   useEffect(() => {
@@ -117,25 +118,46 @@ export function ScanScreen() {
 
   const analyse = async (dataUrl: string | null) => {
     if (!dataUrl) return
+    const imageBase64 = dataUrl.split(',')[1] ?? ''
+    if (!imageBase64) {
+      toast('Could not read that photo. Please try again.')
+      return
+    }
     stop()
     setStill(dataUrl)
     setPhase('analysing')
     thud()
-    if (!hasKey && isDemoBuild) {
+    if (hasKey === false && isDemoBuild) {
       await new Promise((r) => setTimeout(r, 1600))
       setResult(samplePlate())
       setPhase('result')
       return success()
     }
-    const r = await withAi(() =>
+    let r = await withAi(() =>
       analyzeMealPhoto(gemini, {
         model,
-        imageBase64: dataUrl.split(',')[1] ?? '',
+        imageBase64,
         mime: 'image/jpeg',
         slot,
         cuisine: useProfile.getState().cuisine,
       }),
     )
+    if (
+      !r.ok &&
+      ['server', 'quota', 'timeout'].includes(r.kind) &&
+      fallbackModel &&
+      fallbackModel !== model
+    ) {
+      r = await withAi(() =>
+        analyzeMealPhoto(gemini, {
+          model: fallbackModel,
+          imageBase64,
+          mime: 'image/jpeg',
+          slot,
+          cuisine: useProfile.getState().cuisine,
+        }),
+      )
+    }
     if (r.ok) {
       setResult(r.value)
       setPhase('result')
@@ -144,7 +166,9 @@ export function ScanScreen() {
       setError(
         r.kind === 'blocked'
           ? 'Could not read this plate. Try a clearer, top-down photo, or add items manually.'
-          : r.message,
+          : r.detail && ['server', 'bad-output', 'timeout', 'auth'].includes(r.kind)
+            ? `${r.message} (${r.detail})`
+            : r.message,
       )
       setPhase('error')
     }
@@ -152,7 +176,40 @@ export function ScanScreen() {
 
   const shutter = async () => {
     if (!video.current || !stream.current) return
-    await analyse(await captureFrame(video.current))
+    if (!video.current.videoWidth) {
+      toast('Camera is still starting…')
+      return
+    }
+    try {
+      const frame = await captureFrame(video.current, 1024)
+      if (!frame) {
+        toast('Could not capture frame. Try again or pick from library.')
+        return
+      }
+      await analyse(frame)
+    } catch {
+      toast('Could not capture photo. Try again or pick from library.')
+    }
+  }
+
+  const nativeCapture = async () => {
+    try {
+      const photo = await takePhotoNative()
+      if (photo) await analyse(photo)
+    } catch {
+      toast('Could not open camera. Pick a photo from your library instead.')
+    }
+  }
+
+  const fromLibrary = async () => {
+    try {
+      const p = await pickPhoto()
+      setMode('photo')
+      if (p) await analyse(p)
+    } catch {
+      setMode('photo')
+      toast('Could not open photo library.')
+    }
   }
 
   const trySample = async () => {
@@ -169,8 +226,12 @@ export function ScanScreen() {
     if (!result) return
     let photoId: string | undefined
     if (still) {
-      photoId = newId('ph')
-      await savePhoto(photoId, still)
+      try {
+        photoId = newId('ph')
+        await savePhoto(photoId, still)
+      } catch {
+        photoId = undefined
+      }
     }
     setDraft({ title: result.title, items: result.items, slot, photoId, ms: result.ms })
     router.push('/meal/review/')
@@ -330,7 +391,7 @@ export function ScanScreen() {
                     className="sy-glass-dark"
                     style={{
                       position: 'absolute',
-                      left: `calc(50% - 195px + ${s.label[0]}px)`,
+                      left: `clamp(12px, calc(50% - 195px + ${s.label[0]}px), calc(100% - 152px))`,
                       top: `calc(${s.label[1]}px + var(--sy-safe-top) - 24px)`,
                       maxWidth: 140,
                       padding: '8px 12px',
@@ -405,11 +466,11 @@ export function ScanScreen() {
               width: 7,
               height: 7,
               borderRadius: 4,
-              background: hasKey ? '#A9C3A0' : '#FFC7B0',
+              background: hasKey === false ? '#FFC7B0' : '#A9C3A0',
               animation: 'sy-pulse 1.6s ease-in-out infinite',
             }}
           />
-          {hasKey
+          {hasKey !== false
             ? 'Gemini Vision · any cuisine'
             : isDemoBuild
               ? 'Demo · sample results'
@@ -456,8 +517,9 @@ export function ScanScreen() {
                   maxWidth: 340,
                 }}
               >
-                Camera is not available here. Pick a photo from your gallery
-                {hasKey ? '' : ' or try a sample plate'}.
+                {isNative()
+                  ? 'Live preview is unavailable. Tap below to open your camera or pick a photo from Library.'
+                  : `Camera is not available here. Pick a photo from your gallery${hasKey === false ? ' or try a sample plate' : ''}.`}
               </div>
             ) : null}
             <button
@@ -466,9 +528,11 @@ export function ScanScreen() {
               onClick={
                 phase === 'camera'
                   ? shutter
-                  : hasKey
-                    ? async () => analyse(await pickPhoto())
-                    : trySample
+                  : isNative()
+                    ? nativeCapture
+                    : hasKey !== false
+                      ? fromLibrary
+                      : trySample
               }
               style={{
                 width: 76,
@@ -497,11 +561,7 @@ export function ScanScreen() {
               onChange={async (m) => {
                 setMode(m)
                 if (m === 'manual') return router.push(`/meal/add/?slot=${slot}`)
-                if (m === 'library') {
-                  const p = await pickPhoto()
-                  setMode('photo')
-                  if (p) await analyse(p)
-                }
+                if (m === 'library') await fromLibrary()
               }}
               options={[
                 { value: 'library', label: 'Library', icon: 'gallery' },
@@ -509,7 +569,7 @@ export function ScanScreen() {
                 { value: 'manual', label: 'Manual', icon: 'pencil' },
               ]}
             />
-            {!hasKey ? (
+            {hasKey === false ? (
               <button
                 type="button"
                 onClick={trySample}
@@ -690,7 +750,7 @@ export function ScanScreen() {
                     Add manually
                   </PillButton>
                 </div>
-                {!hasKey ? (
+                {hasKey === false ? (
                   <PillButton variant="ghost" height={44} href="/settings/ai/">
                     Add a Gemini key
                   </PillButton>

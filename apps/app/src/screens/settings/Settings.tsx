@@ -404,7 +404,12 @@ export function SettingsScreen() {
               useNutrition.getState().replaceAll({ meals: [], customFoods: [], recent: [] })
               useWater.getState().replaceAll({})
               useCoach.getState().replaceAll([])
-              useGoal.setState({ checkins: [], adjustKcal: 0, set: false })
+              useGoal.setState({
+                checkins: [],
+                adjustKcal: 0,
+                set: false,
+                snoozedCheckinUntil: null,
+              })
               for (const ph of usePhotos.getState().photos) void deletePhoto(ph.id)
               usePhotos.setState({ photos: [], snoozedUntil: null })
               setReset(false)

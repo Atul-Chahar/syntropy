@@ -10,7 +10,7 @@ import {
 } from '@syntropy/nutrition'
 import { Callout, CoachOrb, GlassCard, IconButton, PillButton, Screen } from '@syntropy/ui'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ModalHeader } from '@/components/BottomBar'
 import { aiToast, gemini, withAi } from '@/lib/ai'
 import { addDays, fmt, today } from '@/lib/dates'
@@ -44,7 +44,11 @@ function measuredBody(
 
 export function CheckinScreen() {
   const router = useRouter()
-  const goal = useGoal()
+  const goalType = useGoal((g) => g.type)
+  const goalPace = useGoal((g) => g.pace)
+  const checkins = useGoal((g) => g.checkins)
+  const addCheckin = useGoal((g) => g.addCheckin)
+  const resolveCheckin = useGoal((g) => g.resolveCheckin)
   const S = useTraining((s) => s.S)
   const meals = useNutrition((s) => s.meals)
   const model = useSettings((s) => s.models.chat)
@@ -53,22 +57,24 @@ export function CheckinScreen() {
 
   const summary = useMemo(() => {
     const observed = trendRate(S.bodyweight, 14)
-    const planned = plannedRateKgPerWeek(goal.type, goal.pace, t.body.weightKg)
+    const planned = plannedRateKgPerWeek(goalType, goalPace, t.body.weightKg)
     // Once maintenance is measured from the logs, targets already follow the trend.
     const adj =
       observed == null || t.targets.maintenanceSource !== 'formula'
         ? { kcal: 0, reason: 'on-track' as const }
         : weeklyAdjustment(observed, planned)
     const days = Array.from({ length: 7 }, (_, i) => addDays(today(), -i - 1))
+    const weekStart = addDays(today(), -7)
     const logged = days
       .map((d) => meals.filter((m) => m.date === d))
       .filter((x) => x.length)
       .map(dayTotals)
     const avgKcal = logged.length ? logged.reduce((a, x) => a + x.kcal, 0) / logged.length : 0
     const avgProtein = logged.length ? logged.reduce((a, x) => a + x.protein, 0) / logged.length : 0
-    const trainingDays = S.workouts.filter((w) => w.d > addDays(today(), -8)).length
+    const weekWorkouts = S.workouts.filter((w) => w.d >= weekStart && w.d < today())
+    const trainingDays = weekWorkouts.length
     const sets: Record<string, number> = {}
-    for (const w of S.workouts.filter((x) => x.d > addDays(today(), -8)))
+    for (const w of weekWorkouts)
       for (const e of w.entries)
         for (const m of primaryMusclesOf(e.id))
           sets[m] = (sets[m] ?? 0) + e.sets.filter((s) => s.done).length
@@ -88,16 +94,16 @@ export function CheckinScreen() {
         .map(([m]) => muscleName(m)),
       loggedDays: logged.length,
     }
-  }, [S, meals, goal.type, goal.pace, t.body.weightKg, t.targets.maintenanceSource])
+  }, [S, meals, goalType, goalPace, t.body.weightKg, t.targets.maintenanceSource])
 
-  const existing = goal.checkins.find((c) => c.date === today())
-  const [c, setC] = useState<Checkin | null>(existing ?? null)
+  const existing = checkins.find((c) => c.date === today())
+  const [draft, setDraft] = useState<Checkin | null>(null)
 
-  useEffect(() => {
-    if (existing) return
+  const computed = useMemo<Checkin>(() => {
     const k = summary.adj.kcal
     const measured = t.targets.maintenanceSource !== 'formula'
-    const local: Checkin = {
+    const noTrend = summary.observed == null
+    return {
       id: `ci_${today()}`,
       date: today(),
       kcalChange: k,
@@ -106,11 +112,13 @@ export function CheckinScreen() {
       plannedKgPerWeek: summary.planned,
       headline: measured
         ? 'Targets follow your data'
-        : k === 0
-          ? 'Right on track — targets hold'
-          : k > 0
-            ? `Losing a little fast — +${k} kcal a day`
-            : `Progress slowed — ${k} kcal a day`,
+        : noTrend
+          ? 'Not enough weigh-ins yet'
+          : k === 0
+            ? 'Right on track — targets hold'
+            : k > 0
+              ? `Losing a little fast — +${k} kcal a day`
+              : `Progress slowed — ${k} kcal a day`,
       body: measured
         ? measuredBody(
             summary.observed,
@@ -119,24 +127,23 @@ export function CheckinScreen() {
             t.dt.kcal,
             t.targets.maintenanceKcal,
           )
-        : summary.observed == null
-          ? 'Log a few more weigh-ins this week and next Sunday’s check-in can read your trend.'
-          : `Your trend moved ${fmtBodyW(summary.observed, useProfile.getState().units, 2)} a week against a plan of ${fmtBodyW(summary.planned, useProfile.getState().units, 2)}. ${k === 0 ? 'That is close enough, so nothing changes.' : 'A small, bounded change keeps the pace sustainable.'}`,
+        : noTrend
+          ? 'Log at least 2–3 weigh-ins over the week so Syntropy can read your weight trend. Your targets hold for now.'
+          : `Your trend moved ${fmtBodyW(summary.observed as number, useProfile.getState().units, 2)} a week against a plan of ${fmtBodyW(summary.planned, useProfile.getState().units, 2)}. ${k === 0 ? 'That is close enough, so nothing changes.' : 'A small, bounded change keeps the pace sustainable.'}`,
       tips: summary.low.length
         ? [`${summary.low.join(', ')} got fewer than 10 sets. Add a couple of sets next week.`]
         : [],
       status: 'pending',
     }
-    goal.addCheckin(local)
-    setC(local)
-  }, [existing, summary, goal, t.targets, t.dt.kcal])
+  }, [summary, t.targets.maintenanceSource, t.targets.maintenanceKcal, t.dt.kcal])
+
+  const c = existing ?? draft ?? computed
 
   const explain = async () => {
-    if (!c) return
     setBusy(true)
     const r = await withAi(() =>
       explainCheckin(gemini, model, {
-        goal: GOAL_INFO[goal.type].name,
+        goal: GOAL_INFO[goalType].name,
         plannedKgPerWeek: summary.planned,
         observedKgPerWeek: summary.observed,
         kcalChange: c.kcalChange,
@@ -159,19 +166,18 @@ export function CheckinScreen() {
       body: r.value.body,
       tips: r.value.training_tips ?? c.tips,
     }
-    goal.addCheckin(next)
-    setC(next)
+    addCheckin(next)
+    setDraft(next)
   }
 
   const resolve = (accept: boolean) => {
-    if (!c) return
-    goal.resolveCheckin(c.id, accept)
+    if (!existing) addCheckin(c)
+    resolveCheckin(c.id, accept)
     success()
-    toast(accept ? 'New targets from today' : 'Keeping your current targets')
+    toast(accept && c.kcalChange ? 'New targets from today' : 'Keeping your current targets')
     router.replace('/')
   }
 
-  if (!c) return null
   const k = c.kcalChange
   return (
     <Screen

@@ -26,9 +26,12 @@ type GoalStore = {
   set: boolean
   updatedAt: number
   checkins: Checkin[]
+  /** Date (YYYY-MM-DD) before which the weekly check-in prompt stays hidden. */
+  snoozedCheckinUntil: string | null
   choose: (type: GoalType, pace: Pace, targetKg?: number | null) => void
   addCheckin: (c: Checkin) => void
   resolveCheckin: (id: string, accept: boolean) => void
+  dismissPendingCheckin: (until: string) => void
 }
 
 export const useGoal = persisted<GoalStore>('goal', (set, get) => ({
@@ -39,8 +42,17 @@ export const useGoal = persisted<GoalStore>('goal', (set, get) => ({
   set: false,
   updatedAt: 0,
   checkins: [],
+  snoozedCheckinUntil: null,
   choose: (type, pace, targetKg = null) =>
-    set({ type, pace, targetKg, set: true, adjustKcal: 0, updatedAt: Date.now() }),
+    set({
+      type,
+      pace,
+      targetKg,
+      set: true,
+      adjustKcal: 0,
+      updatedAt: Date.now(),
+      snoozedCheckinUntil: null,
+    }),
   addCheckin: (c) =>
     set({ checkins: [c, ...get().checkins.filter((x) => x.date !== c.date)].slice(0, 26) }),
   resolveCheckin: (id, accept) => {
@@ -55,4 +67,9 @@ export const useGoal = persisted<GoalStore>('goal', (set, get) => ({
         : get().adjustKcal,
     })
   },
+  dismissPendingCheckin: (until) =>
+    set({
+      snoozedCheckinUntil: until,
+      checkins: get().checkins.map((x) => (x.status === 'pending' ? { ...x, status: 'kept' } : x)),
+    }),
 }))

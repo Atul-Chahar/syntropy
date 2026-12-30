@@ -190,12 +190,15 @@ export async function analyzeMealPhoto(
     cuisine?: CuisinePref
   },
 ): Promise<MealAnalysis> {
+  if (!input.imageBase64.trim()) throw new GeminiError('bad-output', 'missing image data')
   const t0 = Date.now()
   const raw = await gemini.generateJSON<unknown>({
     model: input.model,
     system: MEAL_SYSTEM,
     schema: MEAL_SCHEMA,
     temperature: 0.2,
+    thinkingLevel: 'low',
+    timeoutMs: 25000,
     contents: [
       {
         role: 'user',
@@ -235,6 +238,7 @@ export async function parseFoodText(
     system: `${TEXT_SYSTEM}\n${cuisineHint(input.cuisine)}`,
     schema: MEAL_SCHEMA,
     temperature: 0.1,
+    thinkingLevel: 'low',
     contents: [{ role: 'user', parts: [{ text: input.text.slice(0, 500) }] }],
   })
   const m = validateMeal(raw)

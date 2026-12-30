@@ -2,16 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   bmr,
   byCuisine,
-  frequentIds,
   computeTargets,
-  dayTotals,
   FOOD_BY_ID,
   FOODS,
   formatQty,
-  itemFromFood,
+  frequentIds,
   macroSplit,
   matchFood,
-  mealTotals,
   measuredMaintenance,
   searchFoods,
   trendRate,
@@ -79,6 +76,9 @@ describe('matching Gemini names to the table', () => {
   it('searches by prefix and alias', () => {
     expect(searchFoods('pan')[0].name.toLowerCase()).toContain('pan')
     expect(searchFoods('curd').map((f) => f.id)).toContain('dahi')
+    expect(searchFoods('cuc').map((f) => f.id)).toContain('cucumber')
+    expect(searchFoods('kheera').map((f) => f.id)).toContain('cucumber')
+    expect(searchFoods('egg fried').map((f) => f.id)).toContain('chinese-fried-rice')
   })
 })
 

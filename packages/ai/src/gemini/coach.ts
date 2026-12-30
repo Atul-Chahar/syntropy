@@ -52,6 +52,8 @@ export interface CoachContext {
   week?: { avgKcal: number; avgProtein: number; trainingDays: number }
   /** The week as it is planned now. Empty when there is no plan yet. */
   plan?: { day: string; session: string; minutes: number; exercises: string[] }[]
+  /** Meals planned for the coming days. */
+  mealPlan?: { date: string; meals: string[] }[]
   /** Main lifts: best sets of recent sessions, and where the trend is heading. */
   lifts?: {
     name: string
@@ -92,7 +94,7 @@ It is valid JSON on one line, 1 to 3 items, each with a short "label" that says 
   {"op":"new","day":"Friday","session":"<name>","ex":[{"ex":"<name>","sets":3,"reps":"8-10"}],"why":""}
 - {"label":"Build it","type":"plan_new","days":3,"minutes":45,"goal":"muscle|strength|fatloss|general","focus":["chest|back|shoulders|arms|glutes|legs|core"],"injuries":["shoulder|knee|lower-back|wrist|elbow|neck"],"cardio":"none|finishers|separate","why":""} builds a whole new plan from the exercise library. Use it when there is no plan, or when days a week, goal or equipment change. Leave out what stays the same.
 - {"label":"Start it","type":"workout","name":"Hotel room","ex":[{"ex":"<name>","sets":3,"reps":"10-12"}]} a single session for today, outside the plan.
-- {"label":"Plan my meals","type":"meals","wish":"<what they want, in one sentence>"} plans meals for the week.
+- {"label":"Plan my meals","type":"meals","wish":"<what they want, in one sentence>"} plans meals for the week, or changes CONTEXT.mealPlan when there is one (say in the wish what to change).
 - {"label":"Log it","type":"log_meal","text":"<foods with amounts, as they would say it>"} opens the meal to check and save. Use it when they tell you what they ate, or accept a meal you suggested.
 - {"label":"Log 1 scoop whey","type":"log_food","foodId":"<id from CONTEXT.foodsForActions>","qty":1}
 - {"label":"Add 500 ml","type":"log_water","ml":500}
@@ -184,7 +186,9 @@ function valid(a: CoachAction, foods?: Set<string>): boolean {
       return text(a.text)
     case 'plan':
       a.ops = list(a.ops)
-        .filter((o) => o && OPS[o.op as PlanOp['op']]?.every((k) => text(o[k]) || list(o[k]).length))
+        .filter(
+          (o) => o && OPS[o.op as PlanOp['op']]?.every((k) => text(o[k]) || list(o[k]).length),
+        )
         .slice(0, 12)
       return a.ops.length > 0
     case 'plan_new':
@@ -223,7 +227,9 @@ export function parseActions(
   reply: string,
   allowedFoodIds?: Set<string>,
 ): { text: string; actions: CoachAction[] } {
-  const m = reply.match(/\n?\s*\**ACTIONS:?\**:?\s*(?:```(?:json)?\s*)?(\[[\s\S]*\])\s*(?:```)?\s*$/)
+  const m = reply.match(
+    /\n?\s*\**ACTIONS:?\**:?\s*(?:```(?:json)?\s*)?(\[[\s\S]*\])\s*(?:```)?\s*$/,
+  )
   if (!m) return { text: visiblePart(reply).trim(), actions: [] }
   let actions: CoachAction[] = []
   try {

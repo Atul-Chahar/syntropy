@@ -18,10 +18,11 @@ import { Fragment, useMemo } from 'react'
 import { Header } from '@/components/BottomBar'
 import { addDays, fmt, kickerDate, today } from '@/lib/dates'
 import { dayColor, useDayStats } from '@/lib/foodHistory'
+import { draftPlanned } from '@/lib/mealPlan'
 import { useToday } from '@/lib/summary'
 import { mondayOf } from '@/lib/training'
 import { tap } from '@/platform/haptics'
-import { useWater } from '@/stores'
+import { useMealPlan, useWater } from '@/stores'
 
 function laterTag(m: Meal): string | null {
   const later = m.items
@@ -110,6 +111,7 @@ export function FoodLogScreen() {
   const glasses = Math.round(t.water / 250)
   const target = Math.max(8, Math.round(t.dt.waterMl / 250))
   const isToday = date === today()
+  const planned = useMealPlan((m) => m.days).find((d) => d.date === date)
   const go = (d: string) => router.replace(d === today() ? '/food/' : `/food/?d=${d}`)
 
   return (
@@ -300,12 +302,7 @@ export function FoodLogScreen() {
         >
           Say what you ate
         </PillButton>
-        <IconButton
-          icon="camera"
-          label="Photograph a meal"
-          size={54}
-          href={`/scan/?d=${date}`}
-        />
+        <IconButton icon="camera" label="Photograph a meal" size={54} href={`/scan/?d=${date}`} />
         <IconButton icon="calendar" label="Meals for the week" size={54} href="/food/plan/" />
       </div>
 
@@ -317,6 +314,7 @@ export function FoodLogScreen() {
             .sort((a, b) => (a.time < b.time ? -1 : 1))
           const tot = m ? mealTotals(m) : null
           const tag = m ? laterTag(m) : null
+          const plan = m ? undefined : planned?.meals.find((x) => x.slot === slot)
           return (
             <Fragment key={slot}>
               <div
@@ -332,7 +330,14 @@ export function FoodLogScreen() {
                 }}
               >
                 <Link
-                  href={m ? `/meal/?id=${m.id}` : `/meal/add/?slot=${slot}&d=${date}`}
+                  href={
+                    m
+                      ? `/meal/?id=${m.id}`
+                      : plan
+                        ? '/meal/review/'
+                        : `/meal/add/?slot=${slot}&d=${date}`
+                  }
+                  onClick={() => plan && draftPlanned(plan, date)}
                   style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -375,7 +380,7 @@ export function FoodLogScreen() {
                       textOverflow: 'ellipsis',
                     }}
                   >
-                    {m ? summaryLine(m) : 'Nothing logged yet'}
+                    {m ? summaryLine(m) : plan ? `Planned: ${plan.title}` : 'Nothing logged yet'}
                   </span>
                 </Link>
                 {tot ? (

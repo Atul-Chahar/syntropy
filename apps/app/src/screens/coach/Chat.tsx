@@ -14,11 +14,10 @@ import { hhmm, today } from '@/lib/dates'
 import { draftFrom, readMeal } from '@/lib/meals'
 import { startOnce } from '@/lib/planApply'
 import { findExercise } from '@/lib/planEdit'
-import { type Attached, sendChat, useAnswersWith, useLiveChat } from '@/lib/useChat'
+import { type Attached, sendChat, useLiveChat } from '@/lib/useChat'
 import { useDictation } from '@/lib/useDictation'
 import { compressImage } from '@/platform/camera'
 import { success, tap } from '@/platform/haptics'
-import { isDemoBuild } from '@/platform/native'
 import { loadPhoto } from '@/platform/storage'
 import {
   firstName,
@@ -42,20 +41,6 @@ const OPEN: Record<Extract<CoachAction, { type: 'open' }>['to'], string> = {
   run: '/run/',
 }
 const ANY_GYM = { equipment: [], injuries: [] }
-
-/** Offline demo replies for the web demo without an AI account. */
-function demoReply(q: string) {
-  const s = q.toLowerCase()
-  if (/roti|dinner|eat|food|meal|protein/.test(s))
-    return 'You have room for a light, high-protein dinner. 150 g paneer tikka, or a katori of dahi with 1 roti, keeps you on target.\nACTIONS: [{"label":"Log 1 scoop whey","type":"log_food","foodId":"whey","qty":1},{"label":"Open food log","type":"open","to":"food"}]'
-  if (/tired|sleep|recover|sore/.test(s))
-    return 'Your legs did the most work this week, so keep tomorrow light: mobility and a 30 minute walk.\nACTIONS: [{"label":"Open recovery","type":"open","to":"recovery"}]'
-  if (/plan|week|split/.test(s))
-    return 'Here is a three-day week that fits an hour a session. Look it over before you use it.\nACTIONS: [{"label":"Three-day week","type":"plan_new","days":3,"minutes":60,"why":"Each muscle twice a week"}]'
-  if (/water|drink/.test(s))
-    return 'Two glasses before dinner and one after gets you to your target.\nACTIONS: [{"label":"Log 500 ml water","type":"log_water","ml":500}]'
-  return 'This is the demo, so I only know a few answers. In the app I read your meals, training and recovery first.'
-}
 
 function AttachmentCards({
   items,
@@ -229,7 +214,6 @@ export function ChatScreen() {
   const live = useLiveChat()
   const thinking = !!threadId && live.busy === threadId
   const streamText = thinking ? live.text : ''
-  const by = useAnswersWith()
   const [pending, setPending] = useState<Attached[]>([])
   const [working, setWorking] = useState<string | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -246,8 +230,7 @@ export function ChatScreen() {
     const t = text.trim()
     if ((!t && !pending.length) || live.busy) return
     tap()
-    const demo = !by && isDemoBuild ? demoReply(t) : undefined
-    const id = sendChat(threadId, t, pending, demo)
+    const id = sendChat(threadId, t, pending)
     setPending([])
     setDraft('')
     if (id !== threadId) {

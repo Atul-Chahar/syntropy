@@ -66,24 +66,18 @@ function handleHere(text: string): string | null {
 }
 
 /** Sends a message, streams the answer into `useLiveChat`, and stores both. Returns the thread. */
-export function sendChat(
-  threadId: string | null,
-  text: string,
-  files: Attached[] = [],
-  /** The web demo's own answer, in place of an AI. */
-  canned?: string,
-): string {
+export function sendChat(threadId: string | null, text: string, files: Attached[] = []): string {
   const t = text.trim()
   const C = useCoach.getState
   const id =
     threadId && C().threads.some((x) => x.id === threadId)
       ? threadId
       : C().newThread(t.slice(0, 48) || 'A photo')
-  void answer(id, t, files, canned)
+  void answer(id, t, files)
   return id
 }
 
-async function answer(id: string, t: string, files: Attached[], canned?: string) {
+async function answer(id: string, t: string, files: Attached[]) {
   const C = useCoach.getState
   const say = (m: Partial<ChatMessage> & Pick<ChatMessage, 'text'>) =>
     C().append(id, { id: msgId(), role: 'coach', at: Date.now(), ...m })
@@ -106,13 +100,6 @@ async function answer(id: string, t: string, files: Attached[], canned?: string)
   })
   const here = files.length ? null : handleHere(t)
   if (here) return say({ text: here })
-
-  if (canned) {
-    useLiveChat.setState({ busy: id, text: '', stop: null })
-    await new Promise((r) => setTimeout(r, 900))
-    useLiveChat.setState({ busy: null, text: '', stop: null })
-    return say(parseActions(canned, FOOD_IDS))
-  }
 
   const ctl = new AbortController()
   useLiveChat.setState({ busy: id, text: '', stop: () => ctl.abort() })

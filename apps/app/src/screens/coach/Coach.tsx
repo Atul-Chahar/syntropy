@@ -119,7 +119,8 @@ export function CoachScreen() {
           color: 'var(--sy-ink-mid)',
         }}
       >
-        Ask anything about food, training and recovery, or have it change your plan. It reads your logs first.
+        Ask anything about food, training and recovery, or have it change your plan. It reads your
+        logs first.
       </p>
       <div
         style={{

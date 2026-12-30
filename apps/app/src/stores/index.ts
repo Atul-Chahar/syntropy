@@ -2,6 +2,7 @@
 
 import { useCoach } from './coach'
 import { useGoal } from './goal'
+import { useMealPlan } from './mealplan'
 import { useNutrition } from './nutrition'
 import { hydrateAll } from './persist'
 import { usePhotos } from './photos'
@@ -21,6 +22,7 @@ export const PERSISTED = [
   useSettings,
   usePhotos,
   useRuns,
+  useMealPlan,
 ]
 
 export const hydrateStores = () => hydrateAll(PERSISTED)
@@ -32,6 +34,7 @@ export {
   initials,
   useCoach,
   useGoal,
+  useMealPlan,
   useNutrition,
   usePhotos,
   useProfile,

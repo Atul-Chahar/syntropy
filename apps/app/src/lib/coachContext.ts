@@ -11,7 +11,15 @@ import {
   SLOT_LABEL,
   trendRate,
 } from '@syntropy/nutrition'
-import { useGoal, useNutrition, useProfile, useRuns, useTraining, useWater } from '@/stores'
+import {
+  useGoal,
+  useMealPlan,
+  useNutrition,
+  useProfile,
+  useRuns,
+  useTraining,
+  useWater,
+} from '@/stores'
 import type { TrainingState } from '@/stores/training'
 import { waterOn } from '@/stores/water'
 import { weighInsOf } from './bodyData'
@@ -120,6 +128,10 @@ export function buildCoachContext(): CoachContext {
         }
       : undefined,
     plan: planInWords(S),
+    mealPlan: useMealPlan
+      .getState()
+      .days.filter((d) => d.date >= t)
+      .map((d) => ({ date: d.date, meals: d.meals.map((m) => `${m.slot}: ${m.title}`) })),
     lifts: mainLifts(S),
     runs: useRuns
       .getState()

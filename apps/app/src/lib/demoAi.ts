@@ -60,6 +60,106 @@ const PLATE = {
   ],
 }
 
+const food = (name: string, parts: [string, number, number, number][], unit = 'bowl') => ({
+  name,
+  count: 1,
+  unit,
+  grams: parts.reduce((a, p) => a + p[1], 0),
+  parts: parts.map(([n, grams, kcal, p]) => ({ name: n, grams, kcal, p, c: 0, f: 0 })),
+})
+const WEEK = {
+  note: 'Paneer, dal and eggs carry the protein, and lunch is quick on training days.',
+  meals: [
+    {
+      id: 'b1',
+      name: 'Masala omelette and roti',
+      dishes: [
+        food('Masala omelette', [
+          ['egg', 150, 215, 19],
+          ['onion', 30, 12, 0],
+          ['oil', 5, 44, 0],
+        ]),
+        food('Roti', [['roti', 40, 120, 4]], 'pc'),
+      ],
+    },
+    {
+      id: 'b2',
+      name: 'Oats with milk and banana',
+      dishes: [
+        food('Oats with banana', [
+          ['oats', 50, 190, 7],
+          ['milk', 250, 155, 8],
+          ['banana', 100, 89, 1],
+        ]),
+      ],
+    },
+    {
+      id: 'l1',
+      name: 'Rajma, rice and dahi',
+      dishes: [
+        food('Rajma', [
+          ['cooked rajma', 200, 254, 17],
+          ['oil', 9, 80, 0],
+        ]),
+        food('Rice', [['cooked rice', 200, 260, 5]]),
+        food('Dahi', [['curd', 150, 92, 5]]),
+      ],
+    },
+    {
+      id: 'l2',
+      name: 'Chicken curry and roti',
+      dishes: [
+        food('Chicken curry', [
+          ['chicken breast', 180, 297, 55],
+          ['oil', 9, 80, 0],
+        ]),
+        food('Roti', [['roti', 80, 240, 8]]),
+      ],
+    },
+    {
+      id: 's1',
+      name: 'Roasted chana and an apple',
+      dishes: [
+        food('Roasted chana', [['roasted chana', 40, 150, 8]]),
+        food('Apple', [['apple', 180, 94, 0]]),
+      ],
+    },
+    {
+      id: 'd1',
+      name: 'Paneer bhurji and roti',
+      dishes: [
+        food('Paneer bhurji', [
+          ['paneer', 120, 355, 22],
+          ['tomato', 80, 14, 1],
+          ['oil', 5, 44, 0],
+        ]),
+        food('Roti', [['roti', 80, 240, 8]]),
+      ],
+    },
+    {
+      id: 'd2',
+      name: 'Dal, sabzi and roti',
+      dishes: [
+        food('Dal tadka', [
+          ['cooked dal', 220, 242, 15],
+          ['ghee', 5, 45, 0],
+        ]),
+        food('Bhindi', [
+          ['okra', 120, 40, 2],
+          ['oil', 7, 62, 0],
+        ]),
+        food('Roti', [['roti', 80, 240, 8]]),
+      ],
+    },
+  ],
+  week: Array.from({ length: 7 }, (_, i) => ({
+    breakfast: i % 2 ? 'b2' : 'b1',
+    lunch: i % 2 ? 'l2' : 'l1',
+    snack: 's1',
+    dinner: i % 3 ? 'd1' : 'd2',
+  })),
+}
+
 const act = (text: string, actions: unknown[]) => `${text}\nACTIONS: ${JSON.stringify(actions)}`
 
 function reply(q: string): string {
@@ -216,8 +316,9 @@ export const demoAi: AiClient = {
     await wait(900)
     return reply(lastWords(req))
   },
-  async generateJSON<T>() {
+  async generateJSON<T>(req: GenerateRequest) {
     await wait(900)
+    if (JSON.stringify(req.schema).includes('"week"')) return structuredClone(WEEK) as T
     return { summary: 'Your plan is already well balanced.', changes: [] } as T
   },
   ping: async () => true,

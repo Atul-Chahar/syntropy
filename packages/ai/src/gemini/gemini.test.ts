@@ -322,7 +322,10 @@ describe('coach', () => {
     )
     expect(r.text).toBe('Swap the press.')
     expect(r.actions).toHaveLength(2)
-    expect(r.actions[0]).toMatchObject({ type: 'plan', ops: [{ op: 'swap', ex: 'Overhead press' }] })
+    expect(r.actions[0]).toMatchObject({
+      type: 'plan',
+      ops: [{ op: 'swap', ex: 'Overhead press' }],
+    })
     expect(r.actions[1]).toMatchObject({ goal: 'cut', targetKg: undefined })
   })
 

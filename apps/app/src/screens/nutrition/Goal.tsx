@@ -545,8 +545,8 @@ export function GoalScreen() {
             : ''}
         </Callout>
         <span className="sy-mono" style={{ ...kicker, fontSize: 9.5, lineHeight: 1.5 }}>
-          PROTEIN {t.protein} G IS ENOUGH · ABOVE {t.proteinMax} G ADDS NO MUSCLE (MORTON 2018,
-          HELMS 2025) · RATES: HELMS 2014, ARAGON · 7,700 KCAL / KG
+          PROTEIN RANGE {t.protein}–{t.proteinMax} G (MORTON 2018, HELMS 2014, REFALO 2025) · PACE:
+          HELMS 2014, MURPHY 2022, IRAKI 2019 · ESTIMATES, OFTEN OFF BY 10 % OR MORE
         </span>
       </section>
       <div style={{ height: 90 }} />

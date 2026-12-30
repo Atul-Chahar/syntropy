@@ -109,22 +109,53 @@ Upstream JS keeps its own style and tests; `@syntropy/core` ships generated `.d.
 ## Formulas
 
 - **BMR** (Mifflin-St Jeor): `10·kg + 6.25·cm − 5·age + 5` (men) or `− 161` (women).
-- **Maintenance** = BMR × daily-life factor (1.2 sitting · 1.3 light · 1.4 on-feet · 1.5 physical) + average daily training
-  (`2.5 MET above resting × kg × hours × sessions per week / 7`). Sessions are the plan for the first two weeks, then
-  what was logged in the last four. Once 10+ full days and weigh-ins exist it is measured from them instead.
-- **Targets**: maintenance + the planned rate of change × 7700 / 7 (cut 0.5/0.75/1 % of body weight a week), with 100 kcal
-  more on training days taken from rest days. A cut is at most 25 % of maintenance and never under 1,500 kcal (men) or
-  1,200 (women); under-18s and already lean people never go below BMR. Protein is set per kg of lean mass, fat 0.9 g/kg,
-  carbs fill the rest. Water = 35 ml/kg + 900 ml.
+- **Maintenance** = BMR × daily-life factor (1.35 sitting · 1.5 light · 1.6 on-feet · 1.75 physical) + average daily
+  training (`2.5 MET above resting × kg × hours × sessions per week / 7`). Sessions are the plan for the first two weeks,
+  then what was logged in the last four. Once 10+ full days and weigh-ins exist it is measured from them instead.
+- **Targets**: maintenance + the planned rate of change × 7700 / 7 (cut 0.5/0.75/1 % of body weight a week, limited to
+  500 kcal a day, or 750 at the faster pace), with 100 kcal more on training days taken from rest days. A cut is at most
+  25 % of maintenance and never under 1,500 kcal (men) or 1,200 (women); under-18s and already lean people never go below
+  BMR. Protein per kg of lean mass: 2.3 g in a deficit, 2.5 when lean, else 1.9. Fat 0.9 g/kg within 20–35 % of calories;
+  carbs fill the rest. Water 2 L (men) or 1.75 L (women), plus 0.5 L per training hour.
 - **Energy out today** = BMR + BMR × (factor − 1) + logged training (`2.5 MET above resting × kg × session hours`).
 - **Whose data**: sample weigh-ins (no `t`) and sample meals (`createdAt: 0`) are ignored once there are real ones
   (`lib/bodyData.ts`).
-- **Weight trend**: exponential moving average with α = 0.1 per day, adjusted for gaps between weigh-ins.
-- **Weekly check-in**: observed kg/week (trend over 14 days) vs planned `delta × 7 / 7700`. If they differ by
-  ≥ 0.1 kg/week, the calorie target moves by `−diff × 7700 / 7`, rounded to 50 and capped at ±150 kcal.
+- **Weight trend**: exponential moving average with α = 0.1 per day for the displayed weight. The kg-per-week rate is a
+  line fitted through the raw weigh-ins (4+ over 7+ days), because the average lags.
+- **Weekly check-in**: observed kg/week (3 weeks) vs the planned rate. If they differ by ≥ 0.2 kg/week, maintenance (and so
+  the target) moves by `−diff × 7700 / 7`, rounded to 50 and capped at ±150 kcal.
 - **Fatigue** (OpenGym): per-muscle stimulus from completed sets, 36-hour half-life, saturating curve; < 0.25 ready,
   ≤ 0.5 recovering, > 0.5 fatigued. **Readiness** = 100 − 42 × mean of the three most fatigued muscles.
-- **Carb adjustment**: a lower-body session over 6 t of volume yesterday adds 40 g carbs today.
+
+### Evidence
+
+"Read" says what was read: the abstract, the full text, or a search summary of the source.
+
+| Number | Source | Read | Strength and limits |
+| --- | --- | --- | --- |
+| Resting energy | [Mifflin 1990](https://pubmed.ncbi.nlm.nih.gov/2305711/), [Frankenfield 2005](https://pubmed.ncbi.nlm.nih.gov/15883556/) | abstracts | Best of the common equations, but individuals can be more than 10 % off. Built from ages 19–78, so weak for teenagers |
+| Daily-life factor | [Black 1996](https://pubmed.ncbi.nlm.nih.gov/8641250/), [Sinha 2021](https://pubmed.ncbi.nlm.nih.gov/33099580/), [FAO/WHO/UNU 2004](https://www.fao.org/4/y5686e/y5686e07.htm) | abstracts; FAO chapter 5 | Range is measured. Sinha is 19 men. Matching it to four choices is our judgement |
+| Training energy | [2024 Compendium](https://pacompendium.com/conditioning-exercise/) codes 02054, 02048 | the table | Averages. [Careau 2021](https://pubmed.ncbi.nlm.nih.gov/34453886/): people on average keep only ~72 % of extra activity burn, which is not applied |
+| Pace of a cut | [Helms 2014](https://pubmed.ncbi.nlm.nih.gov/24864135/), [Garthe 2011](https://pubmed.ncbi.nlm.nih.gov/21558571/) | abstracts | Fair. Garthe is 24 athletes; 0.7 % a week beat 1.0 % |
+| 500 kcal limit | [Murphy & Koehler 2022](https://pubmed.ncbi.nlm.nih.gov/34623696/) | abstract | Good: meta-analysis, though the 500 is a regression estimate |
+| 750 kcal limit, 1,500 / 1,200 kcal minimum | [AHA/ACC/TOS 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/) | part of full text | Strong guideline, for overweight adults |
+| 25 % limit, resting-energy floor | none | – | App safety choices; the same guideline allows a 30 % deficit |
+| 7,700 kcal per kg | [Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/), [Hall 2011](https://pubmed.ncbi.nlm.nih.gov/21872751/) | abstract; part of full text | Fits people with over ~30 kg of fat. Loss slows over months, so end dates are estimates |
+| Protein in a deficit | [Helms 2014](https://pubmed.ncbi.nlm.nih.gov/24092765/), [Refalo 2025](https://openrepository.aut.ac.nz/handle/10292/18694), [Longland 2016](https://pubmed.ncbi.nlm.nih.gov/26817506/) | abstracts; part of Refalo full text | Direction is solid; the exact grams are exploratory |
+| Protein otherwise | [Morton 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/) | abstract | Good: 49 trials, plateau near 1.6 g/kg |
+| Fat | [Iraki 2019](https://pubmed.ncbi.nlm.nih.gov/31247944/), 20–35 % adult range (AMDR) | abstract; search summary | Weak: a wide range works |
+| Pace of a gain | [Iraki 2019](https://pubmed.ncbi.nlm.nih.gov/31247944/), [Helms 2023](https://pubmed.ncbi.nlm.nih.gov/37914977/) | abstracts | Weak: narrative review and 17 lifters |
+| Body fat from BMI | [Deurenberg 1991](https://pubmed.ncbi.nlm.nih.gov/2043597/), [1999](https://pubmed.ncbi.nlm.nih.gov/10375058/) | abstracts | Standard error 4.1 points; reads low for some Asian groups |
+| Fat share of the change | [Heymsfield 2014](https://pubmed.ncbi.nlm.nih.gov/24447775/), [Garthe 2011b](https://pubmed.ncbi.nlm.nih.gov/21851204/) | abstracts | Weak: projection only |
+| FFMI | [Kouri 1995](https://pubmed.ncbi.nlm.nih.gov/7496846/) | abstract | The formula is exact; the "limit" of 25 is preliminary |
+| Measured maintenance | [Sanghvi 2015](https://pubmed.ncbi.nlm.nih.gov/26040640/) | abstract | The energy-balance principle is validated; our simpler version is not. Needs honest logging: [Lichtman 1992](https://pubmed.ncbi.nlm.nih.gov/1454084/) found 47 % under-reporting in one group |
+| Water | EFSA 2010 ([doi](https://doi.org/10.2903/j.efsa.2010.1459)) | search summary | For temperate climates; heat needs more. The 0.5 L per hour is an app estimate |
+| Check-in step, 0.2 kg tolerance, trend smoothing, recomposition deficit, 100 kcal day split | none | – | App choices, kept small and bounded |
+| Fatigue half-life, readiness | [MacDougall 1995](https://pubmed.ncbi.nlm.nih.gov/8563679/) | abstract | Weak: 6 men, muscle protein synthesis near baseline at 36 h. The score itself is not validated |
+
+Removed: +40 g carbs the day after a heavy leg session.
+[Henselmans 2022](https://pubmed.ncbi.nlm.nih.gov/35215506/) reviewed 49 studies and found little effect of carbs on
+lifting for fed people, and the extra carbs were never added to the calorie target.
 
 ## Widgets and deep links
 

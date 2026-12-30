@@ -25,6 +25,20 @@ export function realMeals<T extends { createdAt: number }>(meals: T[]): T[] {
   return real.length ? real : meals
 }
 
+/**
+ * The accepted check-in changes that still count. A check-in accepted before the user's first own
+ * weigh-in was worked out from sample weights, so it says nothing about them.
+ */
+export function checkinAdjustment(
+  goal: { adjustKcal: number; checkins: { date: string; status: string }[] },
+  weighIns: { d: string }[],
+): number {
+  const accepted = goal.checkins.filter((c) => c.status === 'accepted').map((c) => c.date)
+  if (!accepted.length) return goal.adjustKcal
+  const last = accepted.reduce((a, b) => (a > b ? a : b))
+  return weighIns.some((w) => w.d <= last) ? goal.adjustKcal : 0
+}
+
 /** Weekly sessions for the energy maths: the plan at first, then what was logged in 4 weeks. */
 export function sessionsPerWeek(
   workouts: { d: string }[],

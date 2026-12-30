@@ -1,6 +1,5 @@
 'use client'
 
-import { carbBoost } from '@syntropy/nutrition'
 import {
   Callout,
   Gauge,
@@ -19,7 +18,7 @@ import { Avatar } from '@/components/Avatar'
 import { PhotoPrompt } from '@/components/PhotoPrompt'
 import { addDays, fmt, greeting, kickerDate, today } from '@/lib/dates'
 import { proteinIdea } from '@/lib/protein'
-import { primaryMusclesOf, readinessOf, useToday, windowAverages } from '@/lib/summary'
+import { readinessOf, useToday, windowAverages } from '@/lib/summary'
 import { firstName, useGoal, useNutrition, useProfile, useTraining } from '@/stores'
 
 type Range = 'today' | 'd7' | 'd30' | 'd90'
@@ -71,26 +70,11 @@ export function HomeScreen() {
     }
   }, [range, t, S, meals])
 
-  // Training-adjusted carbs: a heavy lower-body session yesterday raises today's carb target.
-  const boost = useMemo(() => {
-    const y = S.workouts.filter((w) => w.d === addDays(today(), -1))
-    const vol = y.reduce((a, w) => a + (w.vol ?? 0), 0)
-    const legs = y.some((w) =>
-      w.entries.some((e) =>
-        primaryMusclesOf(e.id).some((m) => ['quadriceps', 'hamstring', 'gluteal'].includes(m)),
-      ),
-    )
-    return carbBoost(vol, legs)
-  }, [S])
-
-  const carbTarget = t.dt.carbs + boost
   const left = Math.max(0, t.dt.kcal - t.eaten.kcal)
   const proteinLeft = Math.max(0, t.dt.protein - t.eaten.protein)
-  const insight = boost
-    ? `Heavy leg session yesterday. Carbohydrate target raised by ${boost} g to support recovery.`
-    : t.training
-      ? `Training day: ${fmt(t.dt.kcal)} kcal target. ${proteinLeft > 5 ? `${Math.round(proteinLeft)} g protein to go — ${proteinIdea(diet, cuisine)}.` : 'Protein is covered. Nicely done.'}`
-      : `Rest day: a little lower on carbs. ${proteinLeft > 5 ? `${Math.round(proteinLeft)} g protein still to go.` : 'Protein is covered.'}`
+  const insight = t.training
+    ? `Training day: ${fmt(t.dt.kcal)} kcal target. ${proteinLeft > 5 ? `${Math.round(proteinLeft)} g protein to go — ${proteinIdea(diet, cuisine)}.` : 'Protein is covered. Nicely done.'}`
+    : `Rest day: a little lower on carbs. ${proteinLeft > 5 ? `${Math.round(proteinLeft)} g protein still to go.` : 'Protein is covered.'}`
 
   return (
     <Screen tabBar>
@@ -311,11 +295,11 @@ export function HomeScreen() {
             Fuel today
           </Link>
           <div className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.5)' }}>
-            {boost || t.training ? 'ADJUSTED FOR TRAINING' : 'REST DAY'}
+            {t.training ? 'ADJUSTED FOR TRAINING' : 'REST DAY'}
           </div>
         </div>
         <MacroRow name="Protein" value={t.eaten.protein} target={t.dt.protein} color="#A9C3A0" />
-        <MacroRow name="Carbohydrates" value={t.eaten.carbs} target={carbTarget} color="#FFC7B0" />
+        <MacroRow name="Carbohydrates" value={t.eaten.carbs} target={t.dt.carbs} color="#FFC7B0" />
         <Callout>{insight}</Callout>
         <MacroRow name="Fat" value={t.eaten.fat} target={t.dt.fat} color="#FF8A5C" />
       </GlassCard>

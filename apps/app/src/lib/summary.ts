@@ -21,7 +21,7 @@ import { useMemo } from 'react'
 import { useGoal, useNutrition, useProfile, useTraining, useWater } from '@/stores'
 import type { TrainingState, Workout } from '@/stores/training'
 import { waterOn } from '@/stores/water'
-import { realMeals, sessionsPerWeek, weighInsOf } from './bodyData'
+import { checkinAdjustment, realMeals, sessionsPerWeek, weighInsOf } from './bodyData'
 import { addDays, today } from './dates'
 import { EX as EXIDX } from './ex'
 
@@ -66,7 +66,7 @@ export function dayTargets(t: Targets, trainingDay: boolean): DayTargets {
     protein: t.protein,
     carbs: trainingDay ? t.carbsTraining : t.carbsRest,
     fat: t.fat,
-    waterMl: t.waterMl,
+    waterMl: trainingDay ? t.waterTrainingMl : t.waterMl,
     trainingDay,
   }
 }
@@ -101,13 +101,10 @@ export function targetsFor(
   pace = goal.pace,
   targetKg: number | null | undefined = goal.targetKg,
 ): Targets {
-  const measured = measuredMaintenance(
-    intakeByDay(meals),
-    weighInsOf(S.bodyweight, profile.weightKg),
-    date,
-  )
+  const weighIns = weighInsOf(S.bodyweight, profile.weightKg)
+  const measured = measuredMaintenance(intakeByDay(meals), weighIns, date)
   return computeTargets(bodyOf(profile, S, date), type, pace, {
-    adjustKcal: measured ? 0 : goal.adjustKcal,
+    adjustKcal: measured ? 0 : checkinAdjustment(goal, weighIns),
     targetKg,
     measured,
   })

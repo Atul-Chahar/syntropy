@@ -13,6 +13,7 @@ import {
 } from '@syntropy/nutrition'
 import { useGoal, useNutrition, useProfile, useTraining, useWater } from '@/stores'
 import { waterOn } from '@/stores/water'
+import { weighInsOf } from './bodyData'
 import { addDays, today } from './dates'
 import { GYM_PRESETS } from './plan'
 import { bodyOf, dayTargets, isTrainingDay, muscleRows, readinessOf, targetsFor } from './summary'
@@ -42,7 +43,8 @@ export function buildCoachContext(): CoachContext {
   const week = Array.from({ length: 7 }, (_, i) => addDays(t, -i - 1))
   const weekMeals = week.map((d) => meals.filter((m) => m.date === d)).filter((x) => x.length)
   const wk = weekMeals.map(dayTotals)
-  const lastW = S.bodyweight[S.bodyweight.length - 1]
+  const weighIns = weighInsOf(S.bodyweight, p.weightKg)
+  const lastW = weighIns[weighIns.length - 1]
   const ids = [...new Set([...recent, ...frequentIds(p.cuisine)])].slice(0, 20)
   return {
     today: t,
@@ -105,7 +107,7 @@ export function buildCoachContext(): CoachContext {
         prs: (w.prs ?? []).map(exTitle),
       })),
     nextSession: next,
-    weightTrend: lastW ? { current: lastW.w, kgPerWeek: trendRate(S.bodyweight) } : undefined,
+    weightTrend: lastW ? { current: lastW.w, kgPerWeek: trendRate(weighIns, 14, t) } : undefined,
     week: wk.length
       ? {
           avgKcal: Math.round(wk.reduce((a, x) => a + x.kcal, 0) / wk.length),

@@ -11,7 +11,10 @@ export interface BodyProfile {
   weightKg: number
   activity: Activity
   bodyFatPct?: number
+  /** Planned training days: splits the week into training and rest days. */
   trainingDaysPerWeek?: number
+  /** Sessions actually done per week, for the energy estimate (default: the planned days). */
+  sessionsPerWeek?: number
   /** Typical lifting session length in minutes (default 60). */
   sessionMin?: number
   /** Cardio on top of lifting: 10-min finishers, or two 30-min sessions a week. */
@@ -36,18 +39,25 @@ export function bmr(p: Pick<BodyProfile, 'sex' | 'age' | 'heightCm' | 'weightKg'
   return 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + (p.sex === 'male' ? 5 : -161)
 }
 
-/** Typical kcal for one resistance session at this body weight (~60 min at 5.5 MET). */
+/**
+ * Energy above resting, in MET. The daily-life factor already covers the resting hour, so 1 MET is
+ * taken off the 2024 Adult Compendium values: 3.5 for resistance training (code 02054, multiple
+ * exercises, 8-15 reps) and ~7 for moderate cardio.
+ */
+const NET_MET = { lifting: 2.5, cardio: 6 }
+
+/** Extra kcal of one resistance session at this body weight. */
 export const sessionKcal = (weightKg: number, minutes = 60) =>
-  Math.round(5.5 * weightKg * (minutes / 60))
+  Math.round(NET_MET.lifting * weightKg * (minutes / 60))
 
 /** Maintenance: BMR x daily-life factor + the average daily share of training. */
 export function maintenance(p: BodyProfile): number {
   const daily = bmr(p) * ACTIVITY_FACTOR[p.activity]
-  const days = p.trainingDaysPerWeek ?? 3
+  const days = p.sessionsPerWeek ?? p.trainingDaysPerWeek ?? 3
   const training = (sessionKcal(p.weightKg, p.sessionMin ?? 60) * days) / 7
-  // Moderate cardio at ~7 MET: finishers are 10 min per session, separate is 2 x 30 min a week.
+  // Moderate cardio: finishers are 10 min per session, separate is 2 x 30 min a week.
   const cardioMin = p.cardio === 'finishers' ? days * 10 : p.cardio === 'separate' ? 60 : 0
-  const cardio = (7 * p.weightKg * (cardioMin / 60)) / 7
+  const cardio = (NET_MET.cardio * p.weightKg * (cardioMin / 60)) / 7
   return daily + training + cardio
 }
 
@@ -163,11 +173,31 @@ export interface TargetOptions {
 const r5 = (n: number) => Math.round(n / 5) * 5
 const r10 = (n: number) => Math.round(n / 10) * 10
 
+/** The largest share of maintenance a target may cut. */
+const MAX_DEFICIT = 0.25
+
+/**
+ * The lowest weekly-average and rest-day calories. Adults: at most 25 % under maintenance and never
+ * below 1,500 kcal (men) or 1,200 (women), the low end of the 2013 AHA/ACC/TOS guideline.
+ * Resting energy stays the floor for under-18s and people who are already lean, who have the most to
+ * lose from a large deficit. It is not the floor for everyone: for someone who mostly sits it is
+ * ~83 % of maintenance, which left too small a deficit to see on the scale.
+ */
+function calorieFloor(p: BodyProfile, bf: number, maintenanceKcal: number) {
+  const abs = p.sex === 'male' ? 1500 : 1200
+  const lean = p.sex === 'male' ? bf <= 15 : bf <= 23
+  if (p.age < 18 || lean) {
+    const rest = Math.max(bmr(p), abs)
+    return { avg: rest, rest }
+  }
+  return { avg: Math.max(abs, maintenanceKcal * (1 - MAX_DEFICIT)), rest: abs }
+}
+
 /**
  * Daily targets. Maintenance starts from Mifflin-St Jeor x activity + training and moves toward
  * what the user's own logs and weight trend show. The deficit or surplus comes from the planned
- * rate of change; training days get more and rest days less with the week's total unchanged;
- * calories never drop below resting energy.
+ * rate of change, limited by calorieFloor; training days get more and rest days less with the
+ * week's total unchanged.
  */
 export function computeTargets(
   p: BodyProfile,
@@ -202,12 +232,12 @@ export function computeTargets(
     (o.adjustKcal ?? 0)
 
   const days = Math.min(6, Math.max(1, p.trainingDaysPerWeek ?? 3))
-  const daily = m + delta
-  const floor = Math.max(bmr(p), p.sex === 'male' ? 1500 : 1200)
+  const floor = calorieFloor(p, bf, m)
+  const daily = Math.max(floor.avg, m + delta)
   const restRaw = daily - (100 * days) / (7 - days)
-  const kcalTraining = r10(Math.max(floor + 100, daily + 100))
-  const kcalRest = r10(Math.max(floor, restRaw))
-  const floored = restRaw < floor
+  const kcalTraining = r10(daily + 100)
+  const kcalRest = r10(Math.max(floor.rest, restRaw))
+  const floored = m + delta < floor.avg || restRaw < floor.rest
   // When the floor lifts calories, the real weekly deficit (and so the pace) is smaller.
   const weekAvg = (kcalTraining * days + kcalRest * (7 - days)) / 7
   const rate = floored && paced ? ((weekAvg - m) * 7) / KCAL_PER_KG : rateKgPerWeek

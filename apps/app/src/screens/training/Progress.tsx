@@ -62,10 +62,10 @@ function Photo({ id, w, d, day1 }: { id?: string; w: number | null; d: string; d
         display: 'block',
         position: 'relative',
         height: 150,
-        borderRadius: 22,
+        borderRadius: 'var(--sq-22)',
         overflow: 'hidden',
         border: '1px solid rgba(255,255,255,0.08)',
-        background: 'linear-gradient(170deg, #2A302C 0%, #151917 100%)',
+        background: 'linear-gradient(170deg, #222222 0%, #121212 100%)',
       }}
     >
       {src ? (
@@ -90,7 +90,7 @@ function Photo({ id, w, d, day1 }: { id?: string; w: number | null; d: string; d
             inset: 0,
             filter: 'blur(7px)',
             background:
-              'radial-gradient(ellipse 34% 46% at 50% 88%, rgba(243,241,236,0.22), rgba(243,241,236,0) 70%), radial-gradient(circle at 50% 34%, rgba(243,241,236,0.2) 0 13%, rgba(243,241,236,0) 22%), radial-gradient(ellipse 60% 40% at 50% 110%, rgba(255,107,61,0.35), rgba(255,107,61,0) 70%)',
+              'radial-gradient(ellipse 34% 46% at 50% 88%, rgba(255,255,255,0.22), rgba(255,255,255,0) 70%), radial-gradient(circle at 50% 34%, rgba(255,255,255,0.2) 0 13%, rgba(255,255,255,0) 22%), radial-gradient(ellipse 60% 40% at 50% 110%, rgba(240,86,15,0.35), rgba(240,86,15,0) 70%)',
           }}
         />
       )}
@@ -105,8 +105,8 @@ function Photo({ id, w, d, day1 }: { id?: string; w: number | null; d: string; d
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'rgba(10,13,12,0.5)',
-          color: 'rgba(243,241,236,0.8)',
+          background: 'rgba(6,6,6,0.5)',
+          color: 'rgba(255,255,255,0.8)',
         }}
       >
         <Icon name="lock" size={13} />
@@ -123,7 +123,7 @@ function Photo({ id, w, d, day1 }: { id?: string; w: number | null; d: string; d
         }}
       >
         {w != null ? <span style={{ fontSize: 13 }}>{fmtBodyW(w, units)}</span> : null}
-        <span className="sy-mono" style={{ fontSize: 10, color: 'rgba(243,241,236,0.7)' }}>
+        <span className="sy-mono" style={{ fontSize: 10, color: 'var(--sy-ink-mid)' }}>
           {day1 ? 'DAY 1' : shortDate(d).toUpperCase()}
         </span>
       </div>
@@ -205,13 +205,7 @@ export function ProgressScreen() {
   }
 
   return (
-    <Screen
-      tabBar
-      orbs={[
-        { tone: 'sage', strength: 0.4, left: -240, top: -140 },
-        { tone: 'ember', strength: 0.28, right: -260, bottom: -200 },
-      ]}
-    >
+    <Screen tabBar>
       <Header
         kicker="WEIGHT · MOVING AVERAGE"
         title="Body"
@@ -228,6 +222,7 @@ export function ProgressScreen() {
         ]}
       />
       <GlassCard
+        tone="blue"
         as="section"
         aria-label="Weight trend"
         padding="18px 16px 14px"
@@ -245,7 +240,7 @@ export function ProgressScreen() {
             <span className="sy-dot" style={{ fontSize: 56, lineHeight: 0.9 }}>
               {bodyW(chart?.current ?? last?.w ?? 0, units).toFixed(1)}
             </span>
-            <span style={{ fontSize: 15, color: 'rgba(243,241,236,0.62)' }}>{wUnit(units)}</span>
+            <span style={{ fontSize: 15, color: 'var(--sy-ink-soft)' }}>{wUnit(units)}</span>
           </div>
           {chart ? (
             <span
@@ -256,8 +251,8 @@ export function ProgressScreen() {
                 display: 'flex',
                 alignItems: 'center',
                 fontSize: 13,
-                background: 'rgba(169,195,160,0.14)',
-                color: '#C9DCBF',
+                background: 'rgba(159,196,110,0.14)',
+                color: '#CFE3AE',
               }}
             >
               {chart.delta > 0 ? '+' : '−'}
@@ -275,12 +270,12 @@ export function ProgressScreen() {
             >
               <defs>
                 <linearGradient id="pg-line" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#FFC7B0" />
-                  <stop offset="1" stopColor="#A9C3A0" />
+                  <stop offset="0" stopColor="#FFD98A" />
+                  <stop offset="1" stopColor="#9FC46E" />
                 </linearGradient>
                 <linearGradient id="pg-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#A9C3A0" stopOpacity="0.22" />
-                  <stop offset="1" stopColor="#A9C3A0" stopOpacity="0" />
+                  <stop offset="0" stopColor="#9FC46E" stopOpacity="0.22" />
+                  <stop offset="1" stopColor="#9FC46E" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {[12, 60, 108, 156].map((g) => (
@@ -290,7 +285,7 @@ export function ProgressScreen() {
                   x2={W}
                   y1={g}
                   y2={g}
-                  stroke="rgba(243,241,236,0.08)"
+                  stroke="rgba(255,255,255,0.08)"
                   strokeDasharray="2 5"
                 />
               ))}
@@ -308,7 +303,7 @@ export function ProgressScreen() {
                   cx={p.x}
                   cy={p.y}
                   r={range === 'd90' ? 1.6 : 2.4}
-                  fill="#F3F1EC"
+                  fill="#FFFFFF"
                   fillOpacity="0.28"
                 />
               ))}
@@ -323,8 +318,8 @@ export function ProgressScreen() {
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}
               />
-              <circle cx={chart.lx} cy={chart.ly} r="12" fill="rgba(169,195,160,0.22)" />
-              <circle cx={chart.lx} cy={chart.ly} r="5" fill="#F3F1EC" />
+              <circle cx={chart.lx} cy={chart.ly} r="12" fill="rgba(159,196,110,0.22)" />
+              <circle cx={chart.lx} cy={chart.ly} r="5" fill="#FFFFFF" />
             </svg>
             <div style={{ position: 'relative', height: 14 }}>
               {chart.labels.map((l, i) => (
@@ -337,7 +332,7 @@ export function ProgressScreen() {
                     left: `${l.x}%`,
                     transform: i === 3 ? 'translateX(-100%)' : i ? 'translateX(-50%)' : undefined,
                     fontSize: 10,
-                    color: 'rgba(243,241,236,0.5)',
+                    color: 'var(--sy-ink-dim)',
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -347,7 +342,7 @@ export function ProgressScreen() {
             </div>
           </>
         ) : (
-          <p style={{ margin: 0, fontSize: 13.5, color: 'rgba(243,241,236,0.6)' }}>
+          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--sy-ink-soft)' }}>
             Add two or more weigh-ins to see your trend. Morning, after the bathroom, works best.
           </p>
         )}
@@ -364,7 +359,7 @@ export function ProgressScreen() {
             padding="12px 12px 14px"
             style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
           >
-            <span style={{ fontSize: 11.5, color: 'rgba(243,241,236,0.6)' }}>{k}</span>
+            <span style={{ fontSize: 11.5, color: 'var(--sy-ink-soft)' }}>{k}</span>
             <span
               style={{
                 display: 'flex',
@@ -377,7 +372,7 @@ export function ProgressScreen() {
               <span className="sy-dot" style={{ fontSize: fitDot(v, 24), lineHeight: 1 }}>
                 {v}
               </span>
-              <span style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.55)' }}>{u}</span>
+              <span style={{ fontSize: 10.5, color: 'var(--sy-ink-soft)' }}>{u}</span>
             </span>
           </GlassCard>
         ))}
@@ -407,7 +402,7 @@ export function ProgressScreen() {
               alignItems: 'center',
               gap: 6,
               fontSize: 12,
-              color: 'rgba(243,241,236,0.55)',
+              color: 'var(--sy-ink-soft)',
             }}
           >
             <Icon name="lock" size={13} />
@@ -449,7 +444,7 @@ export function ProgressScreen() {
           >
             Take a progress photo
           </PillButton>
-          <p style={{ margin: 0, fontSize: 12.5, color: 'rgba(243,241,236,0.55)' }}>
+          <p style={{ margin: 0, fontSize: 12.5, color: 'var(--sy-ink-soft)' }}>
             Photos stay on this phone and never go to Gemini.
           </p>
           <PillButton icon="check" block onClick={save}>

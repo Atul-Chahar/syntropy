@@ -2,6 +2,7 @@
 
 import {
   Callout,
+  type CardTone,
   Gauge,
   GlassCard,
   Icon,
@@ -82,7 +83,7 @@ export function HomeScreen() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <div
             className="sy-mono"
-            style={{ fontSize: 11, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.55)' }}
+            style={{ fontSize: 11, letterSpacing: '0.06em', color: 'var(--sy-ink-soft)' }}
           >
             {kickerDate()}
           </div>
@@ -91,8 +92,12 @@ export function HomeScreen() {
           </h1>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <IconButton icon="sparkle" label="Coach" href="/coach/" style={{ color: '#FFC7B0' }} />
-          <Link href="/settings/" aria-label="Profile and settings" style={{ borderRadius: 22 }}>
+          <IconButton icon="sparkle" label="Coach" href="/coach/" style={{ color: '#FFD98A' }} />
+          <Link
+            href="/settings/"
+            aria-label="Profile and settings"
+            style={{ borderRadius: 'var(--sq-22)' }}
+          >
             <Avatar size={44} />
           </Link>
         </div>
@@ -112,10 +117,10 @@ export function HomeScreen() {
 
       {pending ? (
         <div
-          className="sy-glass"
+          className="sy-tone sy-tone--brown"
           style={{
-            borderRadius: 22,
-            borderColor: 'rgba(255,199,176,0.3)',
+            borderRadius: 'var(--sq-22)',
+            borderColor: 'rgba(255,217,138,0.3)',
             padding: '10px 4px 10px 14px',
             display: 'flex',
             alignItems: 'center',
@@ -130,12 +135,12 @@ export function HomeScreen() {
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: 12,
+                borderRadius: 'var(--sq-12)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 background: 'var(--sy-fab)',
-                color: '#1A0E08',
+                color: '#FFFFFF',
                 flexShrink: 0,
               }}
             >
@@ -146,7 +151,7 @@ export function HomeScreen() {
               <span
                 style={{
                   fontSize: 12,
-                  color: 'rgba(243,241,236,0.6)',
+                  color: 'var(--sy-ink-soft)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -169,7 +174,7 @@ export function HomeScreen() {
 
       <PhotoPrompt />
 
-      <GlassCard as="section" aria-label="Energy balance" padding="20px 20px 18px">
+      <GlassCard tone="orange" as="section" aria-label="Energy balance" padding="20px 20px 18px">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div
             style={{
@@ -177,20 +182,19 @@ export function HomeScreen() {
               alignItems: 'center',
               gap: 8,
               fontSize: 14,
-              color: 'rgba(243,241,236,0.72)',
+              color: 'var(--sy-ink-mid)',
             }}
           >
-            <Icon name="sparkle" size={14} style={{ color: '#FFC7B0' }} />
+            <Icon name="sparkle" size={14} style={{ color: '#FFD98A' }} />
             <span>Homeostasis</span>
           </div>
           <IconButton
             icon="arrowUpRight"
             label="Open trends"
             href="/progress/"
-            size={32}
-            iconSize={15}
-            variant="outline"
-            style={{ color: 'rgba(243,241,236,0.7)', borderColor: 'rgba(255,255,255,0.1)' }}
+            size={40}
+            iconSize={16}
+            variant="bone"
           />
         </div>
         <Gauge net={view.net} label={view.label} />
@@ -219,16 +223,16 @@ export function HomeScreen() {
                 alignItems: 'center',
                 gap: 8,
                 fontSize: 12,
-                color: 'rgba(243,241,236,0.62)',
+                color: 'var(--sy-ink-soft)',
               }}
             >
-              <span style={{ width: 7, height: 7, borderRadius: 4, background: '#A9C3A0' }} />
+              <span style={{ width: 7, height: 7, borderRadius: 4, background: '#9FC46E' }} />
               Energy in
             </div>
             <div style={{ fontSize: 24, fontWeight: 300, letterSpacing: '-0.03em' }}>
               {view.inV}
             </div>
-            <div style={{ fontSize: 11, color: 'rgba(243,241,236,0.5)' }}>{view.inSub}</div>
+            <div style={{ fontSize: 11, color: 'var(--sy-ink-dim)' }}>{view.inSub}</div>
           </Link>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingLeft: 16 }}>
             <div
@@ -237,38 +241,39 @@ export function HomeScreen() {
                 alignItems: 'center',
                 gap: 8,
                 fontSize: 12,
-                color: 'rgba(243,241,236,0.62)',
+                color: 'var(--sy-ink-soft)',
               }}
             >
-              <span style={{ width: 7, height: 7, borderRadius: 4, background: '#FF6B3D' }} />
+              <span style={{ width: 7, height: 7, borderRadius: 4, background: '#F0560F' }} />
               Energy out
             </div>
             <div style={{ fontSize: 24, fontWeight: 300, letterSpacing: '-0.03em' }}>
               {view.outV}
             </div>
-            <div style={{ fontSize: 11, color: 'rgba(243,241,236,0.5)' }}>{view.outSub}</div>
+            <div style={{ fontSize: 11, color: 'var(--sy-ink-dim)' }}>{view.outSub}</div>
           </div>
         </div>
       </GlassCard>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 10 }}>
-        <Tile href="/recovery/" label="Readiness" value={readiness} unit="/100">
-          <SegmentBar segments={10} filled={Math.round(readiness / 10)} color="#A9C3A0" />
+        <Tile href="/recovery/" label="Readiness" tone="crimson" value={readiness} unit="/100">
+          <SegmentBar segments={10} filled={Math.round(readiness / 10)} color="#9FC46E" />
         </Tile>
-        <Tile href="/food/" label="Fuel left" value={Math.round(left)} unit="kcal">
+        <Tile href="/food/" label="Fuel left" tone="green" value={Math.round(left)} unit="kcal">
           <SegmentBar
             segments={7}
             filled={Math.max(
               0,
               Math.min(7, Math.round((t.eaten.kcal / Math.max(1, t.dt.kcal)) * 7)),
             )}
-            color="#FFC7B0"
+            color="#FFD98A"
             from={0.5}
           />
         </Tile>
         <Tile
           href="/food/"
           label="Water"
+          tone="blue"
           value={t.water / 1000}
           decimals={2}
           unit={`/${(t.dt.waterMl / 1000).toFixed(1)} L`}
@@ -276,7 +281,7 @@ export function HomeScreen() {
           <SegmentBar
             segments={7}
             filled={Math.min(7, Math.round((t.water / Math.max(1, t.dt.waterMl)) * 7))}
-            color="#9CC7E0"
+            color="#4FA9D6"
             from={0.5}
             step={0.1}
           />
@@ -294,14 +299,14 @@ export function HomeScreen() {
           <Link href="/food/" style={{ fontSize: 15, fontWeight: 500 }}>
             Fuel today
           </Link>
-          <div className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.5)' }}>
+          <div className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-dim)' }}>
             {t.training ? 'ADJUSTED FOR TRAINING' : 'REST DAY'}
           </div>
         </div>
-        <MacroRow name="Protein" value={t.eaten.protein} target={t.dt.protein} color="#A9C3A0" />
-        <MacroRow name="Carbohydrates" value={t.eaten.carbs} target={t.dt.carbs} color="#FFC7B0" />
+        <MacroRow name="Protein" value={t.eaten.protein} target={t.dt.protein} color="#9FC46E" />
+        <MacroRow name="Carbohydrates" value={t.eaten.carbs} target={t.dt.carbs} color="#FFD98A" />
         <Callout>{insight}</Callout>
-        <MacroRow name="Fat" value={t.eaten.fat} target={t.dt.fat} color="#FF8A5C" />
+        <MacroRow name="Fat" value={t.eaten.fat} target={t.dt.fat} color="#F2703A" />
       </GlassCard>
     </Screen>
   )
@@ -309,6 +314,7 @@ export function HomeScreen() {
 
 function Tile({
   href,
+  tone,
   label,
   value,
   unit,
@@ -316,6 +322,7 @@ function Tile({
   children,
 }: {
   href: string
+  tone: CardTone
   label: string
   value: number
   unit: string
@@ -324,12 +331,14 @@ function Tile({
 }) {
   return (
     <GlassCard
+      tone={tone}
+      rim={12}
       href={href}
       radius={24}
       padding="14px 12px"
       style={{ display: 'flex', flexDirection: 'column', gap: 9, height: 118 }}
     >
-      <div style={{ fontSize: 12, color: 'rgba(243,241,236,0.66)' }}>{label}</div>
+      <div style={{ fontSize: 12, color: 'var(--sy-ink-mid)' }}>{label}</div>
       <div
         style={{
           display: 'flex',
@@ -341,7 +350,7 @@ function Tile({
         }}
       >
         <MetricNumber value={value} size={30} decimals={decimals} fit={1} />
-        <span style={{ fontSize: 11, color: 'rgba(243,241,236,0.5)' }}>{unit}</span>
+        <span style={{ fontSize: 11, color: 'var(--sy-ink-dim)' }}>{unit}</span>
       </div>
       <div style={{ marginTop: 'auto' }}>{children}</div>
     </GlassCard>

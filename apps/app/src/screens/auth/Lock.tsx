@@ -83,7 +83,7 @@ export function LockEnrolScreen() {
             margin: 0,
             fontSize: 15,
             lineHeight: 1.5,
-            color: 'rgba(243,241,236,0.68)',
+            color: 'var(--sy-ink-mid)',
             maxWidth: 300,
           }}
         >
@@ -98,7 +98,7 @@ export function LockEnrolScreen() {
             display: 'flex',
             flexDirection: 'column',
             padding: '6px 16px',
-            borderRadius: 24,
+            borderRadius: 'var(--sq-24)',
             marginTop: 26,
           }}
         >
@@ -118,8 +118,8 @@ export function LockEnrolScreen() {
                 borderTop: i ? '1px solid rgba(255,255,255,0.07)' : undefined,
               }}
             >
-              <span style={{ color: 'rgba(243,241,236,0.62)' }}>{k}</span>
-              <span style={{ color: i === 2 ? '#C9DCBF' : undefined }}>{v}</span>
+              <span style={{ color: 'var(--sy-ink-soft)' }}>{k}</span>
+              <span style={{ color: i === 2 ? '#CFE3AE' : undefined }}>{v}</span>
             </div>
           ))}
         </section>
@@ -153,7 +153,7 @@ export function LockEnrolScreen() {
             About your body
           </PillButton>
         ) : null}
-        <span style={{ textAlign: 'center', fontSize: 12, color: 'rgba(243,241,236,0.5)' }}>
+        <span style={{ textAlign: 'center', fontSize: 12, color: 'var(--sy-ink-dim)' }}>
           Your biometric data never leaves your device.
         </span>
       </div>
@@ -227,7 +227,7 @@ export function UnlockScreen({ onDone }: { onDone?: () => void }) {
             margin: 0,
             fontSize: 15,
             lineHeight: 1.5,
-            color: 'rgba(243,241,236,0.68)',
+            color: 'var(--sy-ink-mid)',
             maxWidth: 300,
           }}
         >
@@ -252,7 +252,7 @@ export function UnlockScreen({ onDone }: { onDone?: () => void }) {
             Continue
           </PillButton>
         )}
-        <span style={{ textAlign: 'center', fontSize: 12, color: 'rgba(243,241,236,0.5)' }}>
+        <span style={{ textAlign: 'center', fontSize: 12, color: 'var(--sy-ink-dim)' }}>
           Private by design. Your logs stay on your device.
         </span>
       </div>

@@ -6,10 +6,10 @@ import styles from './Screen.module.css'
 export type OrbTone = 'sage' | 'ember' | 'peach' | 'water'
 
 const RGB: Record<OrbTone, string> = {
-  sage: '137,170,124',
-  ember: '255,107,61',
-  peach: '255,199,176',
-  water: '156,199,224',
+  sage: '88,120,50',
+  ember: '240,86,15',
+  peach: '255,217,138',
+  water: '79,169,214',
 }
 
 export type OrbSpec = {
@@ -54,10 +54,8 @@ export function Grain({ opacity = 0.07 }: { opacity?: number }) {
   )
 }
 
-export const DEFAULT_ORBS: OrbSpec[] = [
-  { tone: 'ember', strength: 0.3, right: -200, top: 40 },
-  { tone: 'sage', strength: 0.4, left: -260, bottom: -200 },
-]
+/** The ground is flat near-black, as in the reference; colour lives in the cards. */
+export const DEFAULT_ORBS: OrbSpec[] = []
 
 type ScreenProps = {
   children: ReactNode

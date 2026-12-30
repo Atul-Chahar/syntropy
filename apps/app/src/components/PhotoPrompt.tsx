@@ -20,11 +20,11 @@ export function PhotoPrompt({ rules = false }: { rules?: boolean }) {
 
   return (
     <div
-      className="sy-glass"
+      className="sy-tone sy-tone--brown"
       style={{
         position: 'relative',
-        borderRadius: 22,
-        borderColor: 'rgba(255,199,176,0.3)',
+        borderRadius: 'var(--sq-22)',
+        borderColor: 'rgba(255,217,138,0.3)',
         padding: '10px 4px 10px 14px',
         display: 'flex',
         flexDirection: 'column',
@@ -40,7 +40,7 @@ export function PhotoPrompt({ rules = false }: { rules?: boolean }) {
             style={{
               width: 36,
               height: 36,
-              borderRadius: 12,
+              borderRadius: 'var(--sq-12)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

@@ -34,12 +34,12 @@ function useCloud() {
         const band = rnd()
         const c = top
           ? band < 0.35
-            ? '#FFC7B0'
+            ? '#FFD98A'
             : band < 0.7
-              ? '#FF8A5C'
-              : '#FF6B3D'
+              ? '#F2703A'
+              : '#F0560F'
           : band < 0.5
-            ? '#A9C3A0'
+            ? '#9FC46E'
             : '#8FB083'
         dots.push({
           x: 195 + (x - 50 + jx) * S,
@@ -57,7 +57,7 @@ function useCloud() {
         x: 195 + Math.cos(ang) * rad,
         y: 220 + Math.sin(ang) * rad * 0.8,
         r: 0.6 + rnd() * 0.8,
-        c: rnd() < 0.5 ? '#F3F1EC' : '#A9C3A0',
+        c: rnd() < 0.5 ? '#FFFFFF' : '#9FC46E',
         o: 0.06 + rnd() * 0.16,
       })
     }
@@ -69,12 +69,7 @@ export function WelcomeScreen() {
   const router = useRouter()
   const dots = useCloud()
   return (
-    <AuthPage
-      orbs={[
-        { tone: 'sage', strength: 0.5, left: -240, bottom: -160 },
-        { tone: 'ember', strength: 0.45, size: 520, right: -240, bottom: -200 },
-      ]}
-    >
+    <AuthPage>
       <svg
         aria-hidden="true"
         width="100%"
@@ -108,7 +103,7 @@ export function WelcomeScreen() {
         </div>
         <div
           className="sy-mono"
-          style={{ fontSize: 11, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.55)' }}
+          style={{ fontSize: 11, letterSpacing: '0.06em', color: 'var(--sy-ink-soft)' }}
         >
           EN
         </div>
@@ -117,7 +112,7 @@ export function WelcomeScreen() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div
             className="sy-mono"
-            style={{ fontSize: 12, letterSpacing: '0.02em', color: 'rgba(243,241,236,0.6)' }}
+            style={{ fontSize: 12, letterSpacing: '0.02em', color: 'var(--sy-ink-soft)' }}
           >
             /ˈsin.trə.pi/ · noun
           </div>
@@ -132,14 +127,14 @@ export function WelcomeScreen() {
           >
             Order, built
             <br />
-            <span style={{ color: 'rgba(243,241,236,0.42)' }}>from chaos.</span>
+            <span style={{ color: 'var(--sy-ink-dim)' }}>from chaos.</span>
           </h1>
           <p
             style={{
               margin: 0,
               fontSize: 16,
               lineHeight: 1.5,
-              color: 'rgba(243,241,236,0.72)',
+              color: 'var(--sy-ink-mid)',
               maxWidth: 300,
             }}
           >
@@ -168,7 +163,7 @@ export function WelcomeScreen() {
             justifyContent: 'center',
             gap: 8,
             fontSize: 12,
-            color: 'rgba(243,241,236,0.58)',
+            color: 'var(--sy-ink-soft)',
           }}
         >
           <Icon name="lock" size={13} />

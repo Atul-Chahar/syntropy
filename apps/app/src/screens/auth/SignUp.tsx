@@ -46,7 +46,7 @@ export function SignUpScreen() {
           >
             Create your profile
           </h1>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'rgba(243,241,236,0.68)' }}>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'var(--sy-ink-mid)' }}>
             No password. Your face or fingerprint becomes the key.
           </p>
         </div>
@@ -84,12 +84,12 @@ export function SignUpScreen() {
             flexDirection: 'column',
             gap: 12,
             padding: 16,
-            borderRadius: 24,
+            borderRadius: 'var(--sq-24)',
           }}
         >
           <span
             className="sy-mono"
-            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
           >
             WHY NO PASSWORD
           </span>
@@ -107,17 +107,17 @@ export function SignUpScreen() {
                 style={{
                   width: 36,
                   height: 36,
-                  borderRadius: 12,
+                  borderRadius: 'var(--sq-12)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: 'rgba(169,195,160,0.1)',
-                  color: '#C9DCBF',
+                  background: 'rgba(159,196,110,0.1)',
+                  color: '#CFE3AE',
                 }}
               >
                 <Icon name={w.icon} size={17} stroke={1.7} />
               </span>
-              <span style={{ fontSize: 13.5, lineHeight: 1.4, color: 'rgba(243,241,236,0.8)' }}>
+              <span style={{ fontSize: 13.5, lineHeight: 1.4, color: 'rgba(255,255,255,0.8)' }}>
                 {w.text}
               </span>
             </div>
@@ -128,7 +128,7 @@ export function SignUpScreen() {
         <PillButton icon="key" iconSize={19} lifted block onClick={() => next()}>
           Continue
         </PillButton>
-        <span style={{ fontSize: 11.5, color: 'rgba(243,241,236,0.45)', textAlign: 'center' }}>
+        <span style={{ fontSize: 11.5, color: 'var(--sy-ink-dim)', textAlign: 'center' }}>
           Your data never leaves this phone unless you export it.
         </span>
       </div>

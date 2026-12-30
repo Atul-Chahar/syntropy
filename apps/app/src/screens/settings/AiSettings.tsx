@@ -77,7 +77,7 @@ export function AiSettingsScreen() {
         <span style={{ fontSize: 17, fontWeight: 400, letterSpacing: '-0.02em' }}>
           {saved ? 'Gemini is connected' : 'Connect your Gemini key'}
         </span>
-        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: 'rgba(243,241,236,0.72)' }}>
+        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: 'var(--sy-ink-mid)' }}>
           Syntropy has no server. Scans and Coach talk to Google Gemini directly from this phone
           with your own free key, kept in Android&apos;s secure hardware storage.
         </p>
@@ -129,7 +129,7 @@ export function AiSettingsScreen() {
           href="https://aistudio.google.com/apikey"
           target="_blank"
           rel="noreferrer"
-          style={{ fontSize: 13, color: '#FFC7B0', display: 'flex', alignItems: 'center', gap: 6 }}
+          style={{ fontSize: 13, color: '#FFD98A', display: 'flex', alignItems: 'center', gap: 6 }}
         >
           <Icon name="arrowUpRight" size={14} />
           Get a free key in Google AI Studio
@@ -143,7 +143,7 @@ export function AiSettingsScreen() {
       >
         <span
           className="sy-mono"
-          style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+          style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
         >
           WHAT LEAVES THE PHONE
         </span>
@@ -161,17 +161,17 @@ export function AiSettingsScreen() {
               style={{
                 width: 32,
                 height: 32,
-                borderRadius: 10,
+                borderRadius: 'var(--sq-10)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'rgba(255,199,176,0.1)',
-                color: '#FFC7B0',
+                background: 'rgba(255,217,138,0.1)',
+                color: '#FFD98A',
               }}
             >
               <Icon name={ic} size={15} />
             </span>
-            <span style={{ fontSize: 13, lineHeight: 1.4, color: 'rgba(243,241,236,0.78)' }}>
+            <span style={{ fontSize: 13, lineHeight: 1.4, color: 'rgba(255,255,255,0.78)' }}>
               {text}
             </span>
           </div>
@@ -190,7 +190,7 @@ export function AiSettingsScreen() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <span
             className="sy-mono"
-            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
           >
             MODELS
           </span>
@@ -200,7 +200,7 @@ export function AiSettingsScreen() {
             style={{
               border: 0,
               background: 'transparent',
-              color: '#FFC7B0',
+              color: '#FFD98A',
               font: 'inherit',
               fontSize: 12.5,
               cursor: 'pointer',
@@ -243,7 +243,7 @@ export function AiSettingsScreen() {
         >
           <span
             className="sy-mono"
-            style={{ fontSize: 11, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.55)' }}
+            style={{ fontSize: 11, letterSpacing: '0.06em', color: 'var(--sy-ink-soft)' }}
           >
             USED TODAY
           </span>

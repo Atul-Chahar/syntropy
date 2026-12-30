@@ -101,19 +101,14 @@ export function ExerciseScreen() {
   }
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'ember', strength: 0.36, right: -240, top: -140 },
-        { tone: 'sage', strength: 0.3, size: 520, left: -260, bottom: -220 },
-      ]}
-    >
+    <Screen>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <IconButton icon="chevronLeft" label="Back to session" onClick={() => router.back()} />
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
           <span style={{ fontSize: 15, fontWeight: 500, letterSpacing: '-0.02em' }}>
             {A.name} · Session {sessionNumber(S)}
           </span>
-          <span className="sy-mono" style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.55)' }}>
+          <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-soft)' }}>
             {elapsed(A, now)} · {prog.done} / {prog.total} SETS
           </span>
         </div>
@@ -128,14 +123,14 @@ export function ExerciseScreen() {
             width: `${(prog.done / Math.max(1, prog.total)) * 100}%`,
             height: 3,
             borderRadius: 2,
-            background: 'linear-gradient(90deg, #FFC7B0, #FF6B3D)',
+            background: 'linear-gradient(90deg, #FFD98A, #F0560F)',
             transition: 'width 400ms',
           }}
         />
       </div>
       <span
         className="sy-mono"
-        style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+        style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
       >
         EXERCISE {i + 1} / {A.entries.length}
       </span>
@@ -146,18 +141,6 @@ export function ExerciseScreen() {
         radius={30}
         style={{ height: 212, overflow: 'hidden' }}
       >
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            left: -80,
-            top: -60,
-            width: 300,
-            height: 300,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(255,107,61,0.18), rgba(255,107,61,0) 70%)',
-          }}
-        />
         <div style={{ position: 'absolute', left: 14, top: 14 }}>
           {hasAnimation(entry.id) ? (
             <ExerciseMedia exId={entry.id} size={150} radius={22} />
@@ -188,7 +171,7 @@ export function ExerciseScreen() {
                 width: 6,
                 height: 6,
                 borderRadius: 3,
-                background: '#FF6B3D',
+                background: '#F0560F',
                 animation: 'sy-pulse 1.4s ease-in-out infinite',
               }}
             />
@@ -197,7 +180,7 @@ export function ExerciseScreen() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span
               className="sy-mono"
-              style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+              style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
             >
               PRIMARY
             </span>
@@ -209,14 +192,14 @@ export function ExerciseScreen() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span
                 className="sy-mono"
-                style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+                style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
               >
                 SECONDARY
               </span>
               <span
                 style={{
                   fontSize: 13,
-                  color: 'rgba(243,241,236,0.8)',
+                  color: 'rgba(255,255,255,0.8)',
                   textTransform: 'capitalize',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -281,7 +264,7 @@ export function ExerciseScreen() {
             {activeIdx >= 0 ? `Set ${activeIdx + 1} of ${entry.sets.length}` : 'All sets done'}
           </span>
           {prev[activeIdx] ? (
-            <span className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.55)' }}>
+            <span className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
               LAST · {fmtW(prev[activeIdx].w, bw)} × {prev[activeIdx].r}
             </span>
           ) : null}
@@ -316,7 +299,7 @@ export function ExerciseScreen() {
         >
           <span
             className="sy-mono"
-            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
           >
             RPE
           </span>
@@ -337,9 +320,9 @@ export function ExerciseScreen() {
               alignItems: 'center',
               gap: 8,
               padding: '10px 12px',
-              borderRadius: 16,
-              background: 'rgba(255,199,176,0.08)',
-              border: '1px solid rgba(255,199,176,0.22)',
+              borderRadius: 'var(--sq-16)',
+              background: 'rgba(255,217,138,0.08)',
+              border: '1px solid rgba(255,217,138,0.22)',
               fontSize: 12.5,
               color: '#FFD9C8',
             }}

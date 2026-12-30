@@ -57,7 +57,7 @@ export function BodyScreen() {
           >
             About your body
           </h1>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'rgba(243,241,236,0.68)' }}>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'var(--sy-ink-mid)' }}>
             Used only on this phone to estimate what you burn and need.
           </p>
         </div>
@@ -105,7 +105,7 @@ export function BodyScreen() {
         </div>
         <span
           className="sy-mono"
-          style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+          style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
         >
           A NORMAL DAY, OUTSIDE THE GYM
         </span>
@@ -125,17 +125,17 @@ export function BodyScreen() {
                 onClick={() => p.set({ activity: a })}
                 style={{
                   minHeight: 72,
-                  borderRadius: 22,
+                  borderRadius: 'var(--sq-22)',
                   padding: '12px 14px',
                   textAlign: 'left',
                   font: 'inherit',
                   cursor: 'pointer',
-                  color: '#F3F1EC',
+                  color: '#FFFFFF',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 3,
                   background: on ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.035)',
-                  border: `1px solid ${on ? 'rgba(255,199,176,0.55)' : 'rgba(255,255,255,0.08)'}`,
+                  border: `1px solid ${on ? 'rgba(255,217,138,0.55)' : 'rgba(255,255,255,0.08)'}`,
                 }}
               >
                 <span style={{ fontSize: 14, fontWeight: 500 }}>{ACTIVITY_LABEL[a]}</span>
@@ -147,7 +147,7 @@ export function BodyScreen() {
         <div
           className="sy-glass"
           style={{
-            borderRadius: 22,
+            borderRadius: 'var(--sq-22)',
             padding: '12px 14px',
             display: 'flex',
             flexDirection: 'column',
@@ -164,7 +164,7 @@ export function BodyScreen() {
           >
             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <span style={{ fontSize: 14.5, fontWeight: 500 }}>I know my body fat</span>
-              <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.55)' }}>
+              <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>
                 Optional, for body-fat targets
               </span>
             </span>

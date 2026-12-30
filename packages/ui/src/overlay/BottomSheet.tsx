@@ -70,7 +70,7 @@ export function BottomSheet({ open, onClose, title, children, hideTitle }: Botto
               outline: 'none',
               borderRadius: '34px 34px 0 0',
               padding: '10px 20px calc(24px + var(--sy-safe-bottom))',
-              background: 'rgba(16,20,18,0.92)',
+              background: 'rgba(14,14,14,0.92)',
               backdropFilter: 'blur(30px) saturate(150%)',
               WebkitBackdropFilter: 'blur(30px) saturate(150%)',
               borderTop: '1px solid rgba(255,255,255,0.09)',
@@ -94,7 +94,7 @@ export function BottomSheet({ open, onClose, title, children, hideTitle }: Botto
                   width: 38,
                   height: 4,
                   borderRadius: 2,
-                  background: 'rgba(243,241,236,0.25)',
+                  background: 'rgba(255,255,255,0.25)',
                 }}
               />
             </div>

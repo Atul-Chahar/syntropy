@@ -27,7 +27,7 @@ export function SummaryScreen() {
           left={<IconButton icon="close" label="Close" href="/plan/" />}
           title="Session"
         />
-        <p style={{ color: 'rgba(243,241,236,0.6)' }}>Session not found.</p>
+        <p style={{ color: 'var(--sy-ink-soft)' }}>Session not found.</p>
       </Screen>
     )
   }
@@ -40,12 +40,7 @@ export function SummaryScreen() {
   )
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'sage', strength: 0.42, left: -240, top: -140 },
-        { tone: 'ember', strength: 0.34, right: -260, bottom: -200 },
-      ]}
-    >
+    <Screen>
       <ModalHeader
         left={<IconButton icon="close" label="Close" onClick={() => router.replace('/plan/')} />}
         title={fresh ? 'Session saved' : 'Session'}
@@ -71,9 +66,9 @@ export function SummaryScreen() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'radial-gradient(circle at 35% 25%, #DDEBD4, #A9C3A0 60%, #6F8F63)',
-            color: '#0B0F0D',
-            boxShadow: '0 20px 50px rgba(169,195,160,0.3)',
+            background: 'radial-gradient(circle at 35% 25%, #8EA176, #9FC46E 60%, #182E07)',
+            color: '#0A0A0A',
+            boxShadow: '0 20px 50px rgba(159,196,110,0.3)',
           }}
         >
           <Icon name="check" size={34} stroke={2} />
@@ -100,10 +95,10 @@ export function SummaryScreen() {
             padding="14px 12px"
             style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
           >
-            <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.66)' }}>{k}</span>
+            <span style={{ fontSize: 12, color: 'var(--sy-ink-mid)' }}>{k}</span>
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
               <MetricNumber value={v as number} size={26} decimals={k === 'Volume' ? 1 : 0} />
-              <span style={{ fontSize: 11, color: 'rgba(243,241,236,0.5)' }}>{u}</span>
+              <span style={{ fontSize: 11, color: 'var(--sy-ink-dim)' }}>{u}</span>
             </span>
           </GlassCard>
         ))}
@@ -122,7 +117,7 @@ export function SummaryScreen() {
             <Link
               href="/records/"
               className="sy-mono"
-              style={{ fontSize: 10.5, letterSpacing: '0.06em', color: '#FFC7B0' }}
+              style={{ fontSize: 10.5, letterSpacing: '0.06em', color: '#FFD98A' }}
             >
               ALL RECORDS
             </Link>
@@ -152,14 +147,14 @@ export function SummaryScreen() {
                 <span style={{ fontSize: 14.5, display: 'flex', alignItems: 'center', gap: 6 }}>
                   {exTitle(e.id)}
                   {prs.has(e.id) ? (
-                    <Icon name="trophy" size={13} style={{ color: '#FFC7B0' }} />
+                    <Icon name="trophy" size={13} style={{ color: '#FFD98A' }} />
                   ) : null}
                 </span>
-                <span className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.55)' }}>
+                <span className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
                   {done.map((s) => `${fmtW(s.w, isBwExercise(e.id))}×${s.r}`).join('  ')}
                 </span>
               </span>
-              <span className="sy-mono" style={{ fontSize: 12, color: 'rgba(243,241,236,0.7)' }}>
+              <span className="sy-mono" style={{ fontSize: 12, color: 'var(--sy-ink-mid)' }}>
                 top {fmtW(top.w, isBwExercise(e.id))} kg
               </span>
             </div>
@@ -172,7 +167,7 @@ export function SummaryScreen() {
       <PillButton icon="check" block onClick={() => router.replace('/')}>
         Done
       </PillButton>
-      <p style={{ textAlign: 'center', fontSize: 12, color: 'rgba(243,241,236,0.45)', margin: 0 }}>
+      <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--sy-ink-dim)', margin: 0 }}>
         {fmt(sets)} sets logged to your history. Recovery updates now.
       </p>
     </Screen>
@@ -212,7 +207,7 @@ export function HistoryScreen() {
           >
             <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span style={{ fontSize: 15 }}>{w.name}</span>
-              <span className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.55)' }}>
+              <span className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
                 {shortDate(w.d).toUpperCase()} · {workoutMinutes(w)} MIN · {w.entries.length}{' '}
                 EXERCISES
               </span>
@@ -227,7 +222,7 @@ export function HistoryScreen() {
                     alignItems: 'center',
                     gap: 3,
                     fontSize: 11,
-                    color: '#FFC7B0',
+                    color: '#FFD98A',
                   }}
                 >
                   <Icon name="trophy" size={14} />
@@ -241,7 +236,7 @@ export function HistoryScreen() {
           </GlassCard>
         ))}
         {!list.length ? (
-          <p style={{ color: 'rgba(243,241,236,0.6)', textAlign: 'center' }}>
+          <p style={{ color: 'var(--sy-ink-soft)', textAlign: 'center' }}>
             No sessions yet. Your first one starts from Plan.
           </p>
         ) : null}

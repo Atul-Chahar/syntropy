@@ -29,7 +29,7 @@ export function Kicker({
         fontWeight: 400,
         letterSpacing: '0.06em',
         textTransform: 'uppercase',
-        color: color ?? 'rgba(243,241,236,0.55)',
+        color: color ?? 'var(--sy-ink-soft)',
         ...style,
       }}
     >
@@ -180,8 +180,8 @@ export function MacroRow({
           fontSize: 13,
         }}
       >
-        <span style={{ color: 'rgba(243,241,236,0.8)' }}>{name}</span>
-        <span className="sy-mono" style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)' }}>
+        <span style={{ color: 'rgba(255,255,255,0.8)' }}>{name}</span>
+        <span className="sy-mono" style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>
           {Math.round(value)} / {Math.round(target)} {unit}
         </span>
       </div>
@@ -248,21 +248,21 @@ export function Callout({
 }) {
   const t = {
     peach: {
-      bg: 'rgba(255,199,176,0.07)',
-      bd: 'rgba(255,199,176,0.12)',
-      fg: '#FFC7B0',
+      bg: 'rgba(255,217,138,0.07)',
+      bd: 'rgba(255,217,138,0.12)',
+      fg: '#FFD98A',
       ic: 'sparkle' as IconName,
     },
     sage: {
-      bg: 'rgba(169,195,160,0.08)',
-      bd: 'rgba(169,195,160,0.14)',
-      fg: '#A9C3A0',
+      bg: 'rgba(159,196,110,0.08)',
+      bd: 'rgba(159,196,110,0.14)',
+      fg: '#9FC46E',
       ic: 'leaf' as IconName,
     },
     water: {
-      bg: 'rgba(156,199,224,0.08)',
-      bd: 'rgba(156,199,224,0.14)',
-      fg: '#9CC7E0',
+      bg: 'rgba(79,169,214,0.08)',
+      bd: 'rgba(79,169,214,0.14)',
+      fg: '#4FA9D6',
       ic: 'drop' as IconName,
     },
   }[tone]
@@ -273,12 +273,12 @@ export function Callout({
         gap: 10,
         alignItems: 'flex-start',
         padding: 12,
-        borderRadius: 16,
+        borderRadius: 'var(--sq-16)',
         background: t.bg,
         border: bordered ? `1px solid ${t.bd}` : undefined,
         fontSize: 12.5,
         lineHeight: 1.45,
-        color: 'rgba(243,241,236,0.78)',
+        color: 'rgba(255,255,255,0.78)',
         ...style,
       }}
     >
@@ -301,11 +301,11 @@ export function Tag({
   style?: CSSProperties
 }) {
   const t = {
-    neutral: { bg: 'rgba(255,255,255,0.07)', fg: 'rgba(243,241,236,0.75)' },
-    ember: { bg: 'rgba(255,107,61,0.14)', fg: '#FFB79A' },
-    peach: { bg: 'rgba(255,199,176,0.14)', fg: '#FFD6C4' },
-    sage: { bg: 'rgba(169,195,160,0.14)', fg: '#C9DCBF' },
-    water: { bg: 'rgba(156,199,224,0.14)', fg: '#D3E7F3' },
+    neutral: { bg: 'rgba(255,255,255,0.07)', fg: 'rgba(255,255,255,0.75)' },
+    ember: { bg: 'rgba(240,86,15,0.14)', fg: '#FFD98A' },
+    peach: { bg: 'rgba(255,217,138,0.14)', fg: '#FFE9BD' },
+    sage: { bg: 'rgba(159,196,110,0.14)', fg: '#CFE3AE' },
+    water: { bg: 'rgba(79,169,214,0.14)', fg: '#BFE2F5' },
   }[tone]
   return (
     <span
@@ -351,7 +351,7 @@ export function Sparkline({
   points,
   width = 64,
   height = 26,
-  color = '#FFC7B0',
+  color = '#FFD98A',
 }: {
   points: number[]
   width?: number

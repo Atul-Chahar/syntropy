@@ -99,22 +99,16 @@ type IconButtonProps = {
 }
 
 const ICON_BG: Record<NonNullable<IconButtonProps['variant']>, CSSProperties> = {
-  glass: {
-    background: 'rgba(255,255,255,0.045)',
-    border: '1px solid rgba(255,255,255,0.085)',
-    backdropFilter: 'blur(22px) saturate(140%)',
-    WebkitBackdropFilter: 'blur(22px) saturate(140%)',
-    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.07), 0 24px 48px -24px rgba(0,0,0,0.6)',
-  },
+  glass: { background: '#0A0A0A', border: '1px solid var(--sy-edge)' },
   dark: {
-    background: 'rgba(14,18,16,0.58)',
+    background: 'rgba(10,10,10,0.58)',
     border: '1px solid rgba(255,255,255,0.09)',
     backdropFilter: 'blur(24px) saturate(150%)',
     WebkitBackdropFilter: 'blur(24px) saturate(150%)',
   },
   outline: { background: 'transparent', border: '1px solid rgba(255,255,255,0.12)' },
   plain: { background: 'transparent', border: 0 },
-  bone: { background: '#F3F1EC', color: '#0B0F0D', border: 0 },
+  bone: { background: '#FFFFFF', color: '#0A0A0A', border: 0 },
 }
 
 /** 44 px circular icon button (the boards' back, close, options and header buttons). */

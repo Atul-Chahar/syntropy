@@ -35,13 +35,13 @@ import { toast, useNutrition } from '@/stores'
 const DOTS = [
   '#E2B06A',
   '#F2BE55',
-  '#F3F1EC',
+  '#FFFFFF',
   '#8DAF5C',
   '#CFE3F2',
-  '#FFC7B0',
-  '#A9C3A0',
-  '#FF8A5C',
-  '#9CC7E0',
+  '#FFD98A',
+  '#9FC46E',
+  '#F2703A',
+  '#4FA9D6',
 ]
 const QUICK: [string, number, string][] = [
   ['roti', 1, '1 roti'],
@@ -140,7 +140,7 @@ export function MealReviewScreen() {
           title="Review meal"
         />
         <GlassCard padding={20}>
-          <p style={{ margin: 0, color: 'rgba(243,241,236,0.7)' }}>
+          <p style={{ margin: 0, color: 'var(--sy-ink-mid)' }}>
             Nothing to review. Scan a plate first.
           </p>
         </GlassCard>
@@ -152,12 +152,7 @@ export function MealReviewScreen() {
   }
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'sage', strength: 0.3, size: 520, left: -220, top: -120 },
-        { tone: 'ember', strength: 0.34, right: -260, bottom: -240 },
-      ]}
-    >
+    <Screen>
       <ModalHeader
         left={
           <IconButton
@@ -182,7 +177,7 @@ export function MealReviewScreen() {
               gap: 6,
               fontSize: 14,
               font: 'inherit',
-              color: '#F3F1EC',
+              color: '#FFFFFF',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
             }}
@@ -199,7 +194,7 @@ export function MealReviewScreen() {
             className="sy-mono"
             style={{
               fontSize: 10.5,
-              color: 'rgba(243,241,236,0.58)',
+              color: 'var(--sy-ink-soft)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -211,18 +206,18 @@ export function MealReviewScreen() {
             <span className="sy-dot" style={{ fontSize: 50, lineHeight: 0.95 }}>
               {fmt(Math.round(tot.kcal))}
             </span>
-            <span style={{ fontSize: 14, color: 'rgba(243,241,236,0.62)' }}>kcal</span>
+            <span style={{ fontSize: 14, color: 'var(--sy-ink-soft)' }}>kcal</span>
           </div>
-          <div className="sy-mono" style={{ fontSize: 11.5, color: 'rgba(243,241,236,0.72)' }}>
+          <div className="sy-mono" style={{ fontSize: 11.5, color: 'var(--sy-ink-mid)' }}>
             P {Math.round(tot.protein)} g · C {Math.round(tot.carbs)} g · F {Math.round(tot.fat)} g
           </div>
         </div>
       </div>
       <div aria-hidden="true" style={{ display: 'flex', gap: 4, height: 8 }}>
         {[
-          [split.protein, '#A9C3A0'],
-          [split.carbs, '#FFC7B0'],
-          [split.fat, '#FF8A5C'],
+          [split.protein, '#9FC46E'],
+          [split.carbs, '#FFD98A'],
+          [split.fat, '#F2703A'],
         ].map(([w, c]) => (
           <motion.div
             key={c as string}
@@ -286,8 +281,8 @@ export function MealReviewScreen() {
                           display: 'flex',
                           alignItems: 'center',
                           fontSize: 10.5,
-                          background: 'rgba(255,199,176,0.14)',
-                          color: '#FFD6C4',
+                          background: 'rgba(255,217,138,0.14)',
+                          color: '#FFE9BD',
                           whiteSpace: 'nowrap',
                         }}
                       >
@@ -297,7 +292,7 @@ export function MealReviewScreen() {
                   </div>
                   <span
                     className="sy-mono"
-                    style={{ fontSize: 11, color: 'rgba(243,241,236,0.58)', paddingLeft: 16 }}
+                    style={{ fontSize: 11, color: 'var(--sy-ink-soft)', paddingLeft: 16 }}
                   >
                     {kcal} kcal
                     {it.confidence != null ? ` · ${Math.round(it.confidence * 100)}% match` : ''}
@@ -323,7 +318,7 @@ export function MealReviewScreen() {
             alignItems: 'center',
             height: 40,
             fontSize: 11.5,
-            color: 'rgba(243,241,236,0.55)',
+            color: 'var(--sy-ink-soft)',
           }}
         >
           <span>Portions in pieces, bowls, cups and katoris (150 g)</span>
@@ -344,7 +339,7 @@ export function MealReviewScreen() {
           }}
         >
           <span style={{ fontSize: 15 }}>Ate more later?</span>
-          <Link href={`/meal/add/?slot=${slot}`} style={{ fontSize: 13, color: '#FFC7B0' }}>
+          <Link href={`/meal/add/?slot=${slot}`} style={{ fontSize: 13, color: '#FFD98A' }}>
             Search foods
           </Link>
         </div>
@@ -365,9 +360,9 @@ export function MealReviewScreen() {
                 font: 'inherit',
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
-                background: 'rgba(255,199,176,0.08)',
-                border: '1px solid rgba(255,199,176,0.28)',
-                color: '#FFD6C4',
+                background: 'rgba(255,217,138,0.08)',
+                border: '1px solid rgba(255,217,138,0.28)',
+                color: '#FFE9BD',
               }}
             >
               <Icon name="plus" size={15} />
@@ -382,7 +377,7 @@ export function MealReviewScreen() {
           icon="trash"
           height={44}
           onClick={remove}
-          style={{ alignSelf: 'center', color: 'rgba(243,241,236,0.6)' }}
+          style={{ alignSelf: 'center', color: 'var(--sy-ink-soft)' }}
         >
           Delete this meal
         </PillButton>

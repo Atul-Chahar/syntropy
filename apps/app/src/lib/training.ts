@@ -34,11 +34,11 @@ export function weekDays(S: TrainingState, anchor = today()) {
 }
 
 export const DOT: Record<DayStatus, string> = {
-  done: '#A9C3A0',
-  today: '#FF6B3D',
-  planned: 'rgba(243,241,236,0.45)',
-  rest: 'rgba(243,241,236,0.12)',
-  missed: 'rgba(243,241,236,0.25)',
+  done: '#9FC46E',
+  today: '#F0560F',
+  planned: 'rgba(255,255,255,0.45)',
+  rest: 'rgba(255,255,255,0.12)',
+  missed: 'rgba(255,255,255,0.25)',
 }
 
 export const estMinutes = (r: Routine) => Math.round(r.ex.reduce((a, e) => a + e.sets * 2.6, 6))

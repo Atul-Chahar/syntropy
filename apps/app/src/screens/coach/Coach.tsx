@@ -36,12 +36,7 @@ export function CoachScreen() {
   useEffect(() => void getApiKey().then((k) => setHasKey(!!k || isDemoBuild)), [])
 
   return (
-    <AuthPage
-      orbs={[
-        { tone: 'sage', strength: 0.38, left: -240, bottom: -160 },
-        { tone: 'ember', strength: 0.3, right: -240, top: -80 },
-      ]}
-    >
+    <AuthPage>
       <div
         style={{
           display: 'flex',
@@ -53,7 +48,7 @@ export function CoachScreen() {
         <IconButton icon="chevronLeft" label="Back" onClick={() => router.back()} />
         <span
           className="sy-mono"
-          style={{ fontSize: 11, letterSpacing: '0.08em', color: 'rgba(243,241,236,0.6)' }}
+          style={{ fontSize: 11, letterSpacing: '0.08em', color: 'var(--sy-ink-soft)' }}
         >
           SYNTROPY COACH
         </span>
@@ -73,7 +68,7 @@ export function CoachScreen() {
         <br />
         <span
           style={{
-            background: 'linear-gradient(90deg, #FFC7B0 0%, #FF7A45 45%, #A9C3A0 100%)',
+            background: 'linear-gradient(90deg, #FFD98A 0%, #E76907 45%, #9FC46E 100%)',
             WebkitBackgroundClip: 'text',
             backgroundClip: 'text',
             color: 'transparent',
@@ -95,7 +90,7 @@ export function CoachScreen() {
             width: 180,
             height: 36,
             borderRadius: '50%',
-            background: 'radial-gradient(ellipse, rgba(255,120,80,0.35), rgba(255,120,80,0) 70%)',
+            background: 'radial-gradient(ellipse, rgba(231,105,7,0.35), rgba(231,105,7,0) 70%)',
             filter: 'blur(8px)',
           }}
         />
@@ -120,7 +115,7 @@ export function CoachScreen() {
           textAlign: 'center',
           fontSize: 15,
           lineHeight: 1.5,
-          color: 'rgba(243,241,236,0.68)',
+          color: 'var(--sy-ink-mid)',
         }}
       >
         Ask about meals, training and recovery. It reads your logs, so every answer fits your day.
@@ -155,6 +150,7 @@ export function CoachScreen() {
       </div>
       {!hasKey ? (
         <GlassCard
+          tone="brown"
           href="/settings/ai/"
           radius={20}
           padding="12px 14px"
@@ -163,11 +159,11 @@ export function CoachScreen() {
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            borderColor: 'rgba(255,199,176,0.3)',
+            borderColor: 'rgba(255,217,138,0.3)',
           }}
         >
-          <Icon name="key" size={18} style={{ color: '#FFC7B0' }} />
-          <span style={{ flex: 1, fontSize: 13.5, color: 'rgba(243,241,236,0.8)' }}>
+          <Icon name="key" size={18} style={{ color: '#FFD98A' }} />
+          <span style={{ flex: 1, fontSize: 13.5, color: 'rgba(255,255,255,0.8)' }}>
             Connect your free Gemini key to talk to Coach.
           </span>
           <Icon name="chevronRight" size={16} />
@@ -185,7 +181,7 @@ export function CoachScreen() {
         <PillButton icon="arrowUpRight" iconAfter lifted block href="/coach/chat/">
           Start a chat
         </PillButton>
-        <div style={{ textAlign: 'center', fontSize: 11.5, color: 'rgba(243,241,236,0.45)' }}>
+        <div style={{ textAlign: 'center', fontSize: 11.5, color: 'var(--sy-ink-dim)' }}>
           Coach can make mistakes. It is not medical advice.
         </div>
       </div>
@@ -199,7 +195,7 @@ export function CoachScreen() {
                   flex: 1,
                   minHeight: 54,
                   padding: '8px 14px',
-                  borderRadius: 16,
+                  borderRadius: 'var(--sq-16)',
                   background: 'rgba(255,255,255,0.04)',
                   border: '1px solid rgba(255,255,255,0.07)',
                   display: 'flex',
@@ -218,10 +214,7 @@ export function CoachScreen() {
                 >
                   {t.title}
                 </span>
-                <span
-                  className="sy-mono"
-                  style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.5)' }}
-                >
+                <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-dim)' }}>
                   {shortDate(new Date(t.updatedAt).toISOString().slice(0, 10)).toUpperCase()} ·{' '}
                   {t.messages.length} MESSAGES
                 </span>
@@ -235,9 +228,7 @@ export function CoachScreen() {
             </div>
           ))}
           {!threads.length ? (
-            <p style={{ margin: 0, color: 'rgba(243,241,236,0.55)', fontSize: 13.5 }}>
-              No chats yet.
-            </p>
+            <p style={{ margin: 0, color: 'var(--sy-ink-soft)', fontSize: 13.5 }}>No chats yet.</p>
           ) : null}
         </div>
       </BottomSheet>

@@ -28,13 +28,13 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(255, 199, 176, 0.7);
+  outline: 2px solid rgba(255, 217, 138, 0.7);
   outline-offset: 2px;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: rgba(243, 241, 236, 0.4);
+  color: rgba(255, 255, 255, 0.4);
 }
 
 .hide-scroll {

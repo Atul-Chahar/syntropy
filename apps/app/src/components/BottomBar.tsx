@@ -12,7 +12,7 @@ export function BottomBar({ children, gap = 12 }: { children: ReactNode; gap?: n
         zIndex: 30,
         padding: `28px 20px calc(30px + var(--sy-safe-bottom))`,
         background:
-          'linear-gradient(180deg, rgba(11,15,13,0) 0%, rgba(11,15,13,0.9) 40%, rgba(11,15,13,0.98) 100%)',
+          'linear-gradient(180deg, rgba(10,10,10,0) 0%, rgba(10,10,10,0.9) 40%, rgba(10,10,10,0.98) 100%)',
       }}
     >
       <div style={{ maxWidth: 440, margin: '0 auto', display: 'flex', gap }}>{children}</div>
@@ -44,7 +44,7 @@ export function Header({
           style={{
             fontSize: 11,
             letterSpacing: '0.06em',
-            color: 'rgba(243,241,236,0.55)',
+            color: 'var(--sy-ink-soft)',
             textTransform: 'uppercase',
           }}
         >
@@ -113,7 +113,7 @@ export function ModalHeader({
         {sub ? (
           <span
             className="sy-mono"
-            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.55)' }}
+            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-soft)' }}
           >
             {sub}
           </span>

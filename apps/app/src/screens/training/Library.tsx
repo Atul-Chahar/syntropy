@@ -85,13 +85,7 @@ export function LibraryScreen() {
   }, [q, group, eq, muscle, custom, S.routines, S.workouts, kit])
 
   return (
-    <Screen
-      tabBar
-      orbs={[
-        { tone: 'ember', strength: 0.3, right: -240, top: -120 },
-        { tone: 'sage', strength: 0.34, size: 540, left: -260, bottom: -200 },
-      ]}
-    >
+    <Screen tabBar>
       <Header
         kicker={`${list.length.toLocaleString('en-IN')} EXERCISES`}
         title="Library"
@@ -120,7 +114,7 @@ export function LibraryScreen() {
           borderRadius: 25,
         }}
       >
-        <Icon name="search" size={18} style={{ color: 'rgba(243,241,236,0.6)' }} />
+        <Icon name="search" size={18} style={{ color: 'var(--sy-ink-soft)' }} />
         <span className="sy-sr-only">Search exercises</span>
         <input
           type="search"
@@ -138,7 +132,7 @@ export function LibraryScreen() {
             background: 'transparent',
             font: 'inherit',
             fontSize: 15,
-            color: '#F3F1EC',
+            color: '#FFFFFF',
           }}
         />
       </label>
@@ -178,9 +172,9 @@ export function LibraryScreen() {
                 fontSize: 12.5,
                 flexShrink: 0,
                 cursor: 'pointer',
-                background: on ? 'rgba(169,195,160,0.16)' : 'transparent',
-                color: on ? '#C9DCBF' : 'rgba(243,241,236,0.72)',
-                border: `1px solid ${on ? 'rgba(169,195,160,0.35)' : 'rgba(255,255,255,0.1)'}`,
+                background: on ? 'rgba(159,196,110,0.16)' : 'transparent',
+                color: on ? '#CFE3AE' : 'var(--sy-ink-mid)',
+                border: `1px solid ${on ? 'rgba(159,196,110,0.35)' : 'rgba(255,255,255,0.1)'}`,
               }}
             >
               {label}
@@ -197,20 +191,20 @@ export function LibraryScreen() {
           alignItems: 'center',
           gap: 12,
           padding: 8,
-          borderRadius: 22,
+          borderRadius: 'var(--sq-22)',
           font: 'inherit',
-          color: '#F3F1EC',
+          color: '#FFFFFF',
           cursor: 'pointer',
           textAlign: 'left',
           background: 'transparent',
-          border: '1px dashed rgba(243,241,236,0.25)',
+          border: '1px dashed rgba(255,255,255,0.25)',
         }}
       >
         <span
           style={{
             width: 56,
             height: 56,
-            borderRadius: 16,
+            borderRadius: 'var(--sq-16)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -221,14 +215,14 @@ export function LibraryScreen() {
         </span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <span style={{ fontSize: 15 }}>Create your own exercise</span>
-          <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.58)' }}>
+          <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>
             Name it, tag muscles, no demo needed
           </span>
         </span>
         <Icon
           name="chevronRight"
           size={18}
-          style={{ color: 'rgba(243,241,236,0.6)', marginRight: 8 }}
+          style={{ color: 'var(--sy-ink-soft)', marginRight: 8 }}
         />
       </button>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -262,7 +256,7 @@ export function LibraryScreen() {
                 <span
                   style={{
                     fontSize: 12,
-                    color: 'rgba(243,241,236,0.58)',
+                    color: 'var(--sy-ink-soft)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -285,9 +279,9 @@ export function LibraryScreen() {
                   font: 'inherit',
                   fontSize: 13,
                   cursor: 'pointer',
-                  color: '#C9DCBF',
-                  background: 'rgba(169,195,160,0.1)',
-                  border: '1px solid rgba(169,195,160,0.25)',
+                  color: '#CFE3AE',
+                  background: 'rgba(159,196,110,0.1)',
+                  border: '1px solid rgba(159,196,110,0.25)',
                 }}
               >
                 <Icon name="plus" size={14} />
@@ -303,12 +297,12 @@ export function LibraryScreen() {
         ) : null}
         <span
           className="sy-mono"
-          style={{ fontSize: 10, textAlign: 'center', color: 'rgba(243,241,236,0.4)' }}
+          style={{ fontSize: 10, textAlign: 'center', color: 'var(--sy-ink-dim)' }}
         >
           ANIMATIONS: EXERCISEDB
         </span>
         {!list.length ? (
-          <p style={{ textAlign: 'center', color: 'rgba(243,241,236,0.55)', fontSize: 13.5 }}>
+          <p style={{ textAlign: 'center', color: 'var(--sy-ink-soft)', fontSize: 13.5 }}>
             No exercise matches. Try another word or create your own.
           </p>
         ) : null}
@@ -411,7 +405,7 @@ function CreateExercise({
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <span className="sy-mono" style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.5)' }}>
+        <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-dim)' }}>
           BODY PART
         </span>
         <Segmented
@@ -429,7 +423,7 @@ function CreateExercise({
             { value: 'waist', label: 'Core' },
           ]}
         />
-        <span className="sy-mono" style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.5)' }}>
+        <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-dim)' }}>
           EQUIPMENT
         </span>
         <Segmented

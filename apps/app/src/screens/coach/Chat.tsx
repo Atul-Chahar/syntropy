@@ -111,7 +111,7 @@ function Card({
         ...style,
         width: 108,
         height: 118,
-        borderRadius: 20,
+        borderRadius: 'var(--sq-20)',
         overflow: 'hidden',
       }}
     >
@@ -124,7 +124,7 @@ function Card({
             top: 6,
             width: 96,
             height: 72,
-            borderRadius: 14,
+            borderRadius: 'var(--sq-14)',
             overflow: 'hidden',
             background: '#2A221B',
           }}
@@ -147,12 +147,12 @@ function Card({
             top: 8,
             right: 8,
             height: 70,
-            borderRadius: 12,
+            borderRadius: 'var(--sq-12)',
             padding: 9,
             display: 'flex',
             flexDirection: 'column',
             gap: 5,
-            background: 'rgba(243,241,236,0.92)',
+            background: 'rgba(255,255,255,0.92)',
           }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -161,7 +161,7 @@ function Card({
                 height: 14,
                 padding: '0 4px',
                 borderRadius: 4,
-                background: '#FF6B3D',
+                background: '#F0560F',
                 color: '#FFF',
                 fontSize: 7.5,
                 fontWeight: 700,
@@ -209,7 +209,7 @@ function Card({
         >
           {a.name}
         </span>
-        <span className="sy-mono" style={{ fontSize: 9.5, color: 'rgba(243,241,236,0.55)' }}>
+        <span className="sy-mono" style={{ fontSize: 9.5, color: 'var(--sy-ink-soft)' }}>
           {a.size}
         </span>
       </div>
@@ -442,32 +442,6 @@ export function ChatScreen() {
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'var(--sy-void)', overflow: 'hidden' }}>
       <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          right: -260,
-          top: -120,
-          width: 560,
-          height: 560,
-          borderRadius: '50%',
-          background:
-            'radial-gradient(circle at center, rgba(255,107,61,0.28) 0%, rgba(255,107,61,0.10) 38%, rgba(255,107,61,0) 70%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          left: -260,
-          bottom: -200,
-          width: 560,
-          height: 560,
-          borderRadius: '50%',
-          background:
-            'radial-gradient(circle at center, rgba(137,170,124,0.34) 0%, rgba(137,170,124,0.12) 38%, rgba(137,170,124,0) 70%)',
-        }}
-      />
-      <div
         style={{
           position: 'absolute',
           left: 20,
@@ -488,7 +462,7 @@ export function ChatScreen() {
             setThreadId(null)
             router.replace('/coach/chat/')
           }}
-          style={{ color: '#FFC7B0' }}
+          style={{ color: '#FFD98A' }}
         />
         <h1 style={{ margin: 0, fontSize: 18, fontWeight: 500, letterSpacing: '-0.02em' }}>
           Coach
@@ -523,7 +497,7 @@ export function ChatScreen() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, paddingTop: 4 }}>
           <CoachOrb size={60} state={thinking ? 'thinking' : 'idle'} glow={false} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <span style={{ fontSize: 14, color: 'rgba(243,241,236,0.62)' }}>
+            <span style={{ fontSize: 14, color: 'var(--sy-ink-soft)' }}>
               Hi, {firstName(name)}!
             </span>
             <span style={{ fontSize: 23, fontWeight: 500, letterSpacing: '-0.03em' }}>
@@ -566,10 +540,7 @@ export function ChatScreen() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <CoachOrb size={26} glow={false} />
                   <span style={{ fontSize: 13, fontWeight: 500 }}>Coach</span>
-                  <span
-                    className="sy-mono"
-                    style={{ fontSize: 10, color: 'rgba(243,241,236,0.5)' }}
-                  >
+                  <span className="sy-mono" style={{ fontSize: 10, color: 'var(--sy-ink-dim)' }}>
                     {hhmm(new Date(m.at))}
                   </span>
                 </div>
@@ -583,14 +554,14 @@ export function ChatScreen() {
                     gap: 10,
                     fontSize: 14,
                     lineHeight: 1.5,
-                    color: m.error ? '#FFC7B0' : 'rgba(243,241,236,0.86)',
+                    color: m.error ? '#FFD98A' : 'rgba(255,255,255,0.86)',
                   }}
                 >
                   <Markdown text={m.text} />
                   {m.error && /key/i.test(m.text) ? (
                     <a
                       href="/settings/ai/"
-                      style={{ color: '#FFC7B0', fontSize: 13, textDecoration: 'underline' }}
+                      style={{ color: '#FFD98A', fontSize: 13, textDecoration: 'underline' }}
                     >
                       Open AI settings
                     </a>
@@ -617,10 +588,10 @@ export function ChatScreen() {
                               fontSize: 12.5,
                               cursor: done ? 'default' : 'pointer',
                               background: primary
-                                ? 'rgba(169,195,160,0.12)'
+                                ? 'rgba(159,196,110,0.12)'
                                 : 'rgba(255,255,255,0.06)',
-                              border: `1px solid ${primary ? 'rgba(169,195,160,0.3)' : 'rgba(255,255,255,0.1)'}`,
-                              color: primary ? '#C9DCBF' : '#F3F1EC',
+                              border: `1px solid ${primary ? 'rgba(159,196,110,0.3)' : 'rgba(255,255,255,0.1)'}`,
+                              color: primary ? '#CFE3AE' : '#FFFFFF',
                               opacity: done ? 0.55 : 1,
                             }}
                           >
@@ -650,7 +621,7 @@ export function ChatScreen() {
                   borderRadius: '6px 22px 22px 22px',
                   fontSize: 14,
                   lineHeight: 1.5,
-                  color: 'rgba(243,241,236,0.86)',
+                  color: 'rgba(255,255,255,0.86)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 10,
@@ -690,7 +661,7 @@ export function ChatScreen() {
           right: 0,
           bottom: 'calc(196px + var(--sy-safe-bottom))',
           height: 40,
-          background: 'linear-gradient(0deg, rgba(11,15,13,0.95), rgba(11,15,13,0))',
+          background: 'linear-gradient(0deg, rgba(10,10,10,0.95), rgba(10,10,10,0))',
           pointerEvents: 'none',
         }}
       />
@@ -751,7 +722,7 @@ export function ChatScreen() {
                   ...fadedBorder,
                   position: 'relative',
                   height: 92,
-                  borderRadius: 22,
+                  borderRadius: 'var(--sq-22)',
                   padding: '0 10px 10px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -760,7 +731,7 @@ export function ChatScreen() {
                   textAlign: 'left',
                   overflow: 'visible',
                   font: 'inherit',
-                  color: '#F3F1EC',
+                  color: '#FFFFFF',
                   cursor: 'pointer',
                 }}
               >
@@ -833,7 +804,7 @@ export function ChatScreen() {
             background: 'transparent',
             font: 'inherit',
             fontSize: 15,
-            color: '#F3F1EC',
+            color: '#FFFFFF',
           }}
         />
         <IconButton
@@ -841,7 +812,7 @@ export function ChatScreen() {
           label="Speak"
           variant="plain"
           onClick={() => toast('Tap the mic on your keyboard to dictate.', { icon: 'mic' })}
-          style={{ color: 'rgba(243,241,236,0.75)' }}
+          style={{ color: 'rgba(255,255,255,0.75)' }}
         />
         <button
           type="submit"
@@ -856,10 +827,10 @@ export function ChatScreen() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#1A0E08',
+            color: '#FFFFFF',
             cursor: 'pointer',
-            background: 'radial-gradient(circle at 32% 25%, #FFC2A3 0%, #FF7A4A 50%, #E0501F 100%)',
-            boxShadow: '0 8px 20px rgba(255,107,61,0.4), inset 0 1px 0 rgba(255,255,255,0.5)',
+            background: 'var(--sy-fab)',
+            boxShadow: '0 8px 20px rgba(240,86,15,0.4), inset 0 1px 0 rgba(255,255,255,0.5)',
             opacity: thinking ? 0.6 : 1,
           }}
         >
@@ -901,7 +872,7 @@ function PdfMini() {
           width: 38,
           height: 48,
           borderRadius: 8,
-          background: 'rgba(243,241,236,0.85)',
+          background: 'rgba(255,255,255,0.85)',
           transform: 'rotate(-10deg)',
           boxShadow: '0 8px 16px rgba(0,0,0,0.35)',
         }}
@@ -914,7 +885,7 @@ function PdfMini() {
           width: 38,
           height: 48,
           borderRadius: 8,
-          background: '#F3F1EC',
+          background: '#FFFFFF',
           transform: 'rotate(8deg)',
           boxShadow: '0 8px 16px rgba(0,0,0,0.35)',
           display: 'flex',
@@ -927,7 +898,7 @@ function PdfMini() {
             height: 11,
             padding: '0 3px',
             borderRadius: 3,
-            background: '#FF6B3D',
+            background: '#F0560F',
             color: '#fff',
             fontSize: 6.5,
             fontWeight: 700,
@@ -943,14 +914,14 @@ function PdfMini() {
 }
 function PlanMini() {
   const c = [
-    '#A9C3A0',
+    '#9FC46E',
     'rgba(255,255,255,0.12)',
-    '#A9C3A0',
-    '#FF6B3D',
+    '#9FC46E',
+    '#F0560F',
     'rgba(255,255,255,0.12)',
-    'rgba(243,241,236,0.45)',
+    'rgba(255,255,255,0.45)',
     'rgba(255,255,255,0.12)',
-    '#A9C3A0',
+    '#9FC46E',
   ]
   return (
     <span
@@ -959,7 +930,7 @@ function PlanMini() {
         gridTemplateColumns: 'repeat(4, 11px)',
         gap: 3,
         padding: 8,
-        borderRadius: 14,
+        borderRadius: 'var(--sq-14)',
         background: 'rgba(28,34,31,0.95)',
         border: '1px solid rgba(255,255,255,0.12)',
         boxShadow: '0 10px 20px rgba(0,0,0,0.4)',

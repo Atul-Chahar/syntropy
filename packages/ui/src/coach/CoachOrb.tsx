@@ -95,7 +95,7 @@ export function TypingDots() {
 export const fadedBorder: CSSProperties = {
   border: '1px solid transparent',
   background:
-    'linear-gradient(rgba(22,27,24,.78),rgba(22,27,24,.78)) padding-box,linear-gradient(155deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,0) 62%,rgba(255,199,176,.22) 100%) border-box',
+    'linear-gradient(rgba(18,18,18,.78),rgba(18,18,18,.78)) padding-box,linear-gradient(155deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,0) 62%,rgba(255,217,138,.22) 100%) border-box',
   backdropFilter: 'blur(22px) saturate(140%)',
   WebkitBackdropFilter: 'blur(22px) saturate(140%)',
 }
@@ -103,5 +103,5 @@ export const fadedBorder: CSSProperties = {
 export const fadedBorderUser: CSSProperties = {
   border: '1px solid transparent',
   background:
-    'linear-gradient(rgba(58,44,38,.72),rgba(58,44,38,.72)) padding-box,linear-gradient(200deg,rgba(255,199,176,.55) 0%,rgba(255,199,176,.08) 40%,rgba(255,255,255,0) 70%) border-box',
+    'linear-gradient(rgba(74,48,37,.72),rgba(74,48,37,.72)) padding-box,linear-gradient(200deg,rgba(255,217,138,.55) 0%,rgba(255,217,138,.08) 40%,rgba(255,255,255,0) 70%) border-box',
 }

@@ -80,7 +80,7 @@ function DotGrid() {
                   cy={y}
                   r="3.6"
                   fill="none"
-                  stroke="rgba(243,241,236,0.1)"
+                  stroke="rgba(255,255,255,0.1)"
                   strokeWidth="0.8"
                 />
               )
@@ -89,13 +89,13 @@ function DotGrid() {
             return (
               <g key={d}>
                 {d === t ? (
-                  <circle cx={x} cy={y} r="6.4" fill="none" stroke="#FFC7B0" strokeWidth="1.2" />
+                  <circle cx={x} cy={y} r="6.4" fill="none" stroke="#FFD98A" strokeWidth="1.2" />
                 ) : null}
                 <circle
                   cx={x}
                   cy={y}
                   r="4.2"
-                  fill={op == null ? 'rgba(243,241,236,0.07)' : '#FF6B3D'}
+                  fill={op == null ? 'rgba(255,255,255,0.07)' : '#F0560F'}
                   fillOpacity={op ?? 1}
                 />
               </g>
@@ -115,7 +115,7 @@ function DotGrid() {
               transform:
                 m.x > 290 ? 'translateX(-100%)' : m.x < 20 ? undefined : 'translateX(-50%)',
               fontSize: 10,
-              color: 'rgba(243,241,236,0.5)',
+              color: 'var(--sy-ink-dim)',
             }}
           >
             {m.label}
@@ -194,13 +194,7 @@ export function StatsScreen() {
   }, [S, t])
 
   return (
-    <Screen
-      tabBar
-      orbs={[
-        { tone: 'ember', strength: 0.3, right: -240, top: -120 },
-        { tone: 'sage', strength: 0.36, size: 540, left: -260, bottom: -200 },
-      ]}
-    >
+    <Screen tabBar>
       <Header
         kicker="PROGRESS & HISTORY"
         title="Stats"
@@ -228,7 +222,7 @@ export function StatsScreen() {
             <span
               style={{
                 fontSize: 11,
-                color: 'rgba(243,241,236,0.58)',
+                color: 'var(--sy-ink-soft)',
                 whiteSpace: 'nowrap',
                 letterSpacing: '-0.01em',
               }}
@@ -247,12 +241,13 @@ export function StatsScreen() {
               <span className="sy-dot" style={{ fontSize: fitDot(String(v), 25), lineHeight: 1 }}>
                 {v}
               </span>
-              <span style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.55)' }}>{u}</span>
+              <span style={{ fontSize: 10.5, color: 'var(--sy-ink-soft)' }}>{u}</span>
             </span>
           </GlassCard>
         ))}
       </div>
       <GlassCard
+        tone="orange"
         as="section"
         aria-label="Activity"
         radius={28}
@@ -261,7 +256,7 @@ export function StatsScreen() {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <span style={{ fontSize: 15, fontWeight: 500 }}>Activity</span>
-          <span className="sy-mono" style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.5)' }}>
+          <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-dim)' }}>
             26 WEEKS
           </span>
         </div>
@@ -273,7 +268,7 @@ export function StatsScreen() {
             gap: 5,
             justifyContent: 'flex-end',
             fontSize: 10.5,
-            color: 'rgba(243,241,236,0.5)',
+            color: 'var(--sy-ink-dim)',
           }}
         >
           Less
@@ -284,7 +279,7 @@ export function StatsScreen() {
                 width: 8,
                 height: 8,
                 borderRadius: 4,
-                background: i ? '#FF6B3D' : 'rgba(243,241,236,0.07)',
+                background: i ? '#F0560F' : 'rgba(255,255,255,0.07)',
                 opacity: i ? o : 1,
               }}
             />
@@ -319,7 +314,7 @@ export function StatsScreen() {
                 gap: 8,
               }}
             >
-              <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)', minWidth: 0 }}>
+              <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)', minWidth: 0 }}>
                 Sets per week, by muscle
               </span>
               <Segmented
@@ -346,7 +341,7 @@ export function StatsScreen() {
                   height: 30,
                 }}
               >
-                <span style={{ fontSize: 13, color: 'rgba(243,241,236,0.82)' }}>
+                <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.82)' }}>
                   {muscleName(b.m)}
                 </span>
                 <span
@@ -365,7 +360,7 @@ export function StatsScreen() {
                       top: -3,
                       bottom: -3,
                       borderRadius: 6,
-                      border: '1px dashed rgba(169,195,160,0.35)',
+                      border: '1px dashed rgba(159,196,110,0.35)',
                     }}
                   />
                   <span
@@ -376,21 +371,21 @@ export function StatsScreen() {
                       height: 8,
                       borderRadius: 4,
                       width: `${Math.min(100, (b.v / 25) * 100)}%`,
-                      background: b.v < 10 ? '#FFC7B0' : b.v <= 20 ? '#A9C3A0' : '#FF6B3D',
+                      background: b.v < 10 ? '#FFD98A' : b.v <= 20 ? '#9FC46E' : '#F0560F',
                       transition: 'width 500ms var(--sy-ease)',
                     }}
                   />
                 </span>
                 <span
                   className="sy-mono"
-                  style={{ fontSize: 11.5, textAlign: 'right', color: 'rgba(243,241,236,0.72)' }}
+                  style={{ fontSize: 11.5, textAlign: 'right', color: 'var(--sy-ink-mid)' }}
                 >
                   {b.v.toFixed(range === 'wk' ? 0 : 1)}
                 </span>
               </div>
             ))}
             {!balance.length ? (
-              <p style={{ margin: 0, fontSize: 13, color: 'rgba(243,241,236,0.55)' }}>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--sy-ink-soft)' }}>
                 No sets in this range yet.
               </p>
             ) : null}
@@ -401,7 +396,7 @@ export function StatsScreen() {
                 gap: 6,
                 paddingTop: 4,
                 fontSize: 11,
-                color: 'rgba(243,241,236,0.52)',
+                color: 'var(--sy-ink-dim)',
               }}
             >
               <span
@@ -409,7 +404,7 @@ export function StatsScreen() {
                   width: 16,
                   height: 8,
                   borderRadius: 4,
-                  border: '1px dashed rgba(169,195,160,0.5)',
+                  border: '1px dashed rgba(159,196,110,0.5)',
                 }}
               />
               Productive range · 10–20 sets / week
@@ -429,7 +424,7 @@ export function StatsScreen() {
                 paddingLeft: 6,
               }}
             >
-              <span style={{ fontSize: 13, lineHeight: 1.45, color: 'rgba(243,241,236,0.78)' }}>
+              <span style={{ fontSize: 13, lineHeight: 1.45, color: 'rgba(255,255,255,0.78)' }}>
                 {topFatigue.length
                   ? `${topFatigue.join(', ')} carry the most fatigue from this week.`
                   : 'Everything is recovered. A good day to train hard.'}
@@ -448,7 +443,7 @@ export function StatsScreen() {
         ) : null}
         {tab === 'strength' ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)', paddingBottom: 6 }}>
+            <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)', paddingBottom: 6 }}>
               Estimated one-rep max
             </span>
             {strength.map((s) => (
@@ -486,7 +481,7 @@ export function StatsScreen() {
                   <span style={{ fontSize: 14 }}>{s.v.toFixed(1)} kg</span>
                   <span
                     className="sy-mono"
-                    style={{ fontSize: 10, color: s.d >= 0 ? '#C9DCBF' : '#FFC7B0' }}
+                    style={{ fontSize: 10, color: s.d >= 0 ? '#CFE3AE' : '#FFD98A' }}
                   >
                     {s.d >= 0 ? '+' : '−'}
                     {Math.abs(s.d).toFixed(1)} · 90D
@@ -495,7 +490,7 @@ export function StatsScreen() {
               </Link>
             ))}
             {!strength.length ? (
-              <p style={{ margin: 0, fontSize: 13, color: 'rgba(243,241,236,0.55)' }}>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--sy-ink-soft)' }}>
                 Log a few sessions to see strength trends.
               </p>
             ) : null}
@@ -503,6 +498,8 @@ export function StatsScreen() {
         ) : null}
       </GlassCard>
       <GlassCard
+        tone="crimson"
+        rim={14}
         href="/records/"
         aria-label="Personal records"
         radius={26}
@@ -522,7 +519,7 @@ export function StatsScreen() {
             style={{
               fontSize: 10.5,
               letterSpacing: '0.04em',
-              color: 'rgba(243,241,236,0.55)',
+              color: 'var(--sy-ink-soft)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -533,16 +530,16 @@ export function StatsScreen() {
           </span>
         </span>
         <span style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-          <span className="sy-dot" style={{ fontSize: 24, lineHeight: 1, color: '#FFE6DA' }}>
+          <span className="sy-dot" style={{ fontSize: 24, lineHeight: 1, color: '#FFF3D6' }}>
             {records.month}
           </span>
-          <span style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.55)' }}>this month</span>
+          <span style={{ fontSize: 10.5, color: 'var(--sy-ink-soft)' }}>this month</span>
         </span>
-        <Icon name="chevronRight" size={18} style={{ color: 'rgba(243,241,236,0.5)' }} />
+        <Icon name="chevronRight" size={18} style={{ color: 'var(--sy-ink-dim)' }} />
       </GlassCard>
       <Link
         href="/progress/"
-        style={{ textAlign: 'center', fontSize: 13, color: 'rgba(243,241,236,0.6)' }}
+        style={{ textAlign: 'center', fontSize: 13, color: 'var(--sy-ink-soft)' }}
       >
         Body progress
         {rate != null ? ` · ${fmtBodyW(rate, units, 2)} / week` : ''}

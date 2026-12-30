@@ -34,7 +34,7 @@ export function TabBar({ active }: { active: TabKey }) {
         alignItems: 'center',
         justifyContent: 'space-between',
         zIndex: 40,
-        background: 'rgba(14,18,16,0.58)',
+        background: 'rgba(10,10,10,0.58)',
         border: '1px solid rgba(255,255,255,0.09)',
         backdropFilter: 'blur(24px) saturate(150%)',
         WebkitBackdropFilter: 'blur(24px) saturate(150%)',
@@ -56,10 +56,9 @@ export function TabBar({ active }: { active: TabKey }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#1A0E08',
-                background:
-                  'radial-gradient(circle at 32% 25%, #FFC2A3 0%, #FF7A4A 45%, #E0501F 100%)',
-                boxShadow: '0 10px 28px rgba(255,107,61,0.45), inset 0 1px 0 rgba(255,255,255,0.5)',
+                color: '#FFFFFF',
+                background: 'var(--sy-fab)',
+                boxShadow: '0 10px 28px rgba(192,3,35,0.4), inset 0 0 0 1px rgba(255,150,165,0.32)',
               }}
             >
               <Icon name="scan" size={24} stroke={1.8} />
@@ -82,14 +81,19 @@ export function TabBar({ active }: { active: TabKey }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: on ? '#0B0F0D' : 'rgba(243,241,236,0.66)',
+              color: on ? '#0A0A0A' : 'var(--sy-ink-mid)',
             }}
           >
             {on ? (
               <motion.span
                 layoutId="tab-thumb"
                 transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                style={{ position: 'absolute', inset: 0, borderRadius: 26, background: '#F3F1EC' }}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  borderRadius: 26,
+                  background: '#FFFFFF',
+                }}
               />
             ) : null}
             <Icon

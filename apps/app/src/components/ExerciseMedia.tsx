@@ -101,7 +101,7 @@ export function ExerciseMedia({
       {credit && showGif ? (
         <span
           className="sy-mono"
-          style={{ fontSize: 9.5, letterSpacing: '0.04em', color: 'rgba(243,241,236,0.42)' }}
+          style={{ fontSize: 9.5, letterSpacing: '0.04em', color: 'var(--sy-ink-dim)' }}
         >
           ANIMATION: EXERCISEDB
         </span>

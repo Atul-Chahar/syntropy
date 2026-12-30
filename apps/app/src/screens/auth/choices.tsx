@@ -19,7 +19,7 @@ export function StepIntro({ title, lede }: { title: ReactNode; lede?: ReactNode 
         {title}
       </h1>
       {lede ? (
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'rgba(243,241,236,0.68)' }}>
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'var(--sy-ink-mid)' }}>
           {lede}
         </p>
       ) : null}
@@ -32,7 +32,7 @@ export function Kick({ children }: { children: ReactNode }) {
   return (
     <span
       className="sy-mono"
-      style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+      style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
     >
       {children}
     </span>
@@ -65,17 +65,17 @@ export function OptionCard({
       onClick={onClick}
       style={{
         minHeight,
-        borderRadius: 22,
+        borderRadius: 'var(--sq-22)',
         padding: '12px 14px',
         textAlign: 'left',
         font: 'inherit',
         cursor: 'pointer',
-        color: '#F3F1EC',
+        color: '#FFFFFF',
         display: 'flex',
         alignItems: 'center',
         gap: 12,
         background: on ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.035)',
-        border: `1px solid ${on ? 'rgba(255,199,176,0.55)' : 'rgba(255,255,255,0.08)'}`,
+        border: `1px solid ${on ? 'rgba(255,217,138,0.55)' : 'rgba(255,255,255,0.08)'}`,
         transition: 'background 250ms, border-color 250ms',
       }}
     >
@@ -86,12 +86,12 @@ export function OptionCard({
             width: 36,
             height: 36,
             flexShrink: 0,
-            borderRadius: 12,
+            borderRadius: 'var(--sq-12)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: on ? 'rgba(255,107,61,0.18)' : 'rgba(255,255,255,0.06)',
-            color: on ? '#FFB79A' : 'rgba(243,241,236,0.7)',
+            background: on ? 'rgba(240,86,15,0.18)' : 'rgba(255,255,255,0.06)',
+            color: on ? '#FFD98A' : 'var(--sy-ink-mid)',
           }}
         >
           <Icon name={icon} size={18} />
@@ -126,16 +126,16 @@ export function ChipToggle({
       style={{
         minHeight: 44,
         padding: '0 16px',
-        borderRadius: 22,
+        borderRadius: 'var(--sq-22)',
         font: 'inherit',
         fontSize: 13.5,
         cursor: 'pointer',
         display: 'inline-flex',
         alignItems: 'center',
         gap: 6,
-        color: on ? '#0B0F0D' : '#F3F1EC',
-        background: on ? '#F3F1EC' : 'rgba(255,255,255,0.05)',
-        border: `1px solid ${on ? '#F3F1EC' : 'rgba(255,255,255,0.1)'}`,
+        color: on ? '#0A0A0A' : '#FFFFFF',
+        background: on ? '#FFFFFF' : 'rgba(255,255,255,0.05)',
+        border: `1px solid ${on ? '#FFFFFF' : 'rgba(255,255,255,0.1)'}`,
         transition: 'background 200ms, color 200ms',
       }}
     >

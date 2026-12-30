@@ -33,10 +33,7 @@ export function FormGuideScreen() {
   const steps = (ex?.st ?? []).filter((s) => !/^repeat for/i.test(s))
 
   return (
-    <Screen
-      orbs={[{ tone: 'ember', strength: 0.3, size: 520, right: -260, bottom: -220 }]}
-      contentClassName="pb-cta"
-    >
+    <Screen contentClassName="pb-cta">
       <div
         style={{
           display: 'flex',
@@ -76,8 +73,8 @@ export function FormGuideScreen() {
               justifyContent: 'center',
               gap: 18,
               padding: '18px 0',
-              borderRadius: 32,
-              background: 'linear-gradient(180deg, #151A17 0%, #0D110F 100%)',
+              borderRadius: 'var(--sq-32)',
+              background: 'linear-gradient(180deg, #161616 0%, #0A0A0A 100%)',
               border: '1px solid rgba(255,255,255,0.08)',
             }}
           >
@@ -122,7 +119,7 @@ export function FormGuideScreen() {
         >
           <span
             className="sy-mono"
-            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
           >
             HOW TO
           </span>
@@ -148,13 +145,13 @@ export function FormGuideScreen() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontSize: 11,
-                    background: 'rgba(255,107,61,0.14)',
-                    color: '#FFB79A',
+                    background: 'rgba(240,86,15,0.14)',
+                    color: '#FFD98A',
                   }}
                 >
                   {i + 1}
                 </span>
-                <span style={{ fontSize: 14, lineHeight: 1.5, color: 'rgba(243,241,236,0.84)' }}>
+                <span style={{ fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.84)' }}>
                   {s}
                 </span>
               </li>

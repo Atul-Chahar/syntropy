@@ -19,13 +19,13 @@ const TIMERS = [0, 3, 10] as const
 
 /** Lines a first photo up: head near the top, knees near the bottom, centred. */
 function FrameGuide() {
-  const line = '1px dashed rgba(243,241,236,0.35)'
+  const line = '1px dashed rgba(255,255,255,0.35)'
   const tag = {
     position: 'absolute',
     right: 12,
     fontSize: 10,
     letterSpacing: '0.06em',
-    color: 'rgba(243,241,236,0.55)',
+    color: 'var(--sy-ink-soft)',
   } as const
   return (
     <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
@@ -234,7 +234,7 @@ export function PhotoCaptureScreen() {
           position: 'absolute',
           inset: 0,
           background:
-            'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,107,61,0.16), rgba(255,107,61,0) 70%)',
+            'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(240,86,15,0.16), rgba(240,86,15,0) 70%)',
           pointerEvents: 'none',
         }}
       />
@@ -305,10 +305,10 @@ export function PhotoCaptureScreen() {
             height: '100%',
             maxWidth: '100%',
             aspectRatio: '3 / 4',
-            borderRadius: 28,
+            borderRadius: 'var(--sq-28)',
             overflow: 'hidden',
             border: '1px solid rgba(255,255,255,0.1)',
-            background: 'linear-gradient(170deg, #2A302C 0%, #151917 100%)',
+            background: 'linear-gradient(170deg, #222222 0%, #121212 100%)',
           }}
         >
           <LiveVideo
@@ -387,8 +387,8 @@ export function PhotoCaptureScreen() {
               fontSize: 11,
               letterSpacing: '0.06em',
               color: 'var(--sy-peach-badge)',
-              background: 'rgba(10,13,12,0.55)',
-              border: '1px solid rgba(255,199,176,0.25)',
+              background: 'rgba(6,6,6,0.55)',
+              border: '1px solid rgba(255,217,138,0.25)',
               backdropFilter: 'blur(12px)',
             }}
           >
@@ -420,8 +420,8 @@ export function PhotoCaptureScreen() {
                   alignItems: 'center',
                   fontSize: 12,
                   color: ghostOn ? 'var(--sy-bone)' : 'var(--sy-text-66)',
-                  background: ghostOn ? 'rgba(169,195,160,0.3)' : 'rgba(10,13,12,0.55)',
-                  border: `1px solid ${ghostOn ? 'rgba(169,195,160,0.45)' : 'rgba(255,255,255,0.12)'}`,
+                  background: ghostOn ? 'rgba(159,196,110,0.3)' : 'rgba(6,6,6,0.55)',
+                  border: `1px solid ${ghostOn ? 'rgba(159,196,110,0.45)' : 'rgba(255,255,255,0.12)'}`,
                   backdropFilter: 'blur(12px)',
                 }}
               >
@@ -579,7 +579,7 @@ export function PhotoCaptureScreen() {
                     height: '100%',
                     borderRadius: '50%',
                     background: 'var(--sy-fab)',
-                    boxShadow: '0 10px 28px rgba(255,107,61,0.45)',
+                    boxShadow: '0 10px 28px rgba(240,86,15,0.45)',
                   }}
                 />
               </button>

@@ -32,11 +32,11 @@ export function Trophy({ size = 36, glow = false }: { size?: number; glow?: bool
         alignItems: 'center',
         justifyContent: 'center',
         background: glow
-          ? 'radial-gradient(circle at 35% 25%, #FFE6DA, #FFC7B0 55%, #E3906C)'
-          : 'rgba(255,199,176,0.12)',
-        border: glow ? 'none' : '1px solid rgba(255,199,176,0.26)',
-        color: glow ? '#1A0E08' : '#FFC7B0',
-        boxShadow: glow ? '0 14px 40px rgba(255,199,176,0.28)' : undefined,
+          ? 'radial-gradient(circle at 35% 25%, #FFF3D6, #FFD98A 55%, #E0A94A)'
+          : 'rgba(255,217,138,0.12)',
+        border: glow ? 'none' : '1px solid rgba(255,217,138,0.26)',
+        color: glow ? '#FFFFFF' : '#FFD98A',
+        boxShadow: glow ? '0 14px 40px rgba(255,217,138,0.28)' : undefined,
       }}
     >
       <Icon name="trophy" size={Math.round(size * 0.44)} stroke={glow ? 1.8 : 1.6} />
@@ -102,7 +102,7 @@ export function RecordRow({
           style={{
             fontSize: 10.5,
             letterSpacing: '0.04em',
-            color: 'rgba(243,241,236,0.55)',
+            color: 'var(--sy-ink-soft)',
             textTransform: 'uppercase',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
@@ -123,7 +123,7 @@ export function RecordRow({
                   fontSize: 9.5,
                   letterSpacing: '0.05em',
                   textTransform: 'uppercase',
-                  background: 'rgba(255,199,176,0.1)',
+                  background: 'rgba(255,217,138,0.1)',
                   color: '#FFD9C8',
                 }}
               >
@@ -138,7 +138,7 @@ export function RecordRow({
           {fmtRecord(top.kind, top.value)}
         </span>
         {top.prev > 0 ? (
-          <span className="sy-mono" style={{ fontSize: 10.5, color: '#C9DCBF' }}>
+          <span className="sy-mono" style={{ fontSize: 10.5, color: '#CFE3AE' }}>
             {fmtGain(top.kind, top.value, top.prev)}
           </span>
         ) : null}

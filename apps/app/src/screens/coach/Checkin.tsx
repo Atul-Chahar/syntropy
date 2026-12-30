@@ -201,12 +201,7 @@ export function CheckinScreen() {
 
   const k = c.kcalChange
   return (
-    <Screen
-      orbs={[
-        { tone: 'ember', strength: 0.32, right: -240, top: -120 },
-        { tone: 'sage', strength: 0.4, left: -240, bottom: -200 },
-      ]}
-    >
+    <Screen>
       <ModalHeader
         left={<IconButton icon="close" label="Close" onClick={() => router.back()} />}
         title="Weekly check-in"
@@ -217,28 +212,32 @@ export function CheckinScreen() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span
             className="sy-mono"
-            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.55)' }}
+            style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-soft)' }}
           >
             CALORIE TARGET
           </span>
           <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
             <span
               className="sy-dot"
-              style={{ fontSize: 44, lineHeight: 1, color: k === 0 ? '#C9DCBF' : '#FFC7B0' }}
+              style={{ fontSize: 44, lineHeight: 1, color: k === 0 ? '#CFE3AE' : '#FFD98A' }}
             >
               {k === 0 ? 'HOLD' : `${k > 0 ? '+' : '−'}${Math.abs(k)}`}
             </span>
             {k ? (
-              <span style={{ fontSize: 13, color: 'rgba(243,241,236,0.6)' }}>kcal / day</span>
+              <span style={{ fontSize: 13, color: 'var(--sy-ink-soft)' }}>kcal / day</span>
             ) : null}
           </span>
         </div>
       </div>
-      <GlassCard padding={18} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <GlassCard
+        tone="orange"
+        padding={18}
+        style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+      >
         <span style={{ fontSize: 18, fontWeight: 400, letterSpacing: '-0.02em' }}>
           {c.headline}
         </span>
-        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'rgba(243,241,236,0.78)' }}>
+        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>
           {c.body}
         </p>
         {c.tips.map((tip) => (
@@ -278,14 +277,14 @@ export function CheckinScreen() {
             padding="12px 14px"
             style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
           >
-            <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.62)' }}>{a}</span>
+            <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>{a}</span>
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
               <span className="sy-dot" style={{ fontSize: 24, lineHeight: 1 }}>
                 {v}
               </span>
-              <span style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.55)' }}>{u}</span>
+              <span style={{ fontSize: 10.5, color: 'var(--sy-ink-soft)' }}>{u}</span>
             </span>
-            <span className="sy-mono" style={{ fontSize: 10, color: 'rgba(243,241,236,0.45)' }}>
+            <span className="sy-mono" style={{ fontSize: 10, color: 'var(--sy-ink-dim)' }}>
               {sub}
             </span>
           </GlassCard>
@@ -303,15 +302,11 @@ export function CheckinScreen() {
           </PillButton>
         </div>
       ) : (
-        <p
-          style={{ margin: 0, textAlign: 'center', fontSize: 13, color: 'rgba(243,241,236,0.55)' }}
-        >
+        <p style={{ margin: 0, textAlign: 'center', fontSize: 13, color: 'var(--sy-ink-soft)' }}>
           {c.status === 'accepted' ? 'Applied to your targets.' : 'You kept your current targets.'}
         </p>
       )}
-      <p
-        style={{ margin: 0, textAlign: 'center', fontSize: 11.5, color: 'rgba(243,241,236,0.45)' }}
-      >
+      <p style={{ margin: 0, textAlign: 'center', fontSize: 11.5, color: 'var(--sy-ink-dim)' }}>
         {t.targets.maintenanceSource === 'formula'
           ? 'Targets move by at most 150 kcal a week.'
           : `Maintenance measured from ${t.targets.measuredDays} logged days.`}{' '}

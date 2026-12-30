@@ -96,8 +96,8 @@ const BACK: Part[] = [
 ]
 
 const NEUTRAL = {
-  fill: 'rgba(243,241,236,0.07)',
-  stroke: 'rgba(243,241,236,0.12)',
+  fill: 'rgba(255,255,255,0.07)',
+  stroke: 'rgba(255,255,255,0.12)',
   strokeWidth: 0.8,
 }
 
@@ -111,21 +111,21 @@ function paint(state: MuscleState | undefined): {
 } {
   switch (state) {
     case 'ready':
-      return { fill: '#A9C3A0', fillOpacity: 0.9 }
+      return { fill: '#9FC46E', fillOpacity: 0.9 }
     case 'recovering':
     case 'secondary':
-      return { fill: '#FFC7B0', fillOpacity: 0.9 }
+      return { fill: '#FFD98A', fillOpacity: 0.9 }
     case 'fatigued':
     case 'primary':
       return {
-        fill: '#FF6B3D',
+        fill: '#F0560F',
         fillOpacity: 1,
-        style: { filter: 'drop-shadow(0 0 5px rgba(255,107,61,0.7))' },
+        style: { filter: 'drop-shadow(0 0 5px rgba(240,86,15,0.7))' },
       }
     case 'detrained':
       return {
         fill: 'none',
-        stroke: 'rgba(243,241,236,0.4)',
+        stroke: 'rgba(255,255,255,0.4)',
         strokeWidth: 1,
         strokeDasharray: '2 2.5',
       }

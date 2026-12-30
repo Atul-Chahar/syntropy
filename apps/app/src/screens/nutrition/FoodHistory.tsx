@@ -60,12 +60,7 @@ export function FoodHistoryScreen() {
   const open = (d: string) => router.push(d === t ? '/food/' : `/food/?d=${d}`)
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'sage', strength: 0.34, left: -240, top: -120 },
-        { tone: 'ember', strength: 0.28, right: -260, bottom: -200 },
-      ]}
-    >
+    <Screen>
       <ModalHeader
         left={<IconButton icon="chevronLeft" label="Back" onClick={() => router.back()} />}
         title="Food history"
@@ -111,7 +106,7 @@ export function FoodHistoryScreen() {
                 <span
                   key={i}
                   className="sy-mono"
-                  style={{ textAlign: 'center', fontSize: 10, color: 'rgba(243,241,236,0.45)' }}
+                  style={{ textAlign: 'center', fontSize: 10, color: 'var(--sy-ink-dim)' }}
                 >
                   {w}
                 </span>
@@ -135,9 +130,9 @@ export function FoodHistoryScreen() {
                     aria-label={`${shortDate(d.date)}: ${d.meals ? `${Math.round(d.kcal)} kcal of ${d.target}` : 'nothing logged'}`}
                     style={{
                       aspectRatio: '1 / 1.15',
-                      borderRadius: 12,
+                      borderRadius: 'var(--sq-12)',
                       border:
-                        d.date === t ? '1.5px solid #FFC7B0' : '1px solid rgba(255,255,255,0.06)',
+                        d.date === t ? '1.5px solid #FFD98A' : '1px solid rgba(255,255,255,0.06)',
                       background: future ? 'transparent' : c.bg,
                       color: c.fg,
                       font: 'inherit',
@@ -192,7 +187,7 @@ export function FoodHistoryScreen() {
                     gap: 6,
                     border: 0,
                     background: 'transparent',
-                    color: '#F3F1EC',
+                    color: '#FFFFFF',
                     font: 'inherit',
                     cursor: 'pointer',
                     padding: 0,
@@ -200,10 +195,7 @@ export function FoodHistoryScreen() {
                     justifyContent: 'flex-end',
                   }}
                 >
-                  <span
-                    className="sy-mono"
-                    style={{ fontSize: 9.5, color: 'rgba(243,241,236,0.6)' }}
-                  >
+                  <span className="sy-mono" style={{ fontSize: 9.5, color: 'var(--sy-ink-soft)' }}>
                     {d.meals ? fmt(Math.round(d.kcal)) : ''}
                   </span>
                   <span
@@ -222,7 +214,7 @@ export function FoodHistoryScreen() {
                         left: -4,
                         right: -4,
                         bottom: (d.target / max) * 160,
-                        borderTop: '1px dashed rgba(243,241,236,0.35)',
+                        borderTop: '1px dashed rgba(255,255,255,0.35)',
                       }}
                     />
                     <span
@@ -239,7 +231,7 @@ export function FoodHistoryScreen() {
                     className="sy-mono"
                     style={{
                       fontSize: 10.5,
-                      color: d.date === t ? '#FFC7B0' : 'rgba(243,241,236,0.55)',
+                      color: d.date === t ? '#FFD98A' : 'var(--sy-ink-soft)',
                     }}
                   >
                     {WD[i]}
@@ -256,13 +248,13 @@ export function FoodHistoryScreen() {
             flexWrap: 'wrap',
             marginTop: 14,
             fontSize: 11.5,
-            color: 'rgba(243,241,236,0.65)',
+            color: 'var(--sy-ink-mid)',
           }}
         >
           {[
-            ['rgba(169,195,160,0.6)', 'On target ±10%'],
-            ['rgba(255,199,176,0.45)', 'Under'],
-            ['rgba(255,107,61,0.6)', 'Over'],
+            ['rgba(159,196,110,0.6)', 'On target ±10%'],
+            ['rgba(255,217,138,0.45)', 'Under'],
+            ['rgba(240,86,15,0.6)', 'Over'],
             ['rgba(255,255,255,0.06)', 'Not logged'],
           ].map(([c, l]) => (
             <span key={l} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -272,7 +264,7 @@ export function FoodHistoryScreen() {
           ))}
           {view === 'week' ? (
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 14, borderTop: '1px dashed rgba(243,241,236,0.5)' }} />
+              <span style={{ width: 14, borderTop: '1px dashed rgba(255,255,255,0.5)' }} />
               Target
             </span>
           ) : null}
@@ -291,7 +283,7 @@ export function FoodHistoryScreen() {
             padding="12px 12px 14px"
             style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
           >
-            <span style={{ fontSize: 11.5, color: 'rgba(243,241,236,0.6)' }}>{k}</span>
+            <span style={{ fontSize: 11.5, color: 'var(--sy-ink-soft)' }}>{k}</span>
             <span
               style={{
                 display: 'flex',
@@ -304,7 +296,7 @@ export function FoodHistoryScreen() {
               <span className="sy-dot" style={{ fontSize: fitDot(v, 22), lineHeight: 1 }}>
                 {v}
               </span>
-              <span style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.55)' }}>{u}</span>
+              <span style={{ fontSize: 10.5, color: 'var(--sy-ink-soft)' }}>{u}</span>
             </span>
           </GlassCard>
         ))}
@@ -326,21 +318,19 @@ export function FoodHistoryScreen() {
               gap: 10,
               minHeight: 58,
               padding: '8px 16px',
-              borderRadius: 20,
+              borderRadius: 'var(--sq-20)',
             }}
           >
             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <span style={{ fontSize: 14.5 }}>{d.date === t ? 'Today' : shortDate(d.date)}</span>
-              <span className="sy-mono" style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.5)' }}>
+              <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-dim)' }}>
                 P {Math.round(d.protein)} · C {Math.round(d.carbs)} · F {Math.round(d.fat)} ·{' '}
                 {d.meals} meals
               </span>
             </span>
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
               <span style={{ fontSize: 17, fontWeight: 300 }}>{fmt(Math.round(d.kcal))}</span>
-              <span style={{ fontSize: 11, color: 'rgba(243,241,236,0.5)' }}>
-                / {fmt(d.target)}
-              </span>
+              <span style={{ fontSize: 11, color: 'var(--sy-ink-dim)' }}>/ {fmt(d.target)}</span>
             </span>
           </Link>
         ))}

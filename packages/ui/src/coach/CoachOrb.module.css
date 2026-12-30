@@ -138,9 +138,9 @@
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 120, 80, 0.36) 0%,
-    rgba(255, 120, 80, 0.12) 40%,
-    rgba(255, 120, 80, 0) 70%
+    rgba(231, 105, 7, 0.36) 0%,
+    rgba(231, 105, 7, 0.12) 40%,
+    rgba(231, 105, 7, 0) 70%
   );
   animation: orb-glow 5.5s ease-in-out infinite;
 }
@@ -163,9 +163,9 @@
   height: 78%;
   background: radial-gradient(
     circle,
-    #ff6b3d 0%,
-    rgba(255, 107, 61, 0.85) 30%,
-    rgba(255, 107, 61, 0) 68%
+    #f0560f 0%,
+    rgba(240, 86, 15, 0.85) 30%,
+    rgba(240, 86, 15, 0) 68%
   );
   animation: orb-d1 11s ease-in-out infinite;
 }
@@ -176,9 +176,9 @@
   height: 72%;
   background: radial-gradient(
     circle,
-    #ffc7b0 0%,
-    rgba(255, 199, 176, 0.8) 30%,
-    rgba(255, 199, 176, 0) 68%
+    #ffd98a 0%,
+    rgba(255, 217, 138, 0.8) 30%,
+    rgba(255, 217, 138, 0) 68%
   );
   animation: orb-d2 13s ease-in-out infinite;
 }
@@ -189,9 +189,9 @@
   height: 78%;
   background: radial-gradient(
     circle,
-    #a9c3a0 0%,
-    rgba(169, 195, 160, 0.75) 30%,
-    rgba(169, 195, 160, 0) 68%
+    #9fc46e 0%,
+    rgba(159, 196, 110, 0.75) 30%,
+    rgba(159, 196, 110, 0) 68%
   );
   animation: orb-d3 15s ease-in-out infinite;
 }
@@ -202,9 +202,9 @@
   height: 66%;
   background: radial-gradient(
     circle,
-    #9cc7e0 0%,
-    rgba(156, 199, 224, 0.7) 30%,
-    rgba(156, 199, 224, 0) 68%
+    #4fa9d6 0%,
+    rgba(79, 169, 214, 0.7) 30%,
+    rgba(79, 169, 214, 0) 68%
   );
   animation: orb-d4 12s ease-in-out infinite;
 }
@@ -232,11 +232,11 @@
   opacity: 0.7;
   background: conic-gradient(
     from 0deg,
-    rgba(255, 199, 176, 0) 0deg,
-    rgba(255, 199, 176, 0.5) 70deg,
-    rgba(169, 195, 160, 0) 150deg,
-    rgba(156, 199, 224, 0.4) 230deg,
-    rgba(255, 107, 61, 0) 320deg
+    rgba(255, 217, 138, 0) 0deg,
+    rgba(255, 217, 138, 0.5) 70deg,
+    rgba(159, 196, 110, 0) 150deg,
+    rgba(79, 169, 214, 0.4) 230deg,
+    rgba(240, 86, 15, 0) 320deg
   );
   animation: orb-spin 16s linear infinite;
 }
@@ -285,7 +285,7 @@
   width: 6px;
   height: 6px;
   border-radius: 3px;
-  background: #ffc7b0;
+  background: #ffd98a;
   animation: orb-dots 1.2s ease-in-out infinite;
 }
 .tdot:nth-child(2) {

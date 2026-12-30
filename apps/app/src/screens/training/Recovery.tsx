@@ -9,10 +9,10 @@ import { muscleName } from '@/lib/training'
 import { useTraining } from '@/stores'
 
 const STATE: Record<MuscleRow['state'], [string, string]> = {
-  fatigued: ['Fatigued', '#FF9C78'],
-  recovering: ['Recovering', '#FFC7B0'],
-  ready: ['Ready', '#C9DCBF'],
-  detrained: ['Detrained', 'rgba(243,241,236,0.6)'],
+  fatigued: ['Fatigued', '#FF8A4C'],
+  recovering: ['Recovering', '#FFD98A'],
+  ready: ['Ready', '#CFE3AE'],
+  detrained: ['Detrained', 'rgba(255,255,255,0.6)'],
 }
 
 export function RecoveryScreen() {
@@ -30,19 +30,13 @@ export function RecoveryScreen() {
         : 'fully recovered'
 
   return (
-    <Screen
-      tabBar
-      orbs={[
-        { tone: 'ember', strength: 0.28, right: -240, top: -80 },
-        { tone: 'sage', strength: 0.42, left: -240, bottom: -220 },
-      ]}
-    >
+    <Screen tabBar>
       <Header
         kicker="FATIGUE MAP · 7 DAYS"
         title="Recovery"
         right={
           <div
-            className="sy-glass"
+            className="sy-tone sy-tone--orange"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -52,10 +46,10 @@ export function RecoveryScreen() {
               borderRadius: 24,
             }}
           >
-            <span className="sy-dot" style={{ fontSize: 26, lineHeight: 1, color: '#C9DCBF' }}>
+            <span className="sy-dot" style={{ fontSize: 26, lineHeight: 1, color: '#CFE3AE' }}>
               {readiness}
             </span>
-            <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.62)' }}>readiness</span>
+            <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>readiness</span>
           </div>
         }
       />
@@ -70,7 +64,7 @@ export function RecoveryScreen() {
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: 'radial-gradient(rgba(243,241,236,0.08) 1px, transparent 1.2px)',
+            backgroundImage: 'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1.2px)',
             backgroundSize: '14px 14px',
           }}
         />
@@ -90,7 +84,7 @@ export function RecoveryScreen() {
               <BodyMap side={side} states={states} width={140} />
               <span
                 className="sy-mono"
-                style={{ fontSize: 10.5, letterSpacing: '0.08em', color: 'rgba(243,241,236,0.5)' }}
+                style={{ fontSize: 10.5, letterSpacing: '0.08em', color: 'var(--sy-ink-dim)' }}
               >
                 {side.toUpperCase()}
               </span>
@@ -107,10 +101,10 @@ export function RecoveryScreen() {
           }}
         >
           {[
-            ['Ready', { background: '#A9C3A0' }],
-            ['Recovering', { background: '#FFC7B0' }],
-            ['Fatigued', { background: '#FF6B3D', boxShadow: '0 0 8px rgba(255,107,61,0.8)' }],
-            ['Detrained', { border: '1px dashed rgba(243,241,236,0.55)' }],
+            ['Ready', { background: '#9FC46E' }],
+            ['Recovering', { background: '#FFD98A' }],
+            ['Fatigued', { background: '#F0560F', boxShadow: '0 0 8px rgba(240,86,15,0.8)' }],
+            ['Detrained', { border: '1px dashed rgba(255,255,255,0.55)' }],
           ].map(([l, st]) => (
             <span
               key={l as string}
@@ -119,7 +113,7 @@ export function RecoveryScreen() {
                 alignItems: 'center',
                 gap: 6,
                 fontSize: 11.5,
-                color: 'rgba(243,241,236,0.72)',
+                color: 'var(--sy-ink-mid)',
               }}
             >
               <span
@@ -156,7 +150,7 @@ export function RecoveryScreen() {
           >
             <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span style={{ fontSize: 15, letterSpacing: '-0.01em' }}>{muscleName(r.slug)}</span>
-              <span className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.55)' }}>
+              <span className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
                 {r.sets ? `${r.sets} sets` : 'indirect work'}
                 {r.last ? ` · ${relDay(r.last)}` : ''}
               </span>
@@ -165,7 +159,7 @@ export function RecoveryScreen() {
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}
             >
               <span style={{ fontSize: 13, color: STATE[r.state][1] }}>{STATE[r.state][0]}</span>
-              <span style={{ fontSize: 11, color: 'rgba(243,241,236,0.55)' }}>{readyText(r)}</span>
+              <span style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>{readyText(r)}</span>
             </span>
           </GlassCard>
         ))}
@@ -199,7 +193,7 @@ export function RecoveryScreen() {
                 flexDirection: 'column',
                 gap: 10,
                 fontSize: 14,
-                color: 'rgba(243,241,236,0.8)',
+                color: 'rgba(255,255,255,0.8)',
               }}
             >
               <span>
@@ -208,7 +202,7 @@ export function RecoveryScreen() {
               <span>Fatigue: {Math.round(open.fatigue * 100)}%</span>
               <span>Sets in the last 7 days: {open.sets}</span>
               <span>Last trained: {open.last ? relDay(open.last) : 'not yet'}</span>
-              <span style={{ fontSize: 12.5, color: 'rgba(243,241,236,0.55)', lineHeight: 1.45 }}>
+              <span style={{ fontSize: 12.5, color: 'var(--sy-ink-soft)', lineHeight: 1.45 }}>
                 Fatigue halves about every 36 hours after training (OpenGym&apos;s recovery model).
               </span>
             </div>

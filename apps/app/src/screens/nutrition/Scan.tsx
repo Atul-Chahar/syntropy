@@ -241,7 +241,7 @@ export function ScanScreen() {
   const showLabels = phase === 'result' && result
 
   return (
-    <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0A0D0C' }}>
+    <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#050505' }}>
       {/* Camera, frozen photo, or the thali stand-in */}
       <div
         aria-hidden="true"
@@ -249,7 +249,7 @@ export function ScanScreen() {
           position: 'absolute',
           inset: 0,
           background:
-            'radial-gradient(ellipse 80% 55% at 50% 40%, #3A2E24 0%, #1C1712 55%, #0A0D0C 100%)',
+            'radial-gradient(ellipse 80% 55% at 50% 40%, #3A2E24 0%, #1C1712 55%, #050505 100%)',
         }}
       />
       <LiveVideo ref={video} visible={phase === 'camera'} label="Camera preview" />
@@ -304,29 +304,29 @@ export function ScanScreen() {
           {
             left: 0,
             top: 0,
-            borderTop: '2px solid #F3F1EC',
-            borderLeft: '2px solid #F3F1EC',
+            borderTop: '2px solid #FFFFFF',
+            borderLeft: '2px solid #FFFFFF',
             borderTopLeftRadius: 22,
           },
           {
             right: 0,
             top: 0,
-            borderTop: '2px solid #F3F1EC',
-            borderRight: '2px solid #F3F1EC',
+            borderTop: '2px solid #FFFFFF',
+            borderRight: '2px solid #FFFFFF',
             borderTopRightRadius: 22,
           },
           {
             left: 0,
             bottom: 0,
-            borderBottom: '2px solid #F3F1EC',
-            borderLeft: '2px solid #F3F1EC',
+            borderBottom: '2px solid #FFFFFF',
+            borderLeft: '2px solid #FFFFFF',
             borderBottomLeftRadius: 22,
           },
           {
             right: 0,
             bottom: 0,
-            borderBottom: '2px solid #F3F1EC',
-            borderRight: '2px solid #F3F1EC',
+            borderBottom: '2px solid #FFFFFF',
+            borderRight: '2px solid #FFFFFF',
             borderBottomRightRadius: 22,
           },
         ].map((s, i) => (
@@ -342,7 +342,7 @@ export function ScanScreen() {
               height: 2,
               borderRadius: 1,
               background:
-                'linear-gradient(90deg, rgba(255,199,176,0), #FFC7B0, rgba(255,199,176,0))',
+                'linear-gradient(90deg, rgba(255,217,138,0), #FFD98A, rgba(255,217,138,0))',
               boxShadow: '0 0 18px 4px rgba(255,150,110,0.45)',
               animation: `sy-scan ${phase === 'analysing' ? 1.4 : 3.4}s ease-in-out infinite`,
             }}
@@ -371,7 +371,7 @@ export function ScanScreen() {
                       width: 18,
                       height: 18,
                       borderRadius: 9,
-                      background: 'rgba(243,241,236,0.25)',
+                      background: 'rgba(255,255,255,0.25)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -382,7 +382,7 @@ export function ScanScreen() {
                         width: 8,
                         height: 8,
                         borderRadius: 4,
-                        background: '#F3F1EC',
+                        background: '#FFFFFF',
                         boxShadow: '0 0 12px rgba(255,255,255,0.8)',
                       }}
                     />
@@ -395,7 +395,7 @@ export function ScanScreen() {
                       top: `calc(${s.label[1]}px + var(--sy-safe-top) - 24px)`,
                       maxWidth: 140,
                       padding: '8px 12px',
-                      borderRadius: 14,
+                      borderRadius: 'var(--sq-14)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 2,
@@ -413,10 +413,7 @@ export function ScanScreen() {
                     >
                       {it.name}
                     </div>
-                    <div
-                      className="sy-mono"
-                      style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.66)' }}
-                    >
+                    <div className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-mid)' }}>
                       {formatQty(it.qty, it.unit)}
                       {it.confidence != null ? ` · ${Math.round(it.confidence * 100)}%` : ''}
                     </div>
@@ -466,7 +463,7 @@ export function ScanScreen() {
               width: 7,
               height: 7,
               borderRadius: 4,
-              background: hasKey === false ? '#FFC7B0' : '#A9C3A0',
+              background: hasKey === false ? '#FFD98A' : '#9FC46E',
               animation: 'sy-pulse 1.6s ease-in-out infinite',
             }}
           />
@@ -481,7 +478,7 @@ export function ScanScreen() {
           label="Toggle flash"
           pressed={torch}
           onClick={toggleTorch}
-          style={torch ? { color: '#FFC7B0' } : undefined}
+          style={torch ? { color: '#FFD98A' } : undefined}
         />
       </div>
 
@@ -509,10 +506,10 @@ export function ScanScreen() {
                 style={{
                   margin: '0 24px',
                   padding: '12px 16px',
-                  borderRadius: 18,
+                  borderRadius: 'var(--sq-18)',
                   fontSize: 13.5,
                   lineHeight: 1.45,
-                  color: 'rgba(243,241,236,0.8)',
+                  color: 'rgba(255,255,255,0.8)',
                   textAlign: 'center',
                   maxWidth: 340,
                 }}
@@ -538,7 +535,7 @@ export function ScanScreen() {
                 width: 76,
                 height: 76,
                 borderRadius: 38,
-                border: '3px solid #F3F1EC',
+                border: '3px solid #FFFFFF',
                 background: 'transparent',
                 padding: 5,
                 cursor: 'pointer',
@@ -551,7 +548,7 @@ export function ScanScreen() {
                   height: '100%',
                   borderRadius: '50%',
                   background: 'var(--sy-fab)',
-                  boxShadow: '0 10px 28px rgba(255,107,61,0.45)',
+                  boxShadow: '0 10px 28px rgba(240,86,15,0.45)',
                 }}
               />
             </button>
@@ -576,7 +573,7 @@ export function ScanScreen() {
                 style={{
                   border: 0,
                   background: 'transparent',
-                  color: '#FFC7B0',
+                  color: '#FFD98A',
                   font: 'inherit',
                   fontSize: 13.5,
                   minHeight: 44,
@@ -610,7 +607,7 @@ export function ScanScreen() {
               display: 'flex',
               flexDirection: 'column',
               gap: 14,
-              background: 'rgba(16,20,18,0.72)',
+              background: 'rgba(14,14,14,0.72)',
               borderTop: '1px solid rgba(255,255,255,0.1)',
               backdropFilter: 'blur(30px) saturate(150%)',
               WebkitBackdropFilter: 'blur(30px) saturate(150%)',
@@ -623,7 +620,7 @@ export function ScanScreen() {
                 width: 38,
                 height: 4,
                 borderRadius: 2,
-                background: 'rgba(243,241,236,0.25)',
+                background: 'rgba(255,255,255,0.25)',
               }}
             />
             {phase === 'analysing' ? (
@@ -634,13 +631,13 @@ export function ScanScreen() {
                     alignItems: 'center',
                     gap: 10,
                     fontSize: 14,
-                    color: 'rgba(243,241,236,0.8)',
+                    color: 'rgba(255,255,255,0.8)',
                   }}
                 >
                   <Icon
                     name="sparkle"
                     size={16}
-                    style={{ color: '#FFC7B0', animation: 'sy-pulse 1s infinite' }}
+                    style={{ color: '#FFD98A', animation: 'sy-pulse 1s infinite' }}
                   />
                   Reading your plate…
                 </div>
@@ -663,21 +660,21 @@ export function ScanScreen() {
                   }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <div style={{ fontSize: 13, color: 'rgba(243,241,236,0.66)' }}>
+                    <div style={{ fontSize: 13, color: 'var(--sy-ink-mid)' }}>
                       {result.items.length} items · {result.title}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                       <span className="sy-dot" style={{ fontSize: 54, lineHeight: 0.9 }}>
                         {Math.round(tot.kcal).toLocaleString('en-IN')}
                       </span>
-                      <span style={{ fontSize: 15, color: 'rgba(243,241,236,0.66)' }}>kcal</span>
+                      <span style={{ fontSize: 15, color: 'var(--sy-ink-mid)' }}>kcal</span>
                     </div>
                   </div>
                   <div
                     className="sy-mono"
                     style={{
                       fontSize: 11,
-                      color: 'rgba(243,241,236,0.55)',
+                      color: 'var(--sy-ink-soft)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6,
@@ -689,9 +686,9 @@ export function ScanScreen() {
                 </div>
                 <div className="hide-scroll" style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
                   {[
-                    ['Protein', tot.protein, '#A9C3A0'],
-                    ['Carbs', tot.carbs, '#FFC7B0'],
-                    ['Fat', tot.fat, '#FF8A5C'],
+                    ['Protein', tot.protein, '#9FC46E'],
+                    ['Carbs', tot.carbs, '#FFD98A'],
+                    ['Fat', tot.fat, '#F2703A'],
                   ].map(([n, v, c]) => (
                     <div
                       key={n as string}
@@ -709,7 +706,7 @@ export function ScanScreen() {
                       }}
                     >
                       <Dot color={c as string} />
-                      <span style={{ color: 'rgba(243,241,236,0.62)' }}>{n}</span>
+                      <span style={{ color: 'var(--sy-ink-soft)' }}>{n}</span>
                       <span>{Math.round(v as number)} g</span>
                     </div>
                   ))}
@@ -729,7 +726,7 @@ export function ScanScreen() {
                     margin: 0,
                     fontSize: 14,
                     lineHeight: 1.5,
-                    color: 'rgba(243,241,236,0.7)',
+                    color: 'var(--sy-ink-mid)',
                   }}
                 >
                   {error}

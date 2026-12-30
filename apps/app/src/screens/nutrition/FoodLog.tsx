@@ -67,18 +67,18 @@ function ExtraRow({ m }: { m: Meal }) {
         minHeight: 44,
         margin: '0 4px 0 18px',
         padding: '0 14px',
-        borderRadius: 16,
+        borderRadius: 'var(--sq-16)',
         background: 'rgba(255,255,255,0.035)',
-        borderLeft: '2px solid rgba(255,199,176,0.35)',
+        borderLeft: '2px solid rgba(255,217,138,0.35)',
       }}
     >
-      <span className="sy-mono" style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.5)' }}>
+      <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-dim)' }}>
         {m.time}
       </span>
       <span
         style={{
           fontSize: 13,
-          color: 'rgba(243,241,236,0.8)',
+          color: 'rgba(255,255,255,0.8)',
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -113,13 +113,7 @@ export function FoodLogScreen() {
   const go = (d: string) => router.replace(d === today() ? '/food/' : `/food/?d=${d}`)
 
   return (
-    <Screen
-      tabBar
-      orbs={[
-        { tone: 'ember', strength: 0.32, right: -240, top: -120 },
-        { tone: 'sage', strength: 0.36, size: 540, left: -260, bottom: -200 },
-      ]}
-    >
+    <Screen tabBar>
       <Header
         kicker={`${kickerDate(date)} · ${t.training ? 'TRAINING DAY' : 'REST DAY'}`}
         title="Food"
@@ -139,6 +133,7 @@ export function FoodLogScreen() {
       />
 
       <GlassCard
+        tone="green"
         as="section"
         aria-label="Calories today"
         padding={18}
@@ -148,7 +143,7 @@ export function FoodLogScreen() {
           size={128}
           stroke={9}
           value={t.eaten.kcal / Math.max(1, t.dt.kcal)}
-          color="#FFC7B0"
+          color="#FFD98A"
           glow
           label={`${Math.round(left)} kcal left`}
         >
@@ -158,7 +153,7 @@ export function FoodLogScreen() {
           >
             {fmt(Math.abs(Math.round(left)))}
           </span>
-          <span style={{ fontSize: 11, color: 'rgba(243,241,236,0.62)', marginTop: 3 }}>
+          <span style={{ fontSize: 11, color: 'var(--sy-ink-soft)', marginTop: 3 }}>
             {left >= 0 ? 'kcal left' : 'kcal over'}
           </span>
         </Ring>
@@ -170,28 +165,28 @@ export function FoodLogScreen() {
               display: 'flex',
               justifyContent: 'space-between',
               fontSize: 12,
-              color: 'rgba(243,241,236,0.62)',
+              color: 'var(--sy-ink-soft)',
             }}
           >
             <span>
               Eaten{' '}
-              <span style={{ color: '#F3F1EC', fontSize: 14 }}>
+              <span style={{ color: '#FFFFFF', fontSize: 14 }}>
                 {fmt(Math.round(t.eaten.kcal))}
               </span>
             </span>
             <Link href="/goal/">
-              Target <span style={{ color: '#F3F1EC', fontSize: 14 }}>{fmt(t.dt.kcal)}</span>
+              Target <span style={{ color: '#FFFFFF', fontSize: 14 }}>{fmt(t.dt.kcal)}</span>
             </Link>
           </div>
           {[
-            ['Protein', t.eaten.protein, t.dt.protein, '#A9C3A0'],
-            ['Carbs', t.eaten.carbs, t.dt.carbs, '#FFC7B0'],
-            ['Fat', t.eaten.fat, t.dt.fat, '#FF8A5C'],
+            ['Protein', t.eaten.protein, t.dt.protein, '#9FC46E'],
+            ['Carbs', t.eaten.carbs, t.dt.carbs, '#FFD98A'],
+            ['Fat', t.eaten.fat, t.dt.fat, '#F2703A'],
           ].map(([n, v, g, c]) => (
             <div key={n as string} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-                <span style={{ color: 'rgba(243,241,236,0.72)' }}>{n}</span>
-                <span className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.6)' }}>
+                <span style={{ color: 'var(--sy-ink-mid)' }}>{n}</span>
+                <span className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
                   {Math.round(v as number)}/{g} g
                 </span>
               </div>
@@ -202,24 +197,13 @@ export function FoodLogScreen() {
       </GlassCard>
 
       <GlassCard
+        tone="blue"
         as="section"
         aria-label="Water"
         radius={28}
         padding="16px 16px 14px"
         style={{ display: 'flex', flexDirection: 'column', gap: 12, overflow: 'hidden' }}
       >
-        <span
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            left: -30,
-            bottom: -70,
-            width: 220,
-            height: 160,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(156,199,224,0.22), rgba(156,199,224,0) 70%)',
-          }}
-        />
         <div
           style={{
             position: 'relative',
@@ -229,14 +213,14 @@ export function FoodLogScreen() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15 }}>
-            <Icon name="drop" size={17} style={{ color: '#9CC7E0' }} />
+            <Icon name="drop" size={17} style={{ color: '#4FA9D6' }} />
             Water
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
             <span className="sy-dot" style={{ fontSize: 24, lineHeight: 1 }}>
               {(t.water / 1000).toFixed(2)}
             </span>
-            <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)' }}>
+            <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>
               / {(t.dt.waterMl / 1000).toFixed(1)} L
             </span>
           </div>
@@ -260,9 +244,9 @@ export function FoodLogScreen() {
                   height: 26,
                   borderRadius: '6px 6px 9px 9px',
                   background: on
-                    ? 'linear-gradient(180deg, rgba(156,199,224,0.55), #9CC7E0)'
+                    ? 'linear-gradient(180deg, rgba(79,169,214,0.55), #4FA9D6)'
                     : 'rgba(255,255,255,0.04)',
-                  border: `1px solid ${on ? 'rgba(156,199,224,0.8)' : 'rgba(255,255,255,0.1)'}`,
+                  border: `1px solid ${on ? 'rgba(79,169,214,0.8)' : 'rgba(255,255,255,0.1)'}`,
                   transition: 'background 300ms',
                 }}
               />
@@ -297,9 +281,9 @@ export function FoodLogScreen() {
               fontSize: 14,
               font: 'inherit',
               cursor: 'pointer',
-              border: '1px solid rgba(156,199,224,0.4)',
-              background: 'rgba(156,199,224,0.12)',
-              color: '#D3E7F3',
+              border: '1px solid rgba(79,169,214,0.4)',
+              background: 'rgba(79,169,214,0.12)',
+              color: '#BFE2F5',
             }}
           >
             <Icon name="plus" size={16} />
@@ -327,7 +311,7 @@ export function FoodLogScreen() {
                   gap: 8,
                   minHeight: 62,
                   padding: '8px 6px 8px 16px',
-                  borderRadius: 22,
+                  borderRadius: 'var(--sq-22)',
                 }}
               >
                 <Link
@@ -339,7 +323,7 @@ export function FoodLogScreen() {
                     {m ? (
                       <span
                         className="sy-mono"
-                        style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.5)' }}
+                        style={{ fontSize: 10.5, color: 'var(--sy-ink-dim)' }}
                       >
                         {m.time}
                       </span>
@@ -353,8 +337,8 @@ export function FoodLogScreen() {
                           borderRadius: 10,
                           display: 'inline-block',
                           fontSize: 10.5,
-                          background: 'rgba(255,199,176,0.14)',
-                          color: '#FFD6C4',
+                          background: 'rgba(255,217,138,0.14)',
+                          color: '#FFE9BD',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -368,7 +352,7 @@ export function FoodLogScreen() {
                   <span
                     style={{
                       fontSize: 12,
-                      color: 'rgba(243,241,236,0.6)',
+                      color: 'var(--sy-ink-soft)',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -389,10 +373,7 @@ export function FoodLogScreen() {
                     <span style={{ fontSize: 16, fontWeight: 300, letterSpacing: '-0.02em' }}>
                       {fmt(Math.round(tot.kcal))}
                     </span>
-                    <span
-                      className="sy-mono"
-                      style={{ fontSize: 9.5, color: 'rgba(243,241,236,0.5)' }}
-                    >
+                    <span className="sy-mono" style={{ fontSize: 9.5, color: 'var(--sy-ink-dim)' }}>
                       P {Math.round(tot.protein)} · C {Math.round(tot.carbs)} · F{' '}
                       {Math.round(tot.fat)}
                     </span>
@@ -423,10 +404,10 @@ export function FoodLogScreen() {
             justifyContent: 'center',
             gap: 8,
             minHeight: 48,
-            borderRadius: 22,
+            borderRadius: 'var(--sq-22)',
             border: '1px dashed rgba(255,255,255,0.16)',
             fontSize: 13.5,
-            color: 'rgba(243,241,236,0.72)',
+            color: 'var(--sy-ink-mid)',
           }}
         >
           <Icon name="plus" size={16} />
@@ -462,7 +443,7 @@ export function FoodLogScreen() {
           style={{
             margin: '4px 6px 0',
             fontSize: 13,
-            color: 'rgba(243,241,236,0.55)',
+            color: 'var(--sy-ink-soft)',
             textAlign: 'center',
           }}
         >
@@ -489,7 +470,7 @@ function WeekCard({ date }: { date: string }) {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <span style={{ fontSize: 15 }}>This week</span>
-        <span className="sy-mono" style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.55)' }}>
+        <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-soft)' }}>
           AVG {fmt(Math.round(avg))} KCAL · HISTORY ›
         </span>
       </div>
@@ -530,7 +511,7 @@ function WeekCard({ date }: { date: string }) {
                   left: 0,
                   right: 0,
                   bottom: (d.target / max) * 46,
-                  borderTop: '1px dashed rgba(243,241,236,0.25)',
+                  borderTop: '1px dashed rgba(255,255,255,0.25)',
                 }}
               />
               <span
@@ -546,7 +527,7 @@ function WeekCard({ date }: { date: string }) {
               className="sy-mono"
               style={{
                 fontSize: 9.5,
-                color: d.date === date ? '#FFC7B0' : 'rgba(243,241,236,0.5)',
+                color: d.date === date ? '#FFD98A' : 'var(--sy-ink-dim)',
               }}
             >
               {'MTWTFSS'[i]}

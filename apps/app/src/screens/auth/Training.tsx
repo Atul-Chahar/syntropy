@@ -96,7 +96,7 @@ export function TrainingSetupScreen() {
                 width: k === i ? 18 : 6,
                 height: 6,
                 borderRadius: 3,
-                background: k <= i ? '#FFB79A' : 'rgba(255,255,255,0.14)',
+                background: k <= i ? '#FFD98A' : 'rgba(255,255,255,0.14)',
                 transition: 'width 300ms var(--sy-ease), background 300ms',
               }}
             />
@@ -202,13 +202,13 @@ export function TrainingSetupScreen() {
                         }
                         style={{
                           height: 44,
-                          borderRadius: 14,
+                          borderRadius: 'var(--sq-14)',
                           font: 'inherit',
                           fontSize: 13,
                           cursor: 'pointer',
-                          color: on ? '#0B0F0D' : 'rgba(243,241,236,0.8)',
-                          background: on ? '#F3F1EC' : 'rgba(255,255,255,0.05)',
-                          border: `1px solid ${on ? '#F3F1EC' : 'rgba(255,255,255,0.1)'}`,
+                          color: on ? '#0A0A0A' : 'rgba(255,255,255,0.8)',
+                          background: on ? '#FFFFFF' : 'rgba(255,255,255,0.05)',
+                          border: `1px solid ${on ? '#FFFFFF' : 'rgba(255,255,255,0.1)'}`,
                         }}
                       >
                         {d}
@@ -216,7 +216,7 @@ export function TrainingSetupScreen() {
                     )
                   })}
                 </div>
-                <span style={{ fontSize: 11.5, color: 'rgba(243,241,236,0.5)' }}>
+                <span style={{ fontSize: 11.5, color: 'var(--sy-ink-dim)' }}>
                   {p.preferredDays.length
                     ? `${p.preferredDays.length} of ${days} days picked`
                     : 'Optional: pick your days, or we spread them with rest in between.'}
@@ -272,17 +272,17 @@ export function TrainingSetupScreen() {
                   gap: 12,
                   minHeight: 64,
                   padding: '10px 14px',
-                  borderRadius: 22,
+                  borderRadius: 'var(--sq-22)',
                   font: 'inherit',
                   textAlign: 'left',
-                  color: '#F3F1EC',
+                  color: '#FFFFFF',
                   cursor: 'pointer',
-                  border: '1px solid rgba(255,199,176,0.35)',
+                  border: '1px solid rgba(255,217,138,0.35)',
                 }}
               >
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
                   <span style={{ fontSize: 14.5, fontWeight: 500 }}>Choose your equipment</span>
-                  <span style={{ fontSize: 11.5, color: 'rgba(243,241,236,0.62)' }}>
+                  <span style={{ fontSize: 11.5, color: 'var(--sy-ink-soft)' }}>
                     {p.equipment.length
                       ? `${p.equipment.length} items · ${exercisesFor(p.equipment).toLocaleString('en-IN')} exercises available`
                       : 'Pick a gym above, then tick the exact machines you have'}

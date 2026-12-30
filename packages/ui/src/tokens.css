@@ -3,23 +3,25 @@
 
 :root {
   /* Colour */
-  --sy-void: #0b0f0d; /* app background */
-  --sy-void-deep: #070a09;
-  --sy-bone: #f3f1ec; /* primary text, primary button fill */
-  --sy-mist: rgba(243, 241, 236, 0.62); /* secondary text */
-  --sy-mist-2: rgba(243, 241, 236, 0.46); /* tertiary text, kickers */
+  --sy-void: #0a0a0a; /* app background */
+  --sy-void-deep: #050505;
+  --sy-bone: #ffffff; /* primary text, primary button fill */
+  --sy-mist: rgba(255, 255, 255, 0.62); /* secondary text */
+  --sy-mist-2: rgba(255, 255, 255, 0.46); /* tertiary text, kickers */
   --sy-hairline: rgba(255, 255, 255, 0.08);
+  --sy-edge: #2d2d2d; /* 1px outline of the dark cards */
+  --sy-brown: #4a3125; /* the small brown pills */
 
-  --sy-sage: #a9c3a0; /* nutrition, recovery, "ready" */
-  --sy-sage-light: #c9dcbf;
-  --sy-sage-deep: #7e9f74;
-  --sy-peach: #ffc7b0; /* highlights, carbs, "recovering" */
-  --sy-ember: #ff6b3d; /* training, energy, "fatigued" */
-  --sy-ember-soft: #ff8a5c; /* fat */
-  --sy-water: #9cc7e0; /* hydration only */
+  --sy-sage: #9fc46e; /* nutrition, recovery, "ready" */
+  --sy-sage-light: #cfe3ae;
+  --sy-sage-deep: #587832;
+  --sy-peach: #ffd98a; /* highlights, carbs, "recovering" */
+  --sy-ember: #f0560f; /* training, energy, "fatigued" */
+  --sy-ember-soft: #f2703a; /* fat */
+  --sy-water: #4fa9d6; /* hydration only */
 
-  --sy-sage-rgb: 137, 170, 124;
-  --sy-ember-rgb: 255, 107, 61;
+  --sy-sage-rgb: 88, 120, 50;
+  --sy-ember-rgb: 240, 86, 15;
 
   /* Type */
   --sy-font:
@@ -39,24 +41,29 @@
   --sy-touch: 44px;
 
   /* Extended from the boards: colours they use that the original tokens lacked */
-  --sy-peach-rgb: 255, 199, 176;
-  --sy-sage-ui-rgb: 169, 195, 160;
-  --sy-water-rgb: 156, 199, 224;
-  --sy-bone-rgb: 243, 241, 236;
-  --sy-peach-light: #ffc2a3; /* logo top, scan FAB, rest ring */
-  --sy-peach-text: #ffb79a; /* accent kickers, primary muscle tags */
-  --sy-peach-badge: #ffd6c4; /* peach badge text */
-  --sy-fatigued: #ff9c78; /* "fatigued" copy */
-  --sy-water-light: #d3e7f3;
-  --sy-fab: radial-gradient(circle at 32% 25%, #ffc2a3 0%, #ff7a4a 45%, #e0501f 100%);
-  --sy-fab-ink: #1a0e08;
+  --sy-peach-rgb: 255, 217, 138;
+  --sy-sage-ui-rgb: 159, 196, 110;
+  --sy-water-rgb: 79, 169, 214;
+  --sy-bone-rgb: 255, 255, 255;
+  --sy-peach-light: #e10731; /* logo top, scan FAB, rest ring */
+  --sy-peach-text: #ffd98a; /* accent kickers, primary muscle tags */
+  --sy-peach-badge: #ffe9bd; /* peach badge text */
+  --sy-fatigued: #ff8a4c; /* "fatigued" copy */
+  --sy-water-light: #bfe2f5;
+  --sy-fab: linear-gradient(97deg, #dc0a2e 0%, #c80424 18%, #ab031e 45%, #98001a 75%, #840316 100%);
+  --sy-fab-ink: #ffffff;
 
   /* Text alpha steps used across the boards */
-  --sy-text-50: rgba(243, 241, 236, 0.5);
-  --sy-text-55: rgba(243, 241, 236, 0.55);
-  --sy-text-66: rgba(243, 241, 236, 0.66);
-  --sy-text-72: rgba(243, 241, 236, 0.72);
-  --sy-text-80: rgba(243, 241, 236, 0.8);
+  --sy-text-50: rgba(255, 255, 255, 0.5);
+  --sy-text-55: rgba(255, 255, 255, 0.55);
+  --sy-text-66: rgba(255, 255, 255, 0.66);
+  --sy-text-72: rgba(255, 255, 255, 0.72);
+  --sy-text-80: rgba(255, 255, 255, 0.8);
+
+  /* Quiet text, three steps. Brighter on the coloured cards so it stays readable on the lit rim. */
+  --sy-ink-dim: rgba(255, 255, 255, 0.52);
+  --sy-ink-soft: rgba(255, 255, 255, 0.6);
+  --sy-ink-mid: rgba(255, 255, 255, 0.7);
 
   --sy-line: rgba(255, 255, 255, 0.07);
   --sy-line-strong: rgba(255, 255, 255, 0.12);
@@ -82,30 +89,200 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Frosted glass surfaces */
+/* Corners. The reference's corners are superellipses (exponent 4 to 5) that start about 30 % of
+   the card's width from the corner. A squircle needs a larger radius than a round corner for the
+   same visual size; browsers without corner-shape fall back to a plain round corner. */
+:root {
+  --sq-10: 11px;
+  --sq-12: 13px;
+  --sq-14: 15px;
+  --sq-16: 18px;
+  --sq-18: 20px;
+  --sq-20: 22px;
+  --sq-22: 24px;
+  --sq-24: 26px;
+  --sq-26: 29px;
+  --sq-28: 31px;
+  --sq-30: 33px;
+  --sq-32: 35px;
+  --sq-36: 40px;
+}
+@supports (corner-shape: squircle) {
+  :root {
+    --sq-10: 21px;
+    --sq-12: 25px;
+    --sq-14: 29px;
+    --sq-16: 34px;
+    --sq-18: 38px;
+    --sq-20: 42px;
+    --sq-22: 46px;
+    --sq-24: 50px;
+    --sq-26: 55px;
+    --sq-28: 59px;
+    --sq-30: 63px;
+    --sq-32: 67px;
+    --sq-36: 76px;
+  }
+  [style*="--sq-"],
+  .sy-glass,
+  .sy-glass-dark,
+  .sy-tone {
+    corner-shape: squircle;
+  }
+}
+
+/* Dark cards */
 .sy-glass {
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 24px 48px -24px rgba(0, 0, 0, 0.6);
+  background: #0a0a0a;
+  border: 1px solid var(--sy-edge);
 }
 .sy-glass-dark {
-  background: rgba(14, 18, 16, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 20px 40px rgba(0, 0, 0, 0.45);
+  background: rgba(10, 10, 10, 0.82);
+  border: 1px solid var(--sy-edge);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Coloured cards, measured from the reference image: a lit rim (the card's own background) that
+   fades into a darker centre (::before), with a 1px light line round the edge (::after).
+   --rim is how far the light reaches in: about 10 % of the card's width. */
+.sy-tone {
+  --sy-ink-dim: rgba(255, 255, 255, 0.78);
+  --sy-ink-soft: rgba(255, 255, 255, 0.82);
+  --sy-ink-mid: rgba(255, 255, 255, 0.86);
+  --rim: 34px;
+  --line-a: 0.34;
+  --line-b: 0.12;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  background: var(--lit);
+}
+.sy-tone::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--rim) var(--rim) var(--rim-end, calc(var(--rim) * -0.4));
+  border-radius: calc(var(--rim) * 1.2);
+  background: var(--core);
+  filter: blur(calc(var(--rim) * 0.8));
+  pointer-events: none;
+}
+.sy-tone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, var(--line-a)),
+    rgba(255, 255, 255, var(--line-b))
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.sy-tone--orange {
+  --lit: linear-gradient(
+    180deg,
+    #ca7038 0%,
+    #c26d2a 9%,
+    #a04a20 26%,
+    #8a3718 36%,
+    #7c2412 53%,
+    #7a200f 79%,
+    #6a2018 100%
+  );
+  --core: linear-gradient(
+    180deg,
+    #5a2512 0%,
+    #4e2012 12%,
+    #381710 26%,
+    #26110d 48%,
+    #230a07 80%,
+    #240c08 100%
+  );
+}
+.sy-tone--crimson {
+  --lit: linear-gradient(
+    180deg,
+    #d487a2 0%,
+    #cb6f8e 5%,
+    #b4506a 20%,
+    #98425a 40%,
+    #80394d 65%,
+    #7b3d4f 100%
+  );
+  --core: linear-gradient(
+    180deg,
+    #a81833 0%,
+    #85081f 9%,
+    #620213 20%,
+    #46010d 34%,
+    #22030a 58%,
+    #1f0308 100%
+  );
+}
+.sy-tone--green {
+  --lit: linear-gradient(180deg, #648440 0%, #5a7437 9%, #43582f 34%, #243820 68%, #172619 100%);
+  --core: linear-gradient(
+    180deg,
+    #44641d 0%,
+    #355314 18%,
+    #274609 32%,
+    #112506 64%,
+    #0c1c06 80%,
+    #0a1907 100%
+  );
+}
+.sy-tone--red {
+  --rim: 16px;
+  --rim-end: 10px;
+  --lit:
+    linear-gradient(90deg, rgba(120, 20, 20, 0) 40%, rgba(90, 24, 26, 0.55) 100%),
+    linear-gradient(180deg, #b8665f 0%, #bd4a43 10%, #c04541 40%, #c65a38 80%, #b4533d 100%);
+  --core:
+    radial-gradient(
+      75% 62% at 24% 92%,
+      #de6004 0%,
+      rgba(214, 70, 6, 0.8) 38%,
+      rgba(200, 30, 4, 0) 100%
+    ),
+    linear-gradient(97deg, #d41c0a 0%, #c81005 34%, #a40602 62%, #8c0906 100%);
+}
+.sy-tone--blue {
+  --lit:
+    linear-gradient(90deg, rgba(0, 20, 38, 0) 30%, rgba(0, 20, 38, 0.4) 100%),
+    linear-gradient(
+      180deg,
+      #0c2233 0%,
+      #041f31 8%,
+      #02263f 27%,
+      #03304e 43%,
+      #044766 67%,
+      #04577a 82%,
+      #0a567a 100%
+    );
+  --core: none;
+  --line-a: 0.16;
+  --line-b: 0.1;
+}
+.sy-tone--brown {
+  --lit: linear-gradient(180deg, #553a2c 0%, #4a3125 18%, #462d20 100%);
+  --core: none;
+  --line-a: 0.16;
+  --line-b: 0.06;
 }
 
 /* Text styles */
 .sy-metric {
   font-family: var(--sy-font-dot);
-  font-weight: 800;
+  font-weight: 700;
+  font-variation-settings: "ROND" 100; /* round dots, as in the reference */
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -126,8 +303,8 @@ body {
 .sy-btn-primary {
   height: 58px;
   border-radius: var(--sy-radius-pill);
-  background: var(--sy-bone);
-  color: var(--sy-void);
+  background: var(--sy-fab);
+  color: var(--sy-bone);
   font-weight: 500;
   font-size: 16px;
   border: 0;
@@ -276,7 +453,8 @@ body {
 }
 .sy-dot {
   font-family: var(--sy-font-dot);
-  font-weight: 800;
+  font-weight: 700;
+  font-variation-settings: "ROND" 100; /* round dots, as in the reference */
   font-variant-numeric: tabular-nums;
 }
 .sy-sr-only {

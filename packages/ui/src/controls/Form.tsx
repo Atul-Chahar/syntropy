@@ -28,11 +28,11 @@ export function TextField({
           display: 'flex',
           justifyContent: 'space-between',
           fontSize: 13,
-          color: 'rgba(243,241,236,0.72)',
+          color: 'var(--sy-ink-mid)',
         }}
       >
         <span>{label}</span>
-        {hint ? <span style={{ color: 'rgba(243,241,236,0.45)' }}>{hint}</span> : null}
+        {hint ? <span style={{ color: 'var(--sy-ink-dim)' }}>{hint}</span> : null}
       </label>
       <div style={{ position: 'relative' }}>
         <input
@@ -43,11 +43,11 @@ export function TextField({
           style={{
             width: '100%',
             height: 54,
-            borderRadius: 18,
+            borderRadius: 'var(--sq-18)',
             padding: suffix ? '0 56px 0 18px' : '0 18px',
             fontSize: 16,
             font: 'inherit',
-            color: '#F3F1EC',
+            color: '#FFFFFF',
             background: 'rgba(255,255,255,0.05)',
             border: `1px solid ${error ? 'rgba(255,156,120,0.6)' : 'rgba(255,255,255,0.12)'}`,
             outline: 'none',
@@ -65,7 +65,7 @@ export function TextField({
               display: 'flex',
               alignItems: 'center',
               fontSize: 12,
-              color: 'rgba(243,241,236,0.5)',
+              color: 'var(--sy-ink-dim)',
             }}
           >
             {suffix}
@@ -73,7 +73,7 @@ export function TextField({
         ) : null}
       </div>
       {error ? (
-        <span id={`${id}-err`} style={{ fontSize: 12.5, color: '#FF9C78' }}>
+        <span id={`${id}-err`} style={{ fontSize: 12.5, color: '#FF8A4C' }}>
           {error}
         </span>
       ) : null}
@@ -103,8 +103,8 @@ export function Switch({
         height: 32,
         borderRadius: 16,
         padding: 3,
-        border: `1px solid ${checked ? 'rgba(169,195,160,0.5)' : 'rgba(255,255,255,0.12)'}`,
-        background: checked ? 'rgba(169,195,160,0.35)' : 'rgba(255,255,255,0.06)',
+        border: `1px solid ${checked ? 'rgba(159,196,110,0.5)' : 'rgba(255,255,255,0.12)'}`,
+        background: checked ? 'rgba(159,196,110,0.35)' : 'rgba(255,255,255,0.06)',
         display: 'flex',
         justifyContent: checked ? 'flex-end' : 'flex-start',
         cursor: 'pointer',
@@ -119,7 +119,7 @@ export function Switch({
           width: 24,
           height: 24,
           borderRadius: 12,
-          background: checked ? '#F3F1EC' : 'rgba(243,241,236,0.7)',
+          background: checked ? '#FFFFFF' : 'rgba(255,255,255,0.7)',
           display: 'block',
         }}
       />
@@ -148,11 +148,11 @@ export function ListRow({
   style?: CSSProperties
 }) {
   const tone = {
-    neutral: ['rgba(255,255,255,0.06)', 'rgba(243,241,236,0.8)'],
-    sage: ['rgba(169,195,160,0.12)', '#C9DCBF'],
-    peach: ['rgba(255,199,176,0.12)', '#FFC7B0'],
-    ember: ['rgba(255,107,61,0.14)', '#FFB79A'],
-    water: ['rgba(156,199,224,0.12)', '#D3E7F3'],
+    neutral: ['rgba(255,255,255,0.06)', 'rgba(255,255,255,0.8)'],
+    sage: ['rgba(159,196,110,0.12)', '#CFE3AE'],
+    peach: ['rgba(255,217,138,0.12)', '#FFD98A'],
+    ember: ['rgba(240,86,15,0.14)', '#FFD98A'],
+    water: ['rgba(79,169,214,0.12)', '#BFE2F5'],
   }[iconTone]
   const body = (
     <>
@@ -161,7 +161,7 @@ export function ListRow({
           style={{
             width: 36,
             height: 36,
-            borderRadius: 12,
+            borderRadius: 'var(--sq-12)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -176,12 +176,12 @@ export function ListRow({
       <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
         <span style={{ fontSize: 15, fontWeight: 500, letterSpacing: '-0.01em' }}>{title}</span>
         {subtitle ? (
-          <span style={{ fontSize: 12.5, color: 'rgba(243,241,236,0.55)' }}>{subtitle}</span>
+          <span style={{ fontSize: 12.5, color: 'var(--sy-ink-soft)' }}>{subtitle}</span>
         ) : null}
       </span>
       {trailing ??
         (href || onClick ? (
-          <Icon name="chevronRight" size={18} style={{ color: 'rgba(243,241,236,0.45)' }} />
+          <Icon name="chevronRight" size={18} style={{ color: 'var(--sy-ink-dim)' }} />
         ) : null)}
     </>
   )
@@ -191,8 +191,8 @@ export function ListRow({
     gap: 12,
     minHeight: 62,
     padding: '10px 16px 10px 12px',
-    borderRadius: 22,
-    color: '#F3F1EC',
+    borderRadius: 'var(--sq-22)',
+    color: '#FFFFFF',
     textDecoration: 'none',
     textAlign: 'left',
     width: '100%',
@@ -249,9 +249,9 @@ export function EmptyState({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'rgba(255,199,176,0.08)',
-          color: '#FFC7B0',
-          border: '1px solid rgba(255,199,176,0.16)',
+          background: 'rgba(255,217,138,0.08)',
+          color: '#FFD98A',
+          border: '1px solid rgba(255,217,138,0.16)',
         }}
       >
         <Icon name={icon} size={24} />
@@ -262,7 +262,7 @@ export function EmptyState({
           margin: 0,
           fontSize: 13.5,
           lineHeight: 1.5,
-          color: 'rgba(243,241,236,0.6)',
+          color: 'var(--sy-ink-soft)',
           maxWidth: 280,
         }}
       >

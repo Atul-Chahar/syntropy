@@ -125,10 +125,7 @@ export function RoutineScreen() {
                     gap: 8,
                   }}
                 >
-                  <span
-                    className="sy-mono"
-                    style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.5)' }}
-                  >
+                  <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-dim)' }}>
                     SETS
                   </span>
                   <RowStepper
@@ -138,10 +135,7 @@ export function RoutineScreen() {
                     max={10}
                     onChange={(v) => patch(i, { sets: v })}
                   />
-                  <span
-                    className="sy-mono"
-                    style={{ fontSize: 10.5, color: 'rgba(243,241,236,0.5)' }}
-                  >
+                  <span className="sy-mono" style={{ fontSize: 10.5, color: 'var(--sy-ink-dim)' }}>
                     REPS
                   </span>
                   <RowStepper
@@ -162,7 +156,7 @@ export function RoutineScreen() {
           height={52}
           block
           onClick={() => setPick(true)}
-          style={{ borderStyle: 'dashed', borderColor: 'rgba(243,241,236,0.3)' }}
+          style={{ borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.3)' }}
         >
           Add exercise
         </PillButton>
@@ -177,7 +171,7 @@ export function RoutineScreen() {
             toast('Routine deleted')
             router.back()
           }}
-          style={{ alignSelf: 'center', color: 'rgba(243,241,236,0.6)' }}
+          style={{ alignSelf: 'center', color: 'var(--sy-ink-soft)' }}
         >
           Delete routine
         </PillButton>
@@ -229,9 +223,9 @@ export function RoutineScreen() {
                 textAlign: 'left',
                 minHeight: 52,
                 padding: '8px 14px',
-                borderRadius: 16,
+                borderRadius: 'var(--sq-16)',
                 font: 'inherit',
-                color: '#F3F1EC',
+                color: '#FFFFFF',
                 cursor: 'pointer',
                 background: 'rgba(255,255,255,0.04)',
                 border: '1px solid rgba(255,255,255,0.07)',
@@ -242,7 +236,7 @@ export function RoutineScreen() {
                 className="sy-mono"
                 style={{
                   fontSize: 10.5,
-                  color: 'rgba(243,241,236,0.5)',
+                  color: 'var(--sy-ink-dim)',
                   textTransform: 'uppercase',
                 }}
               >

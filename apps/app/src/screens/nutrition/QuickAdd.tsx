@@ -140,12 +140,7 @@ export function QuickAddScreen() {
   }
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'ember', strength: 0.3, size: 540, right: -240, top: -120 },
-        { tone: 'sage', strength: 0.3, size: 520, left: -260, bottom: -220 },
-      ]}
-    >
+    <Screen>
       <ModalHeader
         left={<IconButton icon="close" label="Close" onClick={() => router.back()} />}
         title={`Add to ${SLOT_LABEL[slot].toLowerCase()}`}
@@ -165,15 +160,15 @@ export function QuickAddScreen() {
             gap: 10,
             minHeight: 58,
             padding: '0 8px 0 16px',
-            borderRadius: 22,
-            background: 'rgba(255,199,176,0.06)',
-            border: '1px solid rgba(255,199,176,0.25)',
+            borderRadius: 'var(--sq-22)',
+            background: 'rgba(255,217,138,0.06)',
+            border: '1px solid rgba(255,217,138,0.25)',
           }}
         >
           <Icon
             name={text.trim().length >= 2 ? 'search' : 'sparkle'}
             size={18}
-            style={{ color: '#FFC7B0', animation: busy ? 'sy-pulse 1s infinite' : undefined }}
+            style={{ color: '#FFD98A', animation: busy ? 'sy-pulse 1s infinite' : undefined }}
           />
           <span className="sy-sr-only">Search foods or describe what you ate</span>
           <input
@@ -195,7 +190,7 @@ export function QuickAddScreen() {
               background: 'transparent',
               font: 'inherit',
               fontSize: 14.5,
-              color: '#F3F1EC',
+              color: '#FFFFFF',
             }}
           />
           {text.trim() ? (
@@ -207,7 +202,7 @@ export function QuickAddScreen() {
                 iconSize={16}
                 variant="plain"
                 onClick={() => setText('')}
-                style={{ color: 'rgba(243,241,236,0.65)' }}
+                style={{ color: 'var(--sy-ink-mid)' }}
               />
               <IconButton
                 icon="arrowUp"
@@ -276,10 +271,10 @@ export function QuickAddScreen() {
                 fontSize: 13,
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
-                background: on ? '#F3F1EC' : 'transparent',
-                color: on ? '#0B0F0D' : 'rgba(243,241,236,0.75)',
+                background: on ? '#FFFFFF' : 'transparent',
+                color: on ? '#0A0A0A' : 'rgba(255,255,255,0.75)',
                 fontWeight: on ? 500 : 400,
-                border: on ? '1px solid #F3F1EC' : '1px solid rgba(255,255,255,0.1)',
+                border: on ? '1px solid #FFFFFF' : '1px solid rgba(255,255,255,0.1)',
               }}
             >
               {label}
@@ -316,10 +311,10 @@ export function QuickAddScreen() {
                   fontSize: 12,
                   whiteSpace: 'nowrap',
                   cursor: 'pointer',
-                  background: on ? 'rgba(255,199,176,0.16)' : 'rgba(255,255,255,0.04)',
-                  color: on ? '#FFD6C4' : 'rgba(243,241,236,0.65)',
+                  background: on ? 'rgba(255,217,138,0.16)' : 'rgba(255,255,255,0.04)',
+                  color: on ? '#FFE9BD' : 'var(--sy-ink-mid)',
                   border: on
-                    ? '1px solid rgba(255,199,176,0.4)'
+                    ? '1px solid rgba(255,217,138,0.4)'
                     : '1px solid rgba(255,255,255,0.08)',
                 }}
               >
@@ -345,14 +340,14 @@ export function QuickAddScreen() {
                 gap: 10,
                 height: 60,
                 padding: '0 8px 0 16px',
-                borderRadius: 20,
-                background: 'rgba(255,199,176,0.08)',
-                border: '1px solid rgba(255,199,176,0.3)',
+                borderRadius: 'var(--sq-20)',
+                background: 'rgba(255,217,138,0.08)',
+                border: '1px solid rgba(255,217,138,0.3)',
               }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
                 <span style={{ fontSize: 15 }}>{it.name}</span>
-                <span className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.55)' }}>
+                <span className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
                   {it.qty} {it.unit} · {Math.round(it.per.kcal * it.qty)} kcal · Gemini
                 </span>
               </div>
@@ -377,9 +372,9 @@ export function QuickAddScreen() {
                 gap: 10,
                 height: 60,
                 padding: '0 8px 0 16px',
-                borderRadius: 20,
+                borderRadius: 'var(--sq-20)',
                 background: n ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
-                border: `1px solid ${n ? 'rgba(255,199,176,0.3)' : 'rgba(255,255,255,0.07)'}`,
+                border: `1px solid ${n ? 'rgba(255,217,138,0.3)' : 'rgba(255,255,255,0.07)'}`,
                 transition: 'background 250ms, border-color 250ms',
               }}
             >
@@ -398,7 +393,7 @@ export function QuickAddScreen() {
                   className="sy-mono"
                   style={{
                     fontSize: 11,
-                    color: 'rgba(243,241,236,0.55)',
+                    color: 'var(--sy-ink-soft)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -458,7 +453,7 @@ export function QuickAddScreen() {
           </PillButton>
         ) : null}
         {list.length === 0 && tab !== 'mine' && text.trim().length < 2 ? (
-          <p style={{ textAlign: 'center', color: 'rgba(243,241,236,0.55)', fontSize: 13 }}>
+          <p style={{ textAlign: 'center', color: 'var(--sy-ink-soft)', fontSize: 13 }}>
             No foods in this category.
           </p>
         ) : null}
@@ -472,7 +467,7 @@ export function QuickAddScreen() {
           bottom: 0,
           height: 220,
           background:
-            'linear-gradient(180deg, rgba(11,15,13,0) 0%, rgba(11,15,13,0.9) 45%, #0B0F0D 100%)',
+            'linear-gradient(180deg, rgba(10,10,10,0) 0%, rgba(10,10,10,0.9) 45%, #0A0A0A 100%)',
           pointerEvents: 'none',
           zIndex: 20,
         }}
@@ -490,12 +485,12 @@ export function QuickAddScreen() {
           alignItems: 'center',
           gap: 10,
           padding: '10px 10px 10px 20px',
-          borderRadius: 36,
+          borderRadius: 'var(--sq-36)',
           zIndex: 30,
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, flexGrow: 1 }}>
-          <span style={{ fontSize: 13, color: 'rgba(243,241,236,0.66)' }}>
+          <span style={{ fontSize: 13, color: 'var(--sy-ink-mid)' }}>
             {items.length
               ? `${items.length} ${items.length === 1 ? 'food' : 'foods'} · ${portions} ${portions === 1 ? 'portion' : 'portions'}`
               : 'Nothing selected'}
@@ -504,7 +499,7 @@ export function QuickAddScreen() {
             <span className="sy-dot" style={{ fontSize: 26, lineHeight: 1 }}>
               {Math.round(kcal).toLocaleString('en-IN')}
             </span>
-            <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)' }}>kcal</span>
+            <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>kcal</span>
           </span>
         </div>
         <PillButton icon="check" height={52} fontSize={15} onClick={save} disabled={!items.length}>

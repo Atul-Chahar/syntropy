@@ -193,11 +193,11 @@ export function SettingsScreen() {
             <span style={{ fontSize: 18, fontWeight: 400, letterSpacing: '-0.02em' }}>
               {p.name || 'You'}
             </span>
-            <span className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.55)' }}>
+            <span className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
               {p.age} Y · {fmtHeight(p.heightCm, p.units).toUpperCase()} · {p.sex.toUpperCase()}
             </span>
           </span>
-          <Icon name="chevronRight" size={18} style={{ color: 'rgba(243,241,236,0.5)' }} />
+          <Icon name="chevronRight" size={18} style={{ color: 'var(--sy-ink-dim)' }} />
         </Link>
       </GlassCard>
 
@@ -358,12 +358,12 @@ export function SettingsScreen() {
             gap: 8,
             fontSize: 13,
             lineHeight: 1.5,
-            color: 'rgba(243,241,236,0.7)',
+            color: 'var(--sy-ink-mid)',
           }}
         >
           <span>
             Syntropy {VERSION} · open source under the{' '}
-            <strong style={{ color: '#F3F1EC' }}>GNU AGPL v3</strong>.
+            <strong style={{ color: '#FFFFFF' }}>GNU AGPL v3</strong>.
           </span>
           <span>
             Built on the training engine of OpenGym by Duarte Santos. Exercise data from ExerciseDB
@@ -373,7 +373,7 @@ export function SettingsScreen() {
             href="https://github.com/Atul-Chahar/syntropy"
             target="_blank"
             rel="noreferrer"
-            style={{ color: '#FFC7B0' }}
+            style={{ color: '#FFD98A' }}
           >
             Source code on GitHub
           </a>
@@ -415,7 +415,7 @@ export function SettingsScreen() {
               setReset(false)
               router.replace('/welcome/')
             }}
-            style={{ color: '#FF9C78' }}
+            style={{ color: '#FF8A4C' }}
           >
             Erase everything on this phone
           </PillButton>
@@ -453,7 +453,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
         style={{
           fontSize: 11,
           letterSpacing: '0.06em',
-          color: 'rgba(243,241,236,0.5)',
+          color: 'var(--sy-ink-dim)',
           padding: '0 4px',
           textTransform: 'uppercase',
         }}

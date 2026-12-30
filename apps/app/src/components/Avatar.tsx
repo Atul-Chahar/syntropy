@@ -47,7 +47,7 @@ export function Avatar({ size, style }: { size: number; style?: CSSProperties })
         alignItems: 'center',
         justifyContent: 'center',
         border: '1px solid rgba(255,255,255,0.12)',
-        background: 'linear-gradient(145deg, #2A332E, #171C19)',
+        background: 'linear-gradient(145deg, #2C2C2C, #0E0E0E)',
         fontSize: Math.round(size * 0.32),
         fontWeight: 500,
         ...style,

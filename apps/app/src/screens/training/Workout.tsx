@@ -41,8 +41,8 @@ function RestRing({ left, total }: { left: number; total: number }) {
     <svg width="136" height="136" viewBox="0 0 136 136" aria-hidden="true">
       <defs>
         <linearGradient id="rest-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFC2A3" />
-          <stop offset="1" stopColor="#FF6B3D" />
+          <stop offset="0" stopColor="#E10731" />
+          <stop offset="1" stopColor="#F0560F" />
         </linearGradient>
       </defs>
       {ticks.map((t) => (
@@ -52,7 +52,7 @@ function RestRing({ left, total }: { left: number; total: number }) {
           y1={t.y1}
           x2={t.x2}
           y2={t.y2}
-          stroke="#F3F1EC"
+          stroke="#FFFFFF"
           strokeOpacity={t.i % 5 === 0 ? 0.3 : 0.12}
           strokeWidth="1"
         />
@@ -113,7 +113,7 @@ export function WorkoutScreen() {
     return (
       <Screen>
         <GlassCard padding={20} style={{ marginTop: 40 }}>
-          <p style={{ margin: 0, color: 'rgba(243,241,236,0.7)' }}>
+          <p style={{ margin: 0, color: 'var(--sy-ink-mid)' }}>
             No session running. Start one from your plan.
           </p>
         </GlassCard>
@@ -171,12 +171,7 @@ export function WorkoutScreen() {
   }
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'ember', strength: 0.38, right: -240, top: -120 },
-        { tone: 'sage', strength: 0.3, size: 520, left: -260, bottom: -200 },
-      ]}
-    >
+    <Screen>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <div
@@ -184,7 +179,7 @@ export function WorkoutScreen() {
             style={{
               fontSize: 11,
               letterSpacing: '0.06em',
-              color: 'rgba(243,241,236,0.55)',
+              color: 'var(--sy-ink-soft)',
               display: 'flex',
               gap: 8,
               alignItems: 'center',
@@ -195,7 +190,7 @@ export function WorkoutScreen() {
                 width: 6,
                 height: 6,
                 borderRadius: 3,
-                background: '#FF6B3D',
+                background: '#F0560F',
                 animation: 'sy-pulse 1.4s ease-in-out infinite',
               }}
             />
@@ -217,9 +212,9 @@ export function WorkoutScreen() {
             fontSize: 14,
             font: 'inherit',
             cursor: 'pointer',
-            color: '#FFC7B0',
-            border: '1px solid rgba(255,199,176,0.35)',
-            background: 'rgba(255,107,61,0.08)',
+            color: '#FFD98A',
+            border: '1px solid rgba(255,217,138,0.35)',
+            background: 'rgba(240,86,15,0.08)',
           }}
         >
           Finish
@@ -250,7 +245,7 @@ export function WorkoutScreen() {
             </span>
             <span
               className="sy-mono"
-              style={{ fontSize: 11, letterSpacing: '0.08em', color: 'rgba(243,241,236,0.6)' }}
+              style={{ fontSize: 11, letterSpacing: '0.08em', color: 'var(--sy-ink-soft)' }}
             >
               {rest ? 'REST' : 'READY'}
             </span>
@@ -260,7 +255,7 @@ export function WorkoutScreen() {
           style={{ display: 'flex', flexDirection: 'column', gap: 12, flexGrow: 1, minWidth: 0 }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <div className="sy-mono" style={{ fontSize: 11, color: 'rgba(243,241,236,0.55)' }}>
+            <div className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
               {activeIdx >= 0 ? `NEXT · SET ${activeIdx + 1} OF ${entry.sets.length}` : 'NEXT'}
             </div>
             <div
@@ -274,7 +269,7 @@ export function WorkoutScreen() {
             >
               {nextLabel}
             </div>
-            <div style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)' }}>
+            <div style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>
               {entry.plan?.kind && entry.plan.kind !== 'off'
                 ? 'Progression applied'
                 : 'Target RPE 8'}
@@ -290,7 +285,7 @@ export function WorkoutScreen() {
                 borderRadius: 22,
                 fontSize: 13,
                 font: 'inherit',
-                color: '#F3F1EC',
+                color: '#FFFFFF',
                 cursor: 'pointer',
                 background: 'rgba(255,255,255,0.06)',
                 border: '1px solid rgba(255,255,255,0.1)',
@@ -309,8 +304,8 @@ export function WorkoutScreen() {
                 fontSize: 13,
                 font: 'inherit',
                 cursor: 'pointer',
-                background: '#F3F1EC',
-                color: '#0B0F0D',
+                background: '#FFFFFF',
+                color: '#0A0A0A',
                 border: 0,
                 fontWeight: 500,
                 opacity: rest ? 1 : 0.5,
@@ -344,7 +339,7 @@ export function WorkoutScreen() {
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
               >
                 {exTitle(entry.id)}
-                <Icon name="chevronRight" size={16} style={{ color: 'rgba(243,241,236,0.5)' }} />
+                <Icon name="chevronRight" size={16} style={{ color: 'var(--sy-ink-dim)' }} />
               </Link>
             </h2>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -376,7 +371,7 @@ export function WorkoutScreen() {
             padding: '0 9px',
             fontSize: 10,
             letterSpacing: '0.08em',
-            color: 'rgba(243,241,236,0.45)',
+            color: 'var(--sy-ink-dim)',
           }}
         >
           <span>SET</span>
@@ -397,7 +392,7 @@ export function WorkoutScreen() {
                     .length,
                 )
             const p = prev[i]
-            const fg = row.done ? 'rgba(243,241,236,0.92)' : 'rgba(243,241,236,0.4)'
+            const fg = row.done ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.4)'
             const input = (
               value: string | undefined,
               ph: string,
@@ -416,14 +411,14 @@ export function WorkoutScreen() {
                 style={{
                   width: w,
                   height: 38,
-                  borderRadius: 12,
+                  borderRadius: 'var(--sq-12)',
                   border: `1px solid ${bd}`,
                   background: 'rgba(255,255,255,0.06)',
                   textAlign: 'center',
                   fontSize: 13,
                   outline: 'none',
                   padding: 0,
-                  color: '#F3F1EC',
+                  color: '#FFFFFF',
                 }}
               />
             )
@@ -437,9 +432,9 @@ export function WorkoutScreen() {
                   alignItems: 'center',
                   height: 54,
                   padding: '0 8px',
-                  borderRadius: 18,
+                  borderRadius: 'var(--sq-18)',
                   background: active ? 'rgba(255,255,255,0.07)' : 'transparent',
-                  border: `1px solid ${active ? 'rgba(255,199,176,0.28)' : 'transparent'}`,
+                  border: `1px solid ${active ? 'rgba(255,217,138,0.28)' : 'transparent'}`,
                   transition: 'background 250ms',
                 }}
               >
@@ -447,14 +442,14 @@ export function WorkoutScreen() {
                   <span
                     role="img"
                     aria-label={`Set ${n}, new record`}
-                    style={{ display: 'flex', color: '#FFC7B0' }}
+                    style={{ display: 'flex', color: '#FFD98A' }}
                   >
                     <Icon name="trophy" size={15} />
                   </span>
                 ) : (
                   <span
                     className="sy-mono"
-                    style={{ fontSize: 12, color: warm ? '#FFC7B0' : 'rgba(243,241,236,0.7)' }}
+                    style={{ fontSize: 12, color: warm ? '#FFD98A' : 'var(--sy-ink-mid)' }}
                   >
                     {n}
                   </span>
@@ -464,7 +459,7 @@ export function WorkoutScreen() {
                   style={{
                     fontSize: 10.5,
                     lineHeight: 1.3,
-                    color: 'rgba(243,241,236,0.5)',
+                    color: 'var(--sy-ink-dim)',
                     display: 'flex',
                     flexWrap: 'wrap',
                     columnGap: 3,
@@ -488,7 +483,7 @@ export function WorkoutScreen() {
                       'w',
                       56,
                       'Weight in kilograms',
-                      'rgba(255,199,176,0.5)',
+                      'rgba(255,217,138,0.5)',
                     )
                   ) : (
                     <span className="sy-mono" style={{ fontSize: 13, color: fg }}>
@@ -528,9 +523,9 @@ export function WorkoutScreen() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: 'pointer',
-                    border: `1px solid ${row.done ? '#A9C3A0' : 'rgba(255,255,255,0.14)'}`,
-                    background: row.done ? '#A9C3A0' : 'transparent',
-                    color: row.done ? '#0B0F0D' : 'rgba(243,241,236,0.5)',
+                    border: `1px solid ${row.done ? '#9FC46E' : 'rgba(255,255,255,0.14)'}`,
+                    background: row.done ? '#9FC46E' : 'transparent',
+                    color: row.done ? '#0A0A0A' : 'var(--sy-ink-dim)',
                     transition: 'background 200ms',
                   }}
                 >
@@ -559,7 +554,7 @@ export function WorkoutScreen() {
             style={{
               fontSize: 11,
               letterSpacing: '0.06em',
-              color: 'rgba(243,241,236,0.5)',
+              color: 'var(--sy-ink-dim)',
               padding: '0 4px',
             }}
           >
@@ -577,14 +572,14 @@ export function WorkoutScreen() {
             }}
           >
             <span style={{ fontSize: 15 }}>{exTitle(nextEntry.id)}</span>
-            <span className="sy-mono" style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)' }}>
+            <span className="sy-mono" style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>
               {nextEntry.sets.length} × {nextEntry.target?.reps ?? nextEntry.sets[0]?.r}
             </span>
           </GlassCard>
         </section>
       ) : null}
       <div
-        style={{ textAlign: 'center', fontSize: 12, color: 'rgba(243,241,236,0.45)' }}
+        style={{ textAlign: 'center', fontSize: 12, color: 'var(--sy-ink-dim)' }}
         className="sy-mono"
       >
         {prog.done} / {prog.total} SETS · EXERCISE {cur + 1} / {A.entries.length}
@@ -612,12 +607,12 @@ export function WorkoutScreen() {
                   alignItems: 'center',
                   minHeight: 54,
                   padding: '0 16px',
-                  borderRadius: 18,
+                  borderRadius: 'var(--sq-18)',
                   font: 'inherit',
                   cursor: 'pointer',
-                  color: '#F3F1EC',
+                  color: '#FFFFFF',
                   background: i === cur ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.04)',
-                  border: `1px solid ${i === cur ? 'rgba(255,199,176,0.4)' : 'rgba(255,255,255,0.07)'}`,
+                  border: `1px solid ${i === cur ? 'rgba(255,217,138,0.4)' : 'rgba(255,255,255,0.07)'}`,
                 }}
               >
                 <span style={{ fontSize: 14.5 }}>{exTitle(e.id)}</span>
@@ -625,7 +620,7 @@ export function WorkoutScreen() {
                   className="sy-mono"
                   style={{
                     fontSize: 12,
-                    color: d === e.sets.length ? '#A9C3A0' : 'rgba(243,241,236,0.55)',
+                    color: d === e.sets.length ? '#9FC46E' : 'var(--sy-ink-soft)',
                   }}
                 >
                   {d}/{e.sets.length}
@@ -645,7 +640,7 @@ export function WorkoutScreen() {
             margin: '0 0 16px',
             fontSize: 14,
             lineHeight: 1.5,
-            color: 'rgba(243,241,236,0.7)',
+            color: 'var(--sy-ink-mid)',
           }}
         >
           {prog.done === 0

@@ -23,8 +23,8 @@ import { toast, useGoal, useNutrition, useProfile, useTraining } from '@/stores'
 
 const ORDER: GoalType[] = ['cut', 'recomp', 'gain', 'maintain']
 
-const kicker = { fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }
-const sub = { fontSize: 11.5, color: 'rgba(243,241,236,0.58)' }
+const kicker = { fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }
+const sub = { fontSize: 11.5, color: 'var(--sy-ink-soft)' }
 
 /** Body weight in the user's display unit ("72.4 kg" or "159.6 lb"). */
 const showKg = (kg: number, d = 1) => fmtBodyW(kg, useProfile.getState().units, d)
@@ -105,7 +105,7 @@ function Projection({ t, now }: { t: Targets; now: number }) {
       aria-label="Projection"
       className="sy-glass"
       style={{
-        borderRadius: 26,
+        borderRadius: 'var(--sq-26)',
         padding: '14px 16px',
         display: 'flex',
         flexDirection: 'column',
@@ -116,12 +116,12 @@ function Projection({ t, now }: { t: Targets; now: number }) {
         <span className="sy-mono" style={kicker}>
           PROJECTION
         </span>
-        <span style={{ display: 'flex', gap: 10, fontSize: 10.5, color: 'rgba(243,241,236,0.55)' }}>
+        <span style={{ display: 'flex', gap: 10, fontSize: 10.5, color: 'var(--sy-ink-soft)' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <Dot color="#A9C3A0" /> Trend
+            <Dot color="#9FC46E" /> Trend
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <Dot color="#FFB79A" /> Plan
+            <Dot color="#FFD98A" /> Plan
           </span>
         </span>
       </div>
@@ -136,24 +136,24 @@ function Projection({ t, now }: { t: Targets; now: number }) {
           x2={W - 8}
           y1={yOf(t.targetWeightKg)}
           y2={yOf(t.targetWeightKg)}
-          stroke="rgba(255,199,176,0.28)"
+          stroke="rgba(255,217,138,0.28)"
           strokeDasharray="2 4"
         />
-        <line x1={xOf(0)} x2={xOf(0)} y1="6" y2={H - 20} stroke="rgba(243,241,236,0.14)" />
+        <line x1={xOf(0)} x2={xOf(0)} y1="6" y2={H - 20} stroke="rgba(255,255,255,0.14)" />
         {pastPath ? (
-          <path d={pastPath} fill="none" stroke="#A9C3A0" strokeWidth="2.2" strokeLinecap="round" />
+          <path d={pastPath} fill="none" stroke="#9FC46E" strokeWidth="2.2" strokeLinecap="round" />
         ) : null}
         <path
           d={planPath}
           fill="none"
-          stroke="#FFB79A"
+          stroke="#FFD98A"
           strokeWidth="2"
           strokeDasharray="5 4"
           strokeLinecap="round"
         />
-        <circle cx={xOf(0)} cy={yOf(now)} r="4" fill="#F3F1EC" />
-        <circle cx={xOf(weeks * 7)} cy={yOf(t.targetWeightKg)} r="3.5" fill="#FFB79A" />
-        <g className="sy-mono" fontSize="9.5" fill="rgba(243,241,236,0.5)">
+        <circle cx={xOf(0)} cy={yOf(now)} r="4" fill="#FFFFFF" />
+        <circle cx={xOf(weeks * 7)} cy={yOf(t.targetWeightKg)} r="3.5" fill="#FFD98A" />
+        <g className="sy-mono" fontSize="9.5" fill="rgba(255,255,255,0.5)">
           <text x="8" y={H - 4}>
             4 WK AGO
           </text>
@@ -165,7 +165,7 @@ function Projection({ t, now }: { t: Targets; now: number }) {
           </text>
         </g>
       </svg>
-      <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.7)' }}>{status}</span>
+      <span style={{ fontSize: 12, color: 'var(--sy-ink-mid)' }}>{status}</span>
     </section>
   )
 }
@@ -214,13 +214,7 @@ export function GoalScreen() {
   }
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'ember', strength: 0.34, right: -240, top: -140 },
-        { tone: 'sage', strength: 0.36, size: 540, left: -260, bottom: -220 },
-      ]}
-      contentClassName="pb-cta"
-    >
+    <Screen contentClassName="pb-cta">
       <Header
         kicker={onboarding ? 'STEP 5 OF 7 · YOUR GOAL' : 'YOUR GOAL'}
         title="Target physique"
@@ -232,10 +226,10 @@ export function GoalScreen() {
       />
       <section
         aria-label="Now and target"
-        className="sy-glass"
+        className="sy-tone sy-tone--crimson"
         style={{
           padding: '14px 16px',
-          borderRadius: 26,
+          borderRadius: 'var(--sq-26)',
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
@@ -261,13 +255,11 @@ export function GoalScreen() {
               {Math.round(t.bodyFatPct)}% body fat
             </span>
           </div>
-          <span
-            style={{ color: 'rgba(243,241,236,0.5)', display: 'flex', justifyContent: 'center' }}
-          >
+          <span style={{ color: 'var(--sy-ink-dim)', display: 'flex', justifyContent: 'center' }}>
             ›
           </span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-            <span className="sy-mono" style={{ ...kicker, color: '#FFB79A' }}>
+            <span className="sy-mono" style={{ ...kicker, color: '#FFD98A' }}>
               TARGET{paced && targetKg == null ? ' · SUGGESTED' : ''}
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -333,7 +325,7 @@ export function GoalScreen() {
         {t.bodyFatEstimated ? (
           <Link
             href="/onboarding/body/?edit=1"
-            style={{ fontSize: 11.5, color: '#FFC7B0', lineHeight: 1.4 }}
+            style={{ fontSize: 11.5, color: '#FFD98A', lineHeight: 1.4 }}
           >
             Body fat is estimated from BMI and runs high for muscular people. Add a measured value ›
           </Link>
@@ -356,7 +348,7 @@ export function GoalScreen() {
               onClick={() => pick(k)}
               style={{
                 height: 84,
-                borderRadius: 24,
+                borderRadius: 'var(--sq-24)',
                 padding: '12px 14px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -365,9 +357,9 @@ export function GoalScreen() {
                 textAlign: 'left',
                 font: 'inherit',
                 cursor: 'pointer',
-                color: '#F3F1EC',
+                color: '#FFFFFF',
                 background: on ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.035)',
-                border: `1px solid ${on ? 'rgba(255,199,176,0.55)' : 'rgba(255,255,255,0.08)'}`,
+                border: `1px solid ${on ? 'rgba(255,217,138,0.55)' : 'rgba(255,255,255,0.08)'}`,
                 transition: 'background 300ms, border-color 300ms',
               }}
             >
@@ -417,7 +409,7 @@ export function GoalScreen() {
         aria-label="Daily targets"
         className="sy-glass"
         style={{
-          borderRadius: 32,
+          borderRadius: 'var(--sq-32)',
           padding: 18,
           display: 'flex',
           flexDirection: 'column',
@@ -426,18 +418,6 @@ export function GoalScreen() {
           overflow: 'hidden',
         }}
       >
-        <span
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            right: -60,
-            top: -80,
-            width: 240,
-            height: 240,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(255,107,61,0.25), rgba(255,107,61,0) 70%)',
-          }}
-        />
         <div
           style={{
             position: 'relative',
@@ -457,7 +437,7 @@ export function GoalScreen() {
               containerType: 'inline-size',
             }}
           >
-            <span className="sy-mono" style={{ ...kicker, color: 'rgba(243,241,236,0.55)' }}>
+            <span className="sy-mono" style={{ ...kicker, color: 'var(--sy-ink-soft)' }}>
               TRAINING DAY
             </span>
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -467,11 +447,11 @@ export function GoalScreen() {
               >
                 {fmt(t.kcalTraining)}
               </span>
-              <span style={{ fontSize: 13, color: 'rgba(243,241,236,0.62)' }}>kcal</span>
+              <span style={{ fontSize: 13, color: 'var(--sy-ink-soft)' }}>kcal</span>
             </span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-            <span className="sy-mono" style={{ ...kicker, color: 'rgba(243,241,236,0.55)' }}>
+            <span className="sy-mono" style={{ ...kicker, color: 'var(--sy-ink-soft)' }}>
               REST DAY
             </span>
             <span
@@ -497,10 +477,10 @@ export function GoalScreen() {
           }}
         >
           {[
-            ['Protein', `${t.protein} g`, '#A9C3A0'],
-            ['Carbs', `${t.carbsTraining} g`, '#FFC7B0'],
-            ['Fat', `${t.fat} g`, '#FF8A5C'],
-            ['Water', `${(t.waterMl / 1000).toFixed(1)} L`, '#9CC7E0'],
+            ['Protein', `${t.protein} g`, '#9FC46E'],
+            ['Carbs', `${t.carbsTraining} g`, '#FFD98A'],
+            ['Fat', `${t.fat} g`, '#F2703A'],
+            ['Water', `${(t.waterMl / 1000).toFixed(1)} L`, '#4FA9D6'],
           ].map(([k, v, c]) => (
             <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span
@@ -509,7 +489,7 @@ export function GoalScreen() {
                   alignItems: 'center',
                   gap: 6,
                   fontSize: 11.5,
-                  color: 'rgba(243,241,236,0.62)',
+                  color: 'var(--sy-ink-soft)',
                 }}
               >
                 <Dot color={c} />
@@ -533,7 +513,7 @@ export function GoalScreen() {
             background: 'transparent',
             padding: 0,
             fontSize: 12,
-            color: 'rgba(243,241,236,0.66)',
+            color: 'var(--sy-ink-mid)',
           }}
         >
           {maintenanceNote(t)}

@@ -44,7 +44,7 @@
   padding: 4px;
   border-radius: 24px;
   gap: 2px;
-  background: rgba(14, 18, 16, 0.58);
+  background: rgba(10, 10, 10, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.09);
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
@@ -61,7 +61,7 @@
   border: 0;
   cursor: pointer;
   background: transparent;
-  color: rgba(243, 241, 236, 0.75);
+  color: rgba(255, 255, 255, 0.75);
   display: inline-flex;
   align-items: center;
   gap: 6px;

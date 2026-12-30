@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   display: 'swap',
 })
-const doto = Doto({ subsets: ['latin'], variable: '--font-doto', display: 'swap' })
+const doto = Doto({ subsets: ['latin'], axes: ['ROND'], variable: '--font-doto', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Syntropy',
@@ -22,7 +22,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0B0F0D',
+  themeColor: '#0A0A0A',
   colorScheme: 'dark',
 }
 

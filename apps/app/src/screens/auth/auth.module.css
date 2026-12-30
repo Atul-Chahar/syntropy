@@ -5,7 +5,7 @@
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 199, 176, 0.5);
+  border: 1px solid rgba(255, 217, 138, 0.5);
   animation: sy-ring 3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
 }
 .spin {

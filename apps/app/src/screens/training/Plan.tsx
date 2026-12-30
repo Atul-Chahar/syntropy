@@ -66,13 +66,7 @@ export function PlanScreen() {
   }
 
   return (
-    <Screen
-      tabBar
-      orbs={[
-        { tone: 'ember', strength: 0.34, right: -240, top: -120 },
-        { tone: 'sage', strength: 0.36, size: 540, left: -260, bottom: -200 },
-      ]}
-    >
+    <Screen tabBar>
       <Header
         kicker={`WEEK ${weekNo} · ${Object.keys(S.week).length ? 'CUSTOM SPLIT' : 'NO SPLIT YET'}`}
         title="Plan"
@@ -91,34 +85,23 @@ export function PlanScreen() {
         }
       />
       <GlassCard
+        tone="red"
         href="/onboarding/training/?edit=1"
         radius={26}
         padding="14px 16px 14px 14px"
         style={{ display: 'flex', alignItems: 'center', gap: 14, overflow: 'hidden' }}
       >
         <span
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            right: -40,
-            top: -60,
-            width: 200,
-            height: 200,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(255,107,61,0.32), rgba(255,107,61,0) 70%)',
-          }}
-        />
-        <span
           style={{
             position: 'relative',
             width: 48,
             height: 48,
-            borderRadius: 16,
+            borderRadius: 'var(--sq-16)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#1A0E08',
-            background: 'radial-gradient(circle at 32% 25%, #FFC2A3 0%, #FF7A4A 50%, #E0501F 100%)',
+            color: '#FFFFFF',
+            background: 'var(--sy-fab)',
             boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.5)',
             flexShrink: 0,
           }}
@@ -137,14 +120,14 @@ export function PlanScreen() {
           <span style={{ fontSize: 16, fontWeight: 500, letterSpacing: '-0.02em' }}>
             Plan builder
           </span>
-          <span style={{ fontSize: 12.5, lineHeight: 1.35, color: 'rgba(243,241,236,0.66)' }}>
+          <span style={{ fontSize: 12.5, lineHeight: 1.35, color: 'var(--sy-ink-mid)' }}>
             A new plan for your gym, days and time. Coach can refine it.
           </span>
         </span>
         <Icon
           name="chevronRight"
           size={18}
-          style={{ position: 'relative', color: 'rgba(243,241,236,0.6)' }}
+          style={{ position: 'relative', color: 'var(--sy-ink-soft)' }}
         />
       </GlassCard>
 
@@ -167,7 +150,7 @@ export function PlanScreen() {
               }}
               style={{
                 height: 76,
-                borderRadius: 22,
+                borderRadius: 'var(--sq-22)',
                 padding: 0,
                 display: 'flex',
                 flexDirection: 'column',
@@ -176,9 +159,9 @@ export function PlanScreen() {
                 gap: 5,
                 font: 'inherit',
                 cursor: 'pointer',
-                background: on ? '#F3F1EC' : 'rgba(255,255,255,0.045)',
-                color: on ? '#0B0F0D' : '#F3F1EC',
-                border: `1px solid ${on ? '#F3F1EC' : x.status === 'today' ? 'rgba(255,107,61,0.6)' : 'rgba(255,255,255,0.08)'}`,
+                background: on ? '#FFFFFF' : 'rgba(255,255,255,0.045)',
+                color: on ? '#0A0A0A' : '#FFFFFF',
+                border: `1px solid ${on ? '#FFFFFF' : x.status === 'today' ? 'rgba(240,86,15,0.6)' : 'rgba(255,255,255,0.08)'}`,
                 transition: 'background 250ms, color 250ms',
               }}
             >
@@ -203,6 +186,7 @@ export function PlanScreen() {
           transition={{ duration: 0.22 }}
         >
           <GlassCard
+            tone="crimson"
             as="section"
             aria-label="Day routine"
             padding="20px 18px 18px"
@@ -217,7 +201,7 @@ export function PlanScreen() {
                   style={{
                     fontSize: 11,
                     letterSpacing: '0.06em',
-                    color: isToday ? '#FFB79A' : 'rgba(243,241,236,0.55)',
+                    color: isToday ? '#FFD98A' : 'var(--sy-ink-soft)',
                   }}
                 >
                   {isToday
@@ -234,7 +218,7 @@ export function PlanScreen() {
                 >
                   {doneW?.name ?? routine?.name ?? 'Rest'}
                 </span>
-                <span style={{ fontSize: 12.5, color: 'rgba(243,241,236,0.6)' }}>{meta}</span>
+                <span style={{ fontSize: 12.5, color: 'var(--sy-ink-soft)' }}>{meta}</span>
               </div>
               <IconButton
                 icon="more"
@@ -258,7 +242,7 @@ export function PlanScreen() {
                   fontSize={15}
                   block
                   onClick={() => setPickOpen(true)}
-                  style={{ borderStyle: 'dashed', borderColor: 'rgba(243,241,236,0.3)' }}
+                  style={{ borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.3)' }}
                 >
                   Add routine
                 </PillButton>
@@ -280,7 +264,7 @@ export function PlanScreen() {
                     >
                       <span
                         className="sy-mono"
-                        style={{ fontSize: 11, color: 'rgba(243,241,236,0.45)' }}
+                        style={{ fontSize: 11, color: 'var(--sy-ink-dim)' }}
                       >
                         {e.i}
                       </span>
@@ -297,7 +281,7 @@ export function PlanScreen() {
                       </span>
                       <span
                         className="sy-mono"
-                        style={{ fontSize: 12, color: 'rgba(243,241,236,0.62)' }}
+                        style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}
                       >
                         {e.sch}
                       </span>
@@ -410,7 +394,7 @@ export function PlanScreen() {
             style={{
               textAlign: 'center',
               fontSize: 13.5,
-              color: 'rgba(243,241,236,0.66)',
+              color: 'var(--sy-ink-mid)',
               padding: 10,
             }}
           >

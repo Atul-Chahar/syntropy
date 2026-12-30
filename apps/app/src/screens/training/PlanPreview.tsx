@@ -181,13 +181,7 @@ export function PlanPreviewScreen() {
   const swapping = swap ? plan.routines[swap.r]?.ex[swap.e] : null
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'ember', strength: 0.34, right: -240, top: -140 },
-        { tone: 'sage', strength: 0.36, size: 540, left: -260, bottom: -220 },
-      ]}
-      contentClassName="pb-cta"
-    >
+    <Screen contentClassName="pb-cta">
       <Header
         kicker={onboarding ? 'STEP 7 OF 7 · YOUR PLAN' : 'NEW PLAN'}
         title={plan.name}
@@ -199,13 +193,14 @@ export function PlanPreviewScreen() {
       />
 
       <GlassCard
+        tone="orange"
         as="section"
         aria-label="Plan summary"
         radius={26}
         padding="14px 16px"
         style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
       >
-        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: 'rgba(243,241,236,0.78)' }}>
+        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: 'rgba(255,255,255,0.78)' }}>
           {plan.summary}
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -227,23 +222,20 @@ export function PlanPreviewScreen() {
                 role="listitem"
                 style={{
                   height: 52,
-                  borderRadius: 14,
+                  borderRadius: 'var(--sq-14)',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 3,
-                  background: rt ? 'rgba(255,107,61,0.14)' : 'rgba(255,255,255,0.03)',
+                  background: rt ? 'rgba(240,86,15,0.14)' : 'rgba(255,255,255,0.03)',
                   border: `1px solid ${rt ? 'rgba(255,183,154,0.35)' : 'rgba(255,255,255,0.06)'}`,
                 }}
               >
-                <span
-                  className="sy-mono"
-                  style={{ fontSize: 9.5, color: 'rgba(243,241,236,0.55)' }}
-                >
+                <span className="sy-mono" style={{ fontSize: 9.5, color: 'var(--sy-ink-soft)' }}>
                   {DAYN[d].slice(0, 1)}
                 </span>
-                <span style={{ fontSize: rt?.emoji ? 15 : 10.5, color: 'rgba(243,241,236,0.6)' }}>
+                <span style={{ fontSize: rt?.emoji ? 15 : 10.5, color: 'var(--sy-ink-soft)' }}>
                   {rt ? (rt.emoji ?? '●') : 'rest'}
                 </span>
               </div>
@@ -266,7 +258,7 @@ export function PlanPreviewScreen() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3, paddingRight: 4 }}>
               <span
                 className="sy-mono"
-                style={{ fontSize: 10.5, letterSpacing: '0.06em', color: '#FFB79A' }}
+                style={{ fontSize: 10.5, letterSpacing: '0.06em', color: '#FFD98A' }}
               >
                 {DAYN[d]} · ~{estimateMinutes(rt)} MIN
               </span>
@@ -275,7 +267,7 @@ export function PlanPreviewScreen() {
                 {rt.name}
               </span>
               {rt.why ? (
-                <span style={{ fontSize: 12, lineHeight: 1.45, color: 'rgba(243,241,236,0.6)' }}>
+                <span style={{ fontSize: 12, lineHeight: 1.45, color: 'var(--sy-ink-soft)' }}>
                   {rt.why}
                 </span>
               ) : null}
@@ -304,10 +296,7 @@ export function PlanPreviewScreen() {
                   >
                     {exTitle(x.id)}
                   </span>
-                  <span
-                    className="sy-mono"
-                    style={{ fontSize: 11, color: 'rgba(243,241,236,0.55)' }}
-                  >
+                  <span className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
                     {repsLabel(x)} · {cap(EX[x.id]?.eq ?? '')}
                   </span>
                 </span>
@@ -337,7 +326,7 @@ export function PlanPreviewScreen() {
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15 }}>
           <Icon name="sparkle" size={16} /> Ask Coach to refine
         </span>
-        <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)', lineHeight: 1.45 }}>
+        <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)', lineHeight: 1.45 }}>
           Gemini reviews the plan and suggests swaps from exercises your gym has. You approve each
           change.
         </span>
@@ -382,7 +371,7 @@ export function PlanPreviewScreen() {
                     gap: 12,
                     padding: '6px 4px',
                     font: 'inherit',
-                    color: '#F3F1EC',
+                    color: '#FFFFFF',
                     background: 'none',
                     border: 0,
                     textAlign: 'left',
@@ -392,7 +381,7 @@ export function PlanPreviewScreen() {
                   <ExerciseMedia exId={id} size={48} />
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: 14 }}>{exTitle(id)}</span>
-                    <span style={{ fontSize: 11.5, color: 'rgba(243,241,236,0.55)' }}>
+                    <span style={{ fontSize: 11.5, color: 'var(--sy-ink-soft)' }}>
                       {cap(EX[id]?.eq ?? '')}
                     </span>
                   </span>
@@ -410,7 +399,7 @@ export function PlanPreviewScreen() {
                 margin: 0,
                 fontSize: 13.5,
                 lineHeight: 1.5,
-                color: 'rgba(243,241,236,0.75)',
+                color: 'rgba(255,255,255,0.75)',
               }}
             >
               {review.summary}
@@ -429,13 +418,13 @@ export function PlanPreviewScreen() {
                     gap: 10,
                     alignItems: 'flex-start',
                     padding: '10px 12px',
-                    borderRadius: 18,
+                    borderRadius: 'var(--sq-18)',
                     font: 'inherit',
                     textAlign: 'left',
-                    color: '#F3F1EC',
+                    color: '#FFFFFF',
                     cursor: 'pointer',
                     background: keep[k] ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.02)',
-                    border: `1px solid ${keep[k] ? 'rgba(255,199,176,0.45)' : 'rgba(255,255,255,0.08)'}`,
+                    border: `1px solid ${keep[k] ? 'rgba(255,217,138,0.45)' : 'rgba(255,255,255,0.08)'}`,
                   }}
                 >
                   <Icon name={keep[k] ? 'check' : 'close'} size={16} />
@@ -445,7 +434,7 @@ export function PlanPreviewScreen() {
                       {c.with ? ` → ${exTitle(c.with)}` : ''}
                       {c.sets || c.reps ? ` (${c.sets ?? '·'} × ${c.reps ?? '·'})` : ''}
                     </span>
-                    <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.6)' }}>{c.why}</span>
+                    <span style={{ fontSize: 12, color: 'var(--sy-ink-soft)' }}>{c.why}</span>
                   </span>
                 </button>
               )

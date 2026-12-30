@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from 'react'
 function inline(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith('**') && part.endsWith('**') ? (
-      <strong key={i} style={{ color: '#F3F1EC', fontWeight: 600 }}>
+      <strong key={i} style={{ color: '#FFFFFF', fontWeight: 600 }}>
         {part.slice(2, -2)}
       </strong>
     ) : (

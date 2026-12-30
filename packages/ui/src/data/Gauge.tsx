@@ -80,14 +80,14 @@ export function Gauge({ net, label }: GaugeProps) {
       >
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#A9C3A0" />
-            <stop offset="1" stopColor="#FFC7B0" />
+            <stop offset="0" stopColor="#9FC46E" />
+            <stop offset="1" stopColor="#FFD98A" />
           </linearGradient>
         </defs>
         <path
           d="M 23 160 A 132 132 0 0 1 287 160"
           fill="none"
-          stroke="rgba(243,241,236,0.06)"
+          stroke="rgba(255,255,255,0.06)"
           strokeWidth="1"
           strokeDasharray="2 5"
         />
@@ -98,7 +98,7 @@ export function Gauge({ net, label }: GaugeProps) {
             y1={k.y1.toFixed(1)}
             x2={k.x2.toFixed(1)}
             y2={k.y2.toFixed(1)}
-            stroke="#F3F1EC"
+            stroke="#FFFFFF"
             strokeOpacity={k.op}
             strokeWidth={k.w}
             strokeLinecap="round"
@@ -108,7 +108,7 @@ export function Gauge({ net, label }: GaugeProps) {
         <path
           d="M 51 160 A 104 104 0 0 1 259 160"
           fill="none"
-          stroke="rgba(243,241,236,0.12)"
+          stroke="rgba(255,255,255,0.12)"
           strokeWidth="2"
           strokeLinecap="round"
         />
@@ -119,9 +119,9 @@ export function Gauge({ net, label }: GaugeProps) {
           strokeWidth="3"
           strokeLinecap="round"
         />
-        <path d="M 149 2 L 161 2 L 155 11 Z" fill="#F3F1EC" />
-        <motion.circle cx={mx} cy={my} r="11" fill="rgba(243,241,236,0.14)" />
-        <motion.circle cx={mx} cy={my} r="5" fill="#F3F1EC" />
+        <path d="M 149 2 L 161 2 L 155 11 Z" fill="#FFFFFF" />
+        <motion.circle cx={mx} cy={my} r="11" fill="rgba(255,255,255,0.14)" />
+        <motion.circle cx={mx} cy={my} r="5" fill="#FFFFFF" />
       </svg>
       <div
         style={{
@@ -140,9 +140,7 @@ export function Gauge({ net, label }: GaugeProps) {
           {sign}
           {Math.abs(Math.round(net))}
         </div>
-        <div style={{ fontSize: 'max(11px, 4.2cqi)', color: 'rgba(243,241,236,0.62)' }}>
-          {label}
-        </div>
+        <div style={{ fontSize: 'max(11px, 4.2cqi)', color: 'var(--sy-ink-soft)' }}>{label}</div>
       </div>
       <div
         style={{
@@ -150,7 +148,7 @@ export function Gauge({ net, label }: GaugeProps) {
           left: 14,
           bottom: -4,
           fontSize: 12,
-          color: 'rgba(243,241,236,0.5)',
+          color: 'var(--sy-ink-dim)',
         }}
       >
         Deficit
@@ -161,7 +159,7 @@ export function Gauge({ net, label }: GaugeProps) {
           right: 14,
           bottom: -4,
           fontSize: 12,
-          color: 'rgba(243,241,236,0.5)',
+          color: 'var(--sy-ink-dim)',
         }}
       >
         Surplus

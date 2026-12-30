@@ -31,7 +31,7 @@ type Range = 'm3' | 'y1' | 'all'
 const kicker = {
   fontSize: 10.5,
   letterSpacing: '0.08em',
-  color: 'rgba(243,241,236,0.55)',
+  color: 'var(--sy-ink-soft)',
 } as const
 
 /** One lift's records (DESIGN_GAPS #29): strength curve, bests, rep maxes, record history. */
@@ -71,12 +71,7 @@ export function ExerciseRecordsScreen() {
   )
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'peach', strength: 0.32, right: -240, top: -150 },
-        { tone: 'sage', strength: 0.26, size: 520, left: -280, bottom: -200 },
-      ]}
-    >
+    <Screen>
       <ModalHeader
         left={<IconButton icon="chevronLeft" label="Back" onClick={() => router.back()} />}
         title={name}
@@ -84,6 +79,7 @@ export function ExerciseRecordsScreen() {
       />
 
       <GlassCard
+        tone="orange"
         as="section"
         aria-label={r.repsOnly ? 'Most reps' : 'Estimated one-rep max'}
         radius={30}
@@ -103,9 +99,9 @@ export function ExerciseRecordsScreen() {
             value={best?.value ?? 0}
             size={60}
             decimals={!r.repsOnly && best && !Number.isInteger(best.value) ? 1 : 0}
-            color="#F3F1EC"
+            color="#FFFFFF"
           />
-          <span style={{ fontSize: 15, color: 'rgba(243,241,236,0.6)' }}>
+          <span style={{ fontSize: 15, color: 'var(--sy-ink-soft)' }}>
             {r.repsOnly ? 'reps' : 'kg'}
           </span>
         </div>
@@ -130,7 +126,7 @@ export function ExerciseRecordsScreen() {
               alignItems: 'center',
               gap: 6,
               fontSize: 11.5,
-              color: 'rgba(243,241,236,0.55)',
+              color: 'var(--sy-ink-soft)',
             }}
           >
             <span
@@ -138,8 +134,8 @@ export function ExerciseRecordsScreen() {
                 width: 8,
                 height: 8,
                 borderRadius: 4,
-                background: '#FFC7B0',
-                boxShadow: '0 0 8px rgba(255,199,176,0.8)',
+                background: '#FFD98A',
+                boxShadow: '0 0 8px rgba(255,217,138,0.8)',
               }}
             />
             Record session
@@ -194,21 +190,19 @@ export function ExerciseRecordsScreen() {
               padding="14px 14px 12px"
               style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}
             >
-              <span style={{ fontSize: 12, color: 'rgba(243,241,236,0.66)' }}>
-                {label as string}
-              </span>
+              <span style={{ fontSize: 12, color: 'var(--sy-ink-mid)' }}>{label as string}</span>
               <span style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
                 <span className="sy-dot" style={{ fontSize: 26, lineHeight: 1 }}>
                   {text}
                 </span>
-                <span style={{ fontSize: 11, color: 'rgba(243,241,236,0.5)' }}>{unit}</span>
+                <span style={{ fontSize: 11, color: 'var(--sy-ink-dim)' }}>{unit}</span>
               </span>
               <span
                 className="sy-mono"
                 style={{
                   fontSize: 10,
                   letterSpacing: '0.04em',
-                  color: 'rgba(243,241,236,0.48)',
+                  color: 'var(--sy-ink-dim)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -260,7 +254,7 @@ export function ExerciseRecordsScreen() {
                   borderTop: '1px solid rgba(255,255,255,0.07)',
                 }}
               >
-                <span className="sy-mono" style={{ fontSize: 12, color: 'rgba(243,241,236,0.7)' }}>
+                <span className="sy-mono" style={{ fontSize: 12, color: 'var(--sy-ink-mid)' }}>
                   {m.reps} RM
                 </span>
                 <span
@@ -281,7 +275,7 @@ export function ExerciseRecordsScreen() {
                         width: 1.5,
                         height: 14,
                         borderRadius: 1,
-                        background: 'rgba(243,241,236,0.35)',
+                        background: 'rgba(255,255,255,0.35)',
                       }}
                     />
                   ) : null}
@@ -293,7 +287,7 @@ export function ExerciseRecordsScreen() {
                       height: 6,
                       borderRadius: 3,
                       width: `${Math.min(100, (m.w / top) * 100)}%`,
-                      background: 'linear-gradient(90deg, rgba(255,199,176,0.45), #FFC7B0)',
+                      background: 'linear-gradient(90deg, rgba(255,217,138,0.45), #FFD98A)',
                     }}
                   />
                 </span>
@@ -302,7 +296,7 @@ export function ExerciseRecordsScreen() {
                 </span>
                 <span
                   className="sy-mono"
-                  style={{ fontSize: 11, textAlign: 'right', color: 'rgba(243,241,236,0.45)' }}
+                  style={{ fontSize: 11, textAlign: 'right', color: 'var(--sy-ink-dim)' }}
                 >
                   {pred ? `≈${fmtNum(pred)}` : '—'}
                 </span>
@@ -337,7 +331,7 @@ export function ExerciseRecordsScreen() {
               padding: '10px 0 14px',
               fontSize: 13,
               lineHeight: 1.5,
-              color: 'rgba(243,241,236,0.6)',
+              color: 'var(--sy-ink-soft)',
             }}
           >
             Your first session set the baseline. Beat any of these numbers next time and the record
@@ -383,9 +377,9 @@ function Curve({
           alignItems: 'center',
           justifyContent: 'center',
           fontSize: 12.5,
-          color: 'rgba(243,241,236,0.5)',
+          color: 'var(--sy-ink-dim)',
           border: '1px dashed rgba(255,255,255,0.1)',
-          borderRadius: 18,
+          borderRadius: 'var(--sq-18)',
         }}
       >
         {pts.length ? 'One session in this range' : 'No sessions in this range'}
@@ -416,8 +410,8 @@ function Curve({
     >
       <defs>
         <linearGradient id={`a${gid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFC7B0" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#FFC7B0" stopOpacity="0" />
+          <stop offset="0" stopColor="#FFD98A" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#FFD98A" stopOpacity="0" />
         </linearGradient>
       </defs>
       <line
@@ -425,7 +419,7 @@ function Curve({
         x2={W}
         y1={bestY}
         y2={bestY}
-        stroke="rgba(255,199,176,0.35)"
+        stroke="rgba(255,217,138,0.35)"
         strokeDasharray="2 4"
         strokeWidth="1"
       />
@@ -434,7 +428,7 @@ function Curve({
         y={bestY - 5}
         textAnchor="end"
         fontSize="9.5"
-        fill="rgba(255,199,176,0.75)"
+        fill="rgba(255,217,138,0.75)"
         style={{ fontFamily: 'var(--sy-font-mono)', letterSpacing: '0.06em' }}
       >
         BEST {fmtNum(hi)}
@@ -443,7 +437,7 @@ function Curve({
       <path
         d={line.join(' ')}
         fill="none"
-        stroke="#FFC7B0"
+        stroke="#FFD98A"
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -451,8 +445,8 @@ function Curve({
       {pts.map((p) =>
         p.record ? (
           <g key={p.workoutId}>
-            <circle cx={x(p.t)} cy={y(p.y)} r="7" fill="rgba(255,199,176,0.18)" />
-            <circle cx={x(p.t)} cy={y(p.y)} r="3.6" fill="#FFC7B0" />
+            <circle cx={x(p.t)} cy={y(p.y)} r="7" fill="rgba(255,217,138,0.18)" />
+            <circle cx={x(p.t)} cy={y(p.y)} r="3.6" fill="#FFD98A" />
           </g>
         ) : (
           <circle
@@ -460,8 +454,8 @@ function Curve({
             cx={x(p.t)}
             cy={y(p.y)}
             r="2.2"
-            fill="#0B0F0D"
-            stroke="rgba(255,199,176,0.7)"
+            fill="#0A0A0A"
+            stroke="rgba(255,217,138,0.7)"
             strokeWidth="1.2"
           />
         ),
@@ -473,7 +467,7 @@ function Curve({
           y={H - 4}
           textAnchor={i ? 'end' : 'start'}
           fontSize="9.5"
-          fill="rgba(243,241,236,0.45)"
+          fill="rgba(255,255,255,0.45)"
           style={{ fontFamily: 'var(--sy-font-mono)', letterSpacing: '0.06em' }}
         >
           {shortDate(p.d).toUpperCase()}

@@ -43,7 +43,7 @@ export function EquipmentPicker({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'rgba(243,241,236,0.62)' }}>
+      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--sy-ink-soft)' }}>
         Tick what your gym has. Plans, swaps and the library only use exercises you can do here.
         Body-weight moves are always included.
       </p>
@@ -59,7 +59,7 @@ export function EquipmentPicker({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span
                 className="sy-mono"
-                style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.55)' }}
+                style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-soft)' }}
               >
                 {GROUP_LABEL[g].toUpperCase()} · {items.filter((i) => kit.has(i.id)).length}/
                 {items.length}
@@ -72,7 +72,7 @@ export function EquipmentPicker({
                   padding: '0 4px',
                   font: 'inherit',
                   fontSize: 12.5,
-                  color: '#FFC7B0',
+                  color: '#FFD98A',
                   background: 'none',
                   border: 0,
                   cursor: 'pointer',
@@ -103,12 +103,12 @@ export function EquipmentPicker({
                       flexDirection: 'column',
                       gap: 6,
                       padding: 6,
-                      borderRadius: 20,
+                      borderRadius: 'var(--sq-20)',
                       font: 'inherit',
                       textAlign: 'left',
-                      color: '#F3F1EC',
+                      color: '#FFFFFF',
                       cursor: 'pointer',
-                      background: on ? 'rgba(255,107,61,0.12)' : 'rgba(255,255,255,0.03)',
+                      background: on ? 'rgba(240,86,15,0.12)' : 'rgba(255,255,255,0.03)',
                       border: `1px solid ${on ? 'rgba(255,183,154,0.6)' : 'rgba(255,255,255,0.08)'}`,
                       transition: 'background 200ms, border-color 200ms',
                     }}
@@ -128,7 +128,7 @@ export function EquipmentPicker({
                         lineHeight: 1.25,
                         minHeight: 29,
                         padding: '0 2px',
-                        color: on ? '#F3F1EC' : 'rgba(243,241,236,0.7)',
+                        color: on ? '#FFFFFF' : 'var(--sy-ink-mid)',
                       }}
                     >
                       {it.label}
@@ -145,9 +145,9 @@ export function EquipmentPicker({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        background: on ? '#FF6B3D' : 'rgba(11,15,13,0.55)',
+                        background: on ? '#F0560F' : 'rgba(10,10,10,0.55)',
                         border: on ? 0 : '1px solid rgba(255,255,255,0.35)',
-                        color: '#0B0F0D',
+                        color: '#0A0A0A',
                       }}
                     >
                       {on ? <Icon name="check" size={13} stroke={2.4} /> : null}
@@ -166,7 +166,7 @@ export function EquipmentPicker({
           margin: '0 -20px calc(-24px - var(--sy-safe-bottom))',
           padding: '28px 20px calc(16px + var(--sy-safe-bottom))',
           background:
-            'linear-gradient(180deg, rgba(16,20,18,0) 0px, rgba(16,20,18,0.98) 24px, #101412 100%)',
+            'linear-gradient(180deg, rgba(14,14,14,0) 0px, rgba(14,14,14,0.98) 24px, #0E0E0E 100%)',
           display: 'flex',
           flexDirection: 'column',
           gap: 8,
@@ -174,7 +174,7 @@ export function EquipmentPicker({
       >
         <span
           className="sy-mono"
-          style={{ fontSize: 10.5, textAlign: 'center', color: 'rgba(243,241,236,0.6)' }}
+          style={{ fontSize: 10.5, textAlign: 'center', color: 'var(--sy-ink-soft)' }}
         >
           {value.length} ITEMS · {count.toLocaleString('en-IN')} EXERCISES AVAILABLE
         </span>

@@ -44,7 +44,7 @@ export function LiveVideo({
             style={{
               fontSize: 10.5,
               letterSpacing: '0.12em',
-              color: 'rgba(243,241,236,0.5)',
+              color: 'var(--sy-ink-dim)',
               animation: 'sy-pulse 1.6s ease-in-out infinite',
             }}
           >

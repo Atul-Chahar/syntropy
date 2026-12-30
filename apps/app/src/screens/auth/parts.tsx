@@ -4,12 +4,9 @@ import { DEFAULT_ORBS, Grain, Icon, IconButton, Orb, type OrbSpec } from '@syntr
 import type { ReactNode } from 'react'
 import styles from './auth.module.css'
 
-export const AUTH_ORBS: OrbSpec[] = [
-  { tone: 'sage', strength: 0.46, left: -240, bottom: -160 },
-  { tone: 'ember', strength: 0.42, size: 540, right: -240, bottom: -200 },
-]
+export const AUTH_ORBS: OrbSpec[] = []
 
-/** Full-height auth page with the boards' two bottom orbs. */
+/** Full-height auth page with the boards' flat ground. */
 export function AuthPage({
   children,
   orbs = AUTH_ORBS,
@@ -51,7 +48,7 @@ export function StepHeader({ step, back }: { step: number; back?: string }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span
           className="sy-mono"
-          style={{ fontSize: 11, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.55)' }}
+          style={{ fontSize: 11, letterSpacing: '0.06em', color: 'var(--sy-ink-soft)' }}
         >
           {step ? `STEP ${step} OF ${ONBOARDING_STEPS}` : 'EDIT'}
         </span>
@@ -63,7 +60,7 @@ export function StepHeader({ step, back }: { step: number; back?: string }) {
                 width: 14,
                 height: 4,
                 borderRadius: 2,
-                background: i <= step ? '#F3F1EC' : 'rgba(255,255,255,0.14)',
+                background: i <= step ? '#FFFFFF' : 'rgba(255,255,255,0.14)',
                 transition: 'background 400ms',
               }}
             />
@@ -93,7 +90,7 @@ export function LockOrb({ state }: { state: OrbState }) {
             width: 180,
             height: 180,
             borderRadius: '50%',
-            background: `radial-gradient(circle, ${done ? 'rgba(169,195,160,0.45)' : 'rgba(255,107,61,0.35)'}, rgba(0,0,0,0) 70%)`,
+            background: `radial-gradient(circle, ${done ? 'rgba(159,196,110,0.45)' : 'rgba(240,86,15,0.35)'}, rgba(0,0,0,0) 70%)`,
             transition: 'background 600ms',
           }}
         />
@@ -107,8 +104,8 @@ export function LockOrb({ state }: { state: OrbState }) {
           >
             <defs>
               <linearGradient id="pk-sp" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#FFC7B0" />
-                <stop offset="1" stopColor="#FF6B3D" stopOpacity="0" />
+                <stop offset="0" stopColor="#FFD98A" />
+                <stop offset="1" stopColor="#F0560F" stopOpacity="0" />
               </linearGradient>
             </defs>
             <circle
@@ -136,9 +133,9 @@ export function LockOrb({ state }: { state: OrbState }) {
             alignItems: 'center',
             justifyContent: 'center',
             background: done
-              ? 'radial-gradient(circle at 35% 25%, #DDEBD4, #A9C3A0 60%, #6F8F63)'
-              : 'radial-gradient(circle at 35% 25%, rgba(255,255,255,0.18), rgba(30,36,33,0.7) 65%)',
-            color: done ? '#0B0F0D' : '#F3F1EC',
+              ? 'radial-gradient(circle at 35% 25%, #8EA176, #9FC46E 60%, #182E07)'
+              : 'radial-gradient(circle at 35% 25%, rgba(255,255,255,0.18), rgba(24,24,24,0.7) 65%)',
+            color: done ? '#0A0A0A' : '#FFFFFF',
             border: '1px solid rgba(255,255,255,0.16)',
             boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2), 0 30px 60px rgba(0,0,0,0.45)',
             backdropFilter: 'blur(20px)',
@@ -158,7 +155,7 @@ export function LockOrb({ state }: { state: OrbState }) {
                   top: 22,
                   height: 2,
                   borderRadius: 1,
-                  background: '#FFC7B0',
+                  background: '#FFD98A',
                   boxShadow: '0 0 12px 3px rgba(255,160,120,0.6)',
                 }}
               />
@@ -188,7 +185,7 @@ export function WaitingPill({ text }: { text: string }) {
         justifyContent: 'center',
         gap: 10,
         fontSize: 15,
-        color: 'rgba(243,241,236,0.8)',
+        color: 'rgba(255,255,255,0.8)',
         padding: '0 16px',
         textAlign: 'center',
       }}
@@ -198,7 +195,7 @@ export function WaitingPill({ text }: { text: string }) {
           width: 8,
           height: 8,
           borderRadius: 4,
-          background: '#FFC7B0',
+          background: '#FFD98A',
           animation: 'sy-pulse 1s ease-in-out infinite',
           flexShrink: 0,
         }}

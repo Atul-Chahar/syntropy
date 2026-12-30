@@ -75,8 +75,8 @@ function Label({
         alignItems: align === 'left' ? 'flex-start' : 'flex-end',
         gap: 1,
         padding: '6px 10px',
-        borderRadius: 14,
-        background: 'rgba(10,13,12,0.55)',
+        borderRadius: 'var(--sq-14)',
+        background: 'rgba(6,6,6,0.55)',
         backdropFilter: 'blur(12px)',
         pointerEvents: 'none',
       }}
@@ -137,13 +137,13 @@ function Slider({
       style={{
         position: 'relative',
         aspectRatio: '3 / 4',
-        borderRadius: 28,
+        borderRadius: 'var(--sq-28)',
         overflow: 'hidden',
         touchAction: 'pan-y',
         userSelect: 'none',
         cursor: 'ew-resize',
         border: '1px solid rgba(255,255,255,0.1)',
-        background: 'linear-gradient(170deg, #2A302C 0%, #151917 100%)',
+        background: 'linear-gradient(170deg, #222222 0%, #121212 100%)',
       }}
     >
       <Img src={before} alt={`Day one, ${beforeLabel[1]}`} />
@@ -213,10 +213,10 @@ function SideBySide({
   const cell = {
     position: 'relative',
     aspectRatio: '3 / 4',
-    borderRadius: 22,
+    borderRadius: 'var(--sq-22)',
     overflow: 'hidden',
     border: '1px solid rgba(255,255,255,0.1)',
-    background: 'linear-gradient(170deg, #2A302C 0%, #151917 100%)',
+    background: 'linear-gradient(170deg, #222222 0%, #121212 100%)',
   } as const
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8 }}>
@@ -255,12 +255,12 @@ function Thumb({
         flex: '0 0 auto',
         width: 66,
         height: 88,
-        borderRadius: 16,
+        borderRadius: 'var(--sq-16)',
         overflow: 'hidden',
         padding: 0,
         cursor: 'pointer',
         border: `1.5px solid ${on ? 'var(--sy-bone)' : 'rgba(255,255,255,0.1)'}`,
-        background: 'linear-gradient(170deg, #2A302C 0%, #151917 100%)',
+        background: 'linear-gradient(170deg, #222222 0%, #121212 100%)',
       }}
     >
       <Img src={src} alt="" />
@@ -275,7 +275,7 @@ function Thumb({
           fontSize: 9.5,
           letterSpacing: '0.04em',
           color: 'var(--sy-bone)',
-          background: 'linear-gradient(180deg, rgba(10,13,12,0), rgba(10,13,12,0.8))',
+          background: 'linear-gradient(180deg, rgba(6,6,6,0), rgba(6,6,6,0.8))',
         }}
       >
         {day === 1 ? 'DAY 1' : shortDate(p.d).toUpperCase()}
@@ -335,13 +335,7 @@ export function PhotoCompareScreen() {
     : `DAY ${dayOf(after.d)}${delta != null ? ` · ${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${Math.abs(delta).toFixed(1)} KG` : ''}`
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'peach', strength: 0.3, right: -240, top: -160 },
-        { tone: 'sage', strength: 0.34, left: -260, bottom: -220 },
-      ]}
-      contentClassName="pb-cta"
-    >
+    <Screen contentClassName="pb-cta">
       <Header
         kicker={kicker}
         title="Then and now"
@@ -376,10 +370,10 @@ export function PhotoCompareScreen() {
             style={{
               position: 'relative',
               aspectRatio: '3 / 4',
-              borderRadius: 28,
+              borderRadius: 'var(--sq-28)',
               overflow: 'hidden',
               border: '1px solid rgba(255,255,255,0.1)',
-              background: 'linear-gradient(170deg, #2A302C 0%, #151917 100%)',
+              background: 'linear-gradient(170deg, #222222 0%, #121212 100%)',
             }}
           >
             <Img src={beforeSrc} alt={`Day one, ${shortDate(first.d)}`} />

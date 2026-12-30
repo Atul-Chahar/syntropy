@@ -43,12 +43,7 @@ export function RecordsScreen() {
   }, [byEx])
 
   return (
-    <Screen
-      orbs={[
-        { tone: 'peach', strength: 0.34, right: -240, top: -160 },
-        { tone: 'ember', strength: 0.22, size: 520, left: -280, bottom: -220 },
-      ]}
-    >
+    <Screen>
       <ModalHeader
         left={<IconButton icon="chevronLeft" label="Back" onClick={() => router.back()} />}
         title="Records"
@@ -56,6 +51,7 @@ export function RecordsScreen() {
       />
 
       <GlassCard
+        tone="crimson"
         as="section"
         aria-label="Records this month"
         radius={30}
@@ -66,12 +62,12 @@ export function RecordsScreen() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span
               className="sy-mono"
-              style={{ fontSize: 10.5, letterSpacing: '0.08em', color: 'rgba(243,241,236,0.55)' }}
+              style={{ fontSize: 10.5, letterSpacing: '0.08em', color: 'var(--sy-ink-soft)' }}
             >
               THIS MONTH
             </span>
-            <MetricNumber value={month} size={58} color="#FFE6DA" />
-            <span style={{ fontSize: 13, color: 'rgba(243,241,236,0.7)' }}>
+            <MetricNumber value={month} size={58} color="#FFF3D6" />
+            <span style={{ fontSize: 13, color: 'var(--sy-ink-mid)' }}>
               {month === 1 ? 'personal record' : 'personal records'} · {moments.length} all time
             </span>
           </div>
@@ -104,9 +100,9 @@ export function RecordsScreen() {
                       width: 7,
                       height: 7,
                       borderRadius: 4,
-                      background: n ? '#FFC7B0' : 'rgba(243,241,236,0.1)',
+                      background: n ? '#FFD98A' : 'rgba(255,255,255,0.1)',
                       boxShadow:
-                        n && i === WEEKS - 1 ? '0 0 10px rgba(255,199,176,0.7)' : undefined,
+                        n && i === WEEKS - 1 ? '0 0 10px rgba(255,217,138,0.7)' : undefined,
                     }}
                   />
                 ))}
@@ -120,7 +116,7 @@ export function RecordsScreen() {
               justifyContent: 'space-between',
               fontSize: 10,
               letterSpacing: '0.06em',
-              color: 'rgba(243,241,236,0.45)',
+              color: 'var(--sy-ink-dim)',
             }}
           >
             <span>{WEEKS} WEEKS AGO</span>
@@ -178,7 +174,7 @@ function SectionTitle({ title, right }: { title: string; right?: string }) {
       {right ? (
         <span
           className="sy-mono"
-          style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.5)' }}
+          style={{ fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
         >
           {right}
         </span>
@@ -223,7 +219,7 @@ function LiftRow({ r, first }: { r: ExerciseRecords; first: boolean }) {
           style={{
             fontSize: 10,
             letterSpacing: '0.04em',
-            color: 'rgba(243,241,236,0.5)',
+            color: 'var(--sy-ink-dim)',
             textTransform: 'uppercase',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
@@ -241,7 +237,7 @@ function LiftRow({ r, first }: { r: ExerciseRecords; first: boolean }) {
         </span>
         <span
           className="sy-mono"
-          style={{ fontSize: 9.5, letterSpacing: '0.06em', color: 'rgba(243,241,236,0.45)' }}
+          style={{ fontSize: 9.5, letterSpacing: '0.06em', color: 'var(--sy-ink-dim)' }}
         >
           {r.repsOnly ? 'BEST' : 'EST 1RM'}
         </span>

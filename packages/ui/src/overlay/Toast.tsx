@@ -47,16 +47,16 @@ export function ToastHost({
               gap: 10,
               minHeight: 48,
               padding: '0 8px 0 16px',
-              borderRadius: 24,
+              borderRadius: 'var(--sq-24)',
               fontSize: 14,
-              background: 'rgba(14,18,16,0.86)',
+              background: 'rgba(10,10,10,0.86)',
               border: '1px solid rgba(255,255,255,0.1)',
               backdropFilter: 'blur(24px)',
               WebkitBackdropFilter: 'blur(24px)',
               boxShadow: '0 20px 40px rgba(0,0,0,0.45)',
             }}
           >
-            <Icon name={toast.icon ?? 'check'} size={16} style={{ color: '#A9C3A0' }} />
+            <Icon name={toast.icon ?? 'check'} size={16} style={{ color: '#9FC46E' }} />
             <span style={{ paddingRight: toast.action ? 0 : 8 }}>{toast.text}</span>
             {toast.action ? (
               <button
@@ -70,8 +70,8 @@ export function ToastHost({
                   padding: '0 14px',
                   borderRadius: 18,
                   border: 0,
-                  background: 'rgba(255,199,176,0.12)',
-                  color: '#FFD6C4',
+                  background: 'rgba(255,217,138,0.12)',
+                  color: '#FFE9BD',
                   font: 'inherit',
                   fontSize: 13,
                   fontWeight: 500,

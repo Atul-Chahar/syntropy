@@ -45,7 +45,7 @@ export function ParticleMark({
           cx={d.x}
           cy={d.y}
           r={1.4}
-          fill={d.top ? '#FF8A5C' : '#A9C3A0'}
+          fill={d.top ? '#F2703A' : '#9FC46E'}
           style={
             animated
               ? { animation: `sy-pulse 2.4s ease-in-out ${(i % 11) * 0.12}s infinite` }

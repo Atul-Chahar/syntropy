@@ -33,8 +33,9 @@
 }
 
 .primary {
-  background: var(--sy-bone);
-  color: var(--sy-void);
+  background: var(--sy-fab);
+  color: var(--sy-bone);
+  box-shadow: inset 0 0 0 1px rgba(255, 150, 165, 0.32);
 }
 
 .primary.lifted {
@@ -43,13 +44,8 @@
 
 .glass {
   color: var(--sy-bone);
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 24px 48px -24px rgba(0, 0, 0, 0.6);
+  background: #0a0a0a;
+  border: 1px solid var(--sy-edge);
 }
 
 .outline {
@@ -60,16 +56,16 @@
 
 .peach {
   color: var(--sy-peach-badge);
-  background: rgba(255, 199, 176, 0.1);
-  border: 1px solid rgba(255, 199, 176, 0.28);
+  background: rgba(255, 217, 138, 0.1);
+  border: 1px solid rgba(255, 217, 138, 0.28);
 }
 
 .ember {
   color: var(--sy-fab-ink);
   background: var(--sy-fab);
   box-shadow:
-    0 10px 28px rgba(255, 107, 61, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    0 10px 28px rgba(192, 3, 35, 0.4),
+    inset 0 0 0 1px rgba(255, 150, 165, 0.32);
 }
 
 .ghost {

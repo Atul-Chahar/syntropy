@@ -1,8 +1,8 @@
 'use client'
 
 import { estimateFood, type SeenDish } from '@syntropy/ai'
-import { formatQty, type MealSlot, mealTotals, newId, slotForHour } from '@syntropy/nutrition'
-import { Dot, Icon, IconButton, PillButton, TrackSegmented } from '@syntropy/ui'
+import { type MealSlot, mealTotals, newId, slotForHour } from '@syntropy/nutrition'
+import { Dot, Icon, IconButton, PillButton, Skeleton, TrackSegmented } from '@syntropy/ui'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'

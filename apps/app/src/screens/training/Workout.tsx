@@ -1,26 +1,53 @@
 'use client'
 
-import { BottomSheet, GlassCard, Icon, IconButton, PillButton, Screen, Tag } from '@syntropy/ui'
+import {
+  BottomSheet,
+  GlassCard,
+  Icon,
+  IconButton,
+  type IconName,
+  PillButton,
+  RowStepper,
+  Screen,
+  Tag,
+} from '@syntropy/ui'
 import { motion } from 'motion/react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ExerciseMedia } from '@/components/ExerciseMedia'
+import { PickExercise } from '@/components/PickExercise'
 import { announceRecords } from '@/components/RecordBits'
+import { coachLine, lastTime } from '@/lib/liveCoach'
 import { recordSets } from '@/lib/records'
 import { addRest, skipRest, startRest } from '@/lib/rest'
+import {
+  addExercise,
+  addWarmup,
+  entryMode,
+  isWarmup,
+  orderExercises,
+  platesFor,
+  readSet,
+  removeExercise,
+  removeSet,
+  setText,
+  setWeightOn,
+  swapExercise,
+} from '@/lib/session'
 import {
   elapsed,
   exTitle,
   fmtW,
   isBwExercise,
-  prevFor,
   sessionNumber,
   setsProgress,
   tagsFor,
 } from '@/lib/training'
+import { useDictation } from '@/lib/useDictation'
 import { useNow } from '@/lib/useNow'
-import { success, tap } from '@/platform/haptics'
-import { useTraining, useUi } from '@/stores'
+import { success, tap, thud } from '@/platform/haptics'
+import { toast, useSettings, useTraining, useUi } from '@/stores'
 import type { SetRow } from '@/stores/training'
 
 function RestRing({ left, total }: { left: number; total: number }) {
@@ -78,6 +105,18 @@ function RestRing({ left, total }: { left: number; total: number }) {
 const mmss = (s: number) =>
   `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
+const num = (t: string) => {
+  const v = Number(t.replace(',', '.'))
+  return t.trim() && Number.isFinite(v) ? v : null
+}
+const FEEL = [
+  { rpe: 7, label: 'Easy' },
+  { rpe: 8, label: 'Good' },
+  { rpe: 9, label: 'Hard' },
+  { rpe: 10, label: 'All out' },
+]
+type Field = 'w' | 'r' | 'rpe' | 'sec' | 'min' | 'speed'
+
 export function WorkoutScreen() {
   const router = useRouter()
   const S = useTraining((s) => s.S)
@@ -89,9 +128,16 @@ export function WorkoutScreen() {
   const discard = useTraining((s) => s.discard)
   const rest = useUi((u) => u.rest)
   const now = useNow(500)
-  const [draft, setDraft] = useState<{ w?: string; r?: string; rpe?: string }>({})
-  const [listOpen, setListOpen] = useState(false)
-  const [finishOpen, setFinishOpen] = useState(false)
+  const restSec = useSettings((x) => x.restSec)
+  // What is being typed, until it is a number.
+  const [draft, setDraft] = useState<Partial<Record<Field, string>>>({})
+  const [sel, setSel] = useState<number | null>(null)
+  const [last, setLast] = useState<{ i: number; si: number } | null>(null)
+  const [sheet, setSheet] = useState<'more' | 'list' | 'add' | 'swap' | 'finish' | null>(null)
+  const [heard, setHeard] = useState('')
+  const [holdFrom, setHoldFrom] = useState<number | null>(null)
+  const heardRef = useRef<(t: string) => void>(() => {})
+  const mic = useDictation('', setHeard, (t) => heardRef.current(t))
 
   const restLeft = rest ? Math.max(0, (rest.endsAt - now) / 1000) : 0
   useEffect(() => {
@@ -103,12 +149,57 @@ export function WorkoutScreen() {
 
   const cur = A?.cur ?? 0
   const entry = A?.entries[cur]
-  const prev = useMemo(() => (entry ? prevFor(S, entry.id) : []), [S, entry])
+  const prev = useMemo(() => (entry ? lastTime(S, entry) : []), [S, entry])
   // Sets in this session that broke a record wear a trophy in place of their number.
   const recs = useMemo(
     () => (entry ? recordSets(S, entry.id, entry.sets) : new Set<number>()),
     [S, entry],
   )
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another exercise starts clean
+  useEffect(() => {
+    setSel(null)
+    setDraft({})
+    setHoldFrom(null)
+  }, [cur, entry?.id])
+  const taken = useMemo(() => A?.entries.map((e) => e.id) ?? [], [A?.entries])
+  if (A && !entry) {
+    return (
+      <Screen>
+        <GlassCard
+          tone="crimson"
+          padding={20}
+          style={{ marginTop: 40, display: 'flex', flexDirection: 'column', gap: 8 }}
+        >
+          <span style={{ fontSize: 21, letterSpacing: '-0.03em' }}>
+            Nothing in this session yet
+          </span>
+          <span style={{ fontSize: 14, color: 'var(--sy-ink-mid)' }}>
+            Add exercises one by one, or build a session first.
+          </span>
+        </GlassCard>
+        <PillButton icon="plus" onClick={() => setSheet('add')}>
+          Add an exercise
+        </PillButton>
+        <PillButton
+          variant="ghost"
+          onClick={() => {
+            discard()
+            router.replace('/plan/')
+          }}
+        >
+          Close the session
+        </PillButton>
+        <PickExercise
+          open={sheet === 'add'}
+          onClose={() => setSheet(null)}
+          onPick={(id) => {
+            addExercise(id)
+            setSheet(null)
+          }}
+        />
+      </Screen>
+    )
+  }
   if (!A || !entry) {
     return (
       <Screen>
@@ -125,44 +216,98 @@ export function WorkoutScreen() {
   }
 
   const bw = isBwExercise(entry.id)
-  const activeIdx = entry.sets.findIndex((s) => !s.done)
-  const nextEntry = A.entries[cur + 1]
+  const mode = entryMode(entry)
+  const nextIdx = entry.sets.findIndex((s) => !s.done)
+  // The set with open fields: the next one, or any other one that was tapped.
+  const activeIdx = sel != null && entry.sets[sel] ? sel : nextIdx
+  const openAt = (from: number) =>
+    A.entries.findIndex((e, i) => i >= from && i !== cur && e.sets.some((x) => !x.done))
+  const nextAt = openAt(cur + 1) >= 0 ? openAt(cur + 1) : openAt(0)
+  const nextEntry = nextAt >= 0 ? A.entries[nextAt] : undefined
   const prog = setsProgress(A)
   const tags = tagsFor(entry.id)
-  const _workSets = entry.sets.filter((s) => s.phase !== 'warmup' && !s.warmup)
-  const nextRow = activeIdx >= 0 ? entry.sets[activeIdx] : null
+  const nextRow = nextIdx >= 0 ? entry.sets[nextIdx] : null
+  const row = activeIdx >= 0 ? entry.sets[activeIdx] : null
+  const secs = S.exRest?.[entry.id] ?? restSec
+  const plates = row && mode === 'reps' ? platesFor(S, entry.id, row.w) : null
+  const holdSec = holdFrom ? Math.max(0, Math.floor((now - holdFrom) / 1000)) : 0
   const nextLabel = nextRow
-    ? `${fmtW(nextRow.w, bw)} kg × ${nextRow.r}`
+    ? setText(nextRow, mode, bw)
     : nextEntry
       ? exTitle(nextEntry.id)
       : 'All sets done'
 
-  const toggle = (i: number) => {
-    const row = entry.sets[i]
-    tap()
-    if (row.done) return setRow(cur, i, { done: false })
-    const patch: Partial<SetRow> = { done: true }
-    if (i === activeIdx) {
-      if (draft.w) patch.w = Number(draft.w) || row.w
-      if (draft.r) patch.r = Number(draft.r) || row.r
-      if (draft.rpe) patch.rpe = Math.min(10, Math.max(6, Number(draft.rpe)))
-      setDraft({})
-    }
-    setRow(cur, i, patch)
-    announceRecords(
-      S,
-      entry.id,
-      entry.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)),
-      i,
-    )
-    const lastOfExercise = entry.sets.every((s, j) => j === i || s.done)
-    if (lastOfExercise && nextEntry) {
-      startRest(`Next: ${exTitle(nextEntry.id)}`)
-      setTimeout(() => setCurrent(cur + 1), 500)
-    } else if (!lastOfExercise) {
-      startRest(`Next: set ${i + 2} of ${entry.sets.length}`)
-    }
+  const type = (key: Field, text: string) => {
+    setDraft((d) => ({ ...d, [key]: text }))
+    const v = num(text)
+    if (v == null || activeIdx < 0) return
+    if (key === 'w') return setWeightOn(cur, activeIdx, Math.min(500, Math.max(bw ? -100 : 0, v)))
+    const at = {
+      r: [1, 100],
+      rpe: [6, 10],
+      sec: [1, 3600],
+      min: [1, 600],
+      speed: [0, 40],
+    }[key]
+    if (v < at[0] || v > at[1]) return
+    setRow(cur, activeIdx, { [key]: key === 'speed' || key === 'rpe' ? v : Math.round(v) })
   }
+  const pick = (i: number) => {
+    tap()
+    setDraft({})
+    setSel(i === activeIdx && sel != null ? null : i)
+  }
+  const complete = (i: number, over: Partial<SetRow> = {}) => {
+    const patch: Partial<SetRow> = { ...over, done: true }
+    if (patch.w != null) setWeightOn(cur, i, patch.w)
+    setRow(cur, i, patch)
+    const rows = entry.sets.map((s, j) => (j === i ? { ...s, ...patch } : s))
+    if (!announceRecords(S, entry.id, rows, i)) thud()
+    setDraft({})
+    setSel(null)
+    setHeard('')
+    setHoldFrom(null)
+    setLast({ i: cur, si: i })
+    const open = rows.findIndex((s) => !s.done)
+    const wait = isWarmup(rows[i]) ? Math.min(45, secs) : secs
+    if (open >= 0) startRest(`Next: set ${open + 1} of ${rows.length}`, wait)
+    else if (nextEntry) {
+      startRest(`Next: ${exTitle(nextEntry.id)}`, wait)
+      setTimeout(() => setCurrent(nextAt), 500)
+    } else success()
+  }
+  const toggle = (i: number) => {
+    if (!entry.sets[i].done) return complete(i)
+    tap()
+    setRow(cur, i, { done: false })
+  }
+  heardRef.current = (t) => {
+    const said = readSet(t, mode)
+    if (!said) return toast('Try “72.5 for 8”, or “done”')
+    if (said.kind === 'skip') return skipRest()
+    if (said.kind === 'next') return nextAt >= 0 ? setCurrent(nextAt) : undefined
+    if (nextIdx < 0 && sel == null) return toast('Every set is done')
+    if (said.kind === 'done') return complete(activeIdx)
+    const { kind: _, ...values } = said
+    complete(activeIdx, values)
+  }
+  const felt = last ? A.entries[last.i]?.sets[last.si] : undefined
+  const fields: { key: Field; head: string; label: string; width: number }[] =
+    mode === 'cardio'
+      ? [
+          { key: 'min', head: 'MIN', label: 'Minutes', width: 56 },
+          { key: 'speed', head: 'KM/H', label: 'Speed in kilometres an hour', width: 44 },
+        ]
+      : [
+          { key: 'w', head: 'KG', label: 'Weight in kilograms', width: 56 },
+          mode === 'time'
+            ? { key: 'sec', head: 'SEC', label: 'Seconds', width: 44 }
+            : { key: 'r', head: 'REPS', label: 'Reps', width: 44 },
+        ]
+  const cols = [
+    ...fields,
+    { key: 'rpe' as Field, head: 'RPE', label: 'Effort, 6 to 10', width: 40 },
+  ]
 
   const doFinish = () => {
     skipRest()
@@ -202,7 +347,7 @@ export function WorkoutScreen() {
         </div>
         <button
           type="button"
-          onClick={() => setFinishOpen(true)}
+          onClick={() => (prog.done && prog.done === prog.total ? doFinish() : setSheet('finish'))}
           style={{
             height: 44,
             padding: '0 20px',
@@ -256,7 +401,7 @@ export function WorkoutScreen() {
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <div className="sy-mono" style={{ fontSize: 11, color: 'var(--sy-ink-soft)' }}>
-              {activeIdx >= 0 ? `NEXT · SET ${activeIdx + 1} OF ${entry.sets.length}` : 'NEXT'}
+              {nextIdx >= 0 ? `NEXT · SET ${nextIdx + 1} OF ${entry.sets.length}` : 'NEXT'}
             </div>
             <div
               style={{
@@ -278,7 +423,7 @@ export function WorkoutScreen() {
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               type="button"
-              onClick={() => (rest ? addRest(15) : startRest('Rest', 15))}
+              onClick={() => (rest ? addRest(15) : startRest('Rest', secs))}
               style={{
                 height: 44,
                 flexGrow: 1,
@@ -291,7 +436,7 @@ export function WorkoutScreen() {
                 border: '1px solid rgba(255,255,255,0.1)',
               }}
             >
-              +15 s
+              {rest ? '+15 s' : 'Rest'}
             </button>
             <button
               type="button"
@@ -317,6 +462,47 @@ export function WorkoutScreen() {
         </div>
       </GlassCard>
 
+      {rest && last && felt?.done && !isWarmup(felt) && felt.r ? (
+        <div
+          role="group"
+          aria-label="How was that set?"
+          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+        >
+          <span style={{ fontSize: 13, color: 'var(--sy-ink-mid)', padding: '0 4px' }}>
+            How was that set?
+          </span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 6 }}>
+            {FEEL.map((f) => {
+              const on = felt.rpe === f.rpe
+              return (
+                <button
+                  key={f.rpe}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    tap()
+                    setRow(last.i, last.si, { rpe: on ? undefined : f.rpe })
+                  }}
+                  style={{
+                    height: 44,
+                    padding: 0,
+                    borderRadius: 22,
+                    font: 'inherit',
+                    fontSize: 13.5,
+                    cursor: 'pointer',
+                    background: on ? '#FFFFFF' : 'rgba(255,255,255,0.05)',
+                    color: on ? '#0A0A0A' : '#FFFFFF',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                  }}
+                >
+                  {f.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ) : null}
+
       <GlassCard
         as="section"
         aria-label="Current exercise"
@@ -326,13 +512,21 @@ export function WorkoutScreen() {
         <div
           style={{
             display: 'flex',
-            justifyContent: 'space-between',
             alignItems: 'flex-start',
             padding: '0 6px',
-            gap: 8,
+            gap: 12,
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+          <Link
+            href={`/exercise/guide/?ex=${entry.id}`}
+            aria-label={`See how ${exTitle(entry.id)} is done`}
+            style={{ position: 'relative', flexShrink: 0 }}
+          >
+            <ExerciseMedia key={entry.id} exId={entry.id} size={84} radius={22} />
+          </Link>
+          <div
+            style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flexGrow: 1 }}
+          >
             <h2 style={{ margin: 0, fontSize: 20, fontWeight: 400, letterSpacing: '-0.03em' }}>
               <Link
                 href={`/workout/exercise/?i=${cur}`}
@@ -357,7 +551,7 @@ export function WorkoutScreen() {
             icon="more"
             label="Exercise options"
             variant="outline"
-            onClick={() => setListOpen(true)}
+            onClick={() => setSheet('more')}
             style={{ borderColor: 'rgba(255,255,255,0.1)' }}
           />
         </div>
@@ -376,9 +570,11 @@ export function WorkoutScreen() {
         >
           <span>SET</span>
           <span>PREV</span>
-          <span style={{ textAlign: 'center' }}>KG</span>
-          <span style={{ textAlign: 'center' }}>REPS</span>
-          <span style={{ textAlign: 'center' }}>RPE</span>
+          {cols.map((c) => (
+            <span key={c.key} style={{ textAlign: 'center' }}>
+              {c.head}
+            </span>
+          ))}
           <span />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -393,35 +589,7 @@ export function WorkoutScreen() {
                 )
             const p = prev[i]
             const fg = row.done ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.4)'
-            const input = (
-              value: string | undefined,
-              ph: string,
-              key: 'w' | 'r' | 'rpe',
-              w: number,
-              label: string,
-              bd = 'rgba(255,255,255,0.14)',
-            ) => (
-              <input
-                className="sy-mono"
-                aria-label={label}
-                inputMode="decimal"
-                value={value ?? ''}
-                placeholder={ph}
-                onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
-                style={{
-                  width: w,
-                  height: 38,
-                  borderRadius: 'var(--sq-12)',
-                  border: `1px solid ${bd}`,
-                  background: 'rgba(255,255,255,0.06)',
-                  textAlign: 'center',
-                  fontSize: 13,
-                  outline: 'none',
-                  padding: 0,
-                  color: '#FFFFFF',
-                }}
-              />
-            )
+            const show = (k: Field) => (k === 'w' ? fmtW(row.w, bw) : String(row[k] ?? '–'))
             return (
               <div
                 key={i}
@@ -460,55 +628,57 @@ export function WorkoutScreen() {
                     fontSize: 10.5,
                     lineHeight: 1.3,
                     color: 'var(--sy-ink-dim)',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    columnGap: 3,
                     minWidth: 0,
                   }}
                 >
-                  {p ? (
-                    <>
-                      <span>{fmtW(p.w, bw)}</span>
-                      <span>× {p.r}</span>
-                    </>
-                  ) : (
-                    '—'
-                  )}
+                  {p ? setText(p, mode, bw) : '–'}
                 </span>
-                <div style={{ display: 'flex', justifyContent: 'center' }}>
-                  {active ? (
-                    input(
-                      draft.w,
-                      fmtW(row.w, bw),
-                      'w',
-                      56,
-                      'Weight in kilograms',
-                      'rgba(255,217,138,0.5)',
-                    )
+                {cols.map((c) =>
+                  active ? (
+                    <input
+                      key={c.key}
+                      className="sy-mono"
+                      aria-label={`${c.label}, set ${n}`}
+                      inputMode="decimal"
+                      value={draft[c.key] ?? (row[c.key] == null ? '' : String(row[c.key]))}
+                      placeholder={c.key === 'rpe' ? '8' : '0'}
+                      onFocus={(e) => e.target.select()}
+                      onChange={(e) => type(c.key, e.target.value)}
+                      onBlur={() => setDraft({})}
+                      style={{
+                        width: c.width,
+                        height: 44,
+                        borderRadius: 'var(--sq-12)',
+                        border: `1px solid ${c === cols[0] ? 'rgba(255,217,138,0.5)' : 'rgba(255,255,255,0.14)'}`,
+                        background: 'rgba(255,255,255,0.06)',
+                        textAlign: 'center',
+                        fontSize: 13,
+                        outline: 'none',
+                        padding: 0,
+                        color: '#FFFFFF',
+                      }}
+                    />
                   ) : (
-                    <span className="sy-mono" style={{ fontSize: 13, color: fg }}>
-                      {fmtW(row.w, bw)}
-                    </span>
-                  )}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'center' }}>
-                  {active ? (
-                    input(draft.r, String(row.r), 'r', 44, 'Reps')
-                  ) : (
-                    <span className="sy-mono" style={{ fontSize: 13, color: fg }}>
-                      {row.r}
-                    </span>
-                  )}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'center' }}>
-                  {active ? (
-                    input(draft.rpe, warm ? '–' : '8', 'rpe', 40, 'RPE')
-                  ) : (
-                    <span className="sy-mono" style={{ fontSize: 13, color: fg }}>
-                      {row.rpe ?? '–'}
-                    </span>
-                  )}
-                </div>
+                    <button
+                      key={c.key}
+                      type="button"
+                      className="sy-mono"
+                      aria-label={`Change set ${n}, ${c.label}: ${show(c.key)}`}
+                      onClick={() => pick(i)}
+                      style={{
+                        height: 44,
+                        padding: 0,
+                        border: 0,
+                        background: 'transparent',
+                        fontSize: 13,
+                        color: fg,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {show(c.key)}
+                    </button>
+                  ),
+                )}
                 <button
                   type="button"
                   onClick={() => toggle(i)}
@@ -535,16 +705,103 @@ export function WorkoutScreen() {
             )
           })}
         </div>
-        <PillButton
-          variant="ghost"
-          icon="plus"
-          height={40}
-          fontSize={13}
-          onClick={() => addSet(cur)}
-          style={{ alignSelf: 'center' }}
+        {plates ? (
+          <p
+            style={{
+              margin: 0,
+              padding: '0 8px',
+              fontSize: 12.5,
+              color: 'var(--sy-ink-mid)',
+            }}
+          >
+            {plates.side.length
+              ? `On each side: ${plates.side.join(' + ')} kg. The bar is ${plates.bar} kg.`
+              : `Just the bar, ${plates.bar} kg.`}
+            {plates.rest ? ` ${plates.rest} kg a side cannot be made with normal plates.` : ''}
+          </p>
+        ) : null}
+        <p
+          aria-live="polite"
+          style={{
+            margin: 0,
+            padding: '10px 12px',
+            borderRadius: 'var(--sq-16)',
+            fontSize: 13.5,
+            lineHeight: 1.45,
+            background: 'rgba(255,217,138,0.07)',
+            color: '#FFE9BD',
+          }}
         >
-          Add set
-        </PillButton>
+          {mic.on
+            ? heard || 'Listening. Say what you did, like “72.5 for 8”.'
+            : coachLine(S, entry, activeIdx)}
+        </p>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {row ? (
+            <>
+              <PillButton
+                height={52}
+                icon="check"
+                block
+                onClick={() => {
+                  if (sel != null && row.done) {
+                    tap()
+                    return setSel(null)
+                  }
+                  if (mode !== 'time') return complete(activeIdx)
+                  if (holdFrom) return complete(activeIdx, { sec: Math.max(1, holdSec) })
+                  thud()
+                  setHoldFrom(Date.now())
+                }}
+              >
+                {sel != null && row.done
+                  ? 'Save changes'
+                  : mode === 'time'
+                    ? holdFrom
+                      ? `Stop at ${holdSec} s`
+                      : 'Start the clock'
+                    : 'Set done'}
+              </PillButton>
+              <IconButton
+                icon={mic.on ? 'stop' : 'mic'}
+                size={52}
+                label={mic.on ? 'Stop listening' : 'Say what you lifted'}
+                onClick={() => {
+                  setHeard('')
+                  void mic.toggle()
+                }}
+              />
+            </>
+          ) : (
+            <PillButton
+              height={52}
+              block
+              onClick={() => (nextAt >= 0 ? setCurrent(nextAt) : doFinish())}
+            >
+              {nextEntry ? `On to ${exTitle(nextEntry.id)}` : 'Finish and save'}
+            </PillButton>
+          )}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 4 }}>
+          <PillButton
+            variant="ghost"
+            icon="plus"
+            height={44}
+            fontSize={13}
+            onClick={() => addSet(cur)}
+          >
+            Add set
+          </PillButton>
+          <PillButton
+            variant="ghost"
+            icon="swap"
+            height={44}
+            fontSize={13}
+            onClick={() => setSheet('swap')}
+          >
+            Swap exercise
+          </PillButton>
+        </div>
       </GlassCard>
 
       {nextEntry ? (
@@ -561,7 +818,7 @@ export function WorkoutScreen() {
             UP NEXT
           </div>
           <GlassCard
-            onClick={() => setCurrent(cur + 1)}
+            onClick={() => setCurrent(nextAt)}
             radius={22}
             padding="0 18px"
             style={{
@@ -585,54 +842,201 @@ export function WorkoutScreen() {
         {prog.done} / {prog.total} SETS · EXERCISE {cur + 1} / {A.entries.length}
       </div>
 
+      <PillButton variant="ghost" height={44} fontSize={13.5} onClick={() => setSheet('list')}>
+        All exercises
+      </PillButton>
+
+      <BottomSheet open={sheet === 'more'} onClose={() => setSheet(null)} title={exTitle(entry.id)}>
+        <div style={{ display: 'grid', gap: 8 }}>
+          {(
+            [
+              ['play', 'See how it is done', () => router.push(`/exercise/guide/?ex=${entry.id}`)],
+              ['swap', 'Swap it for another', () => setSheet('swap')],
+              ...(mode === 'reps' && !bw
+                ? [
+                    [
+                      'flame',
+                      'Add a warm-up set',
+                      () => {
+                        addWarmup(cur)
+                        setSel(null)
+                        setSheet(null)
+                      },
+                    ],
+                  ]
+                : []),
+              ...(entry.sets.length > 1
+                ? [
+                    [
+                      'minus',
+                      `Remove set ${(row ? activeIdx : entry.sets.length - 1) + 1}`,
+                      () => {
+                        removeSet(cur, row ? activeIdx : entry.sets.length - 1)
+                        setSel(null)
+                        setSheet(null)
+                      },
+                    ],
+                  ]
+                : []),
+              [
+                'trash',
+                'Take it out today',
+                () => {
+                  const was = entry
+                  const at = cur
+                  removeExercise(cur)
+                  setLast(null)
+                  setSheet(null)
+                  toast(`${exTitle(was.id)} is out`, {
+                    action: {
+                      label: 'Undo',
+                      run: () =>
+                        useTraining.getState().update((x) => {
+                          if (!x.active) return
+                          x.active.entries.splice(at, 0, was)
+                          x.active.cur = at
+                        }),
+                    },
+                  })
+                },
+              ],
+            ] as [IconName, string, () => void][]
+          ).map(([icon, label, run]) => (
+            <PillButton key={label} variant="glass" height={52} icon={icon} block onClick={run}>
+              {label}
+            </PillButton>
+          ))}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingTop: 6,
+            }}
+          >
+            <span style={{ fontSize: 14.5 }}>Rest after each set</span>
+            <RowStepper
+              label="rest"
+              value={secs}
+              step={15}
+              min={15}
+              max={600}
+              display={mmss(secs)}
+              onChange={(v) =>
+                useTraining.getState().update((x) => {
+                  x.exRest = { ...x.exRest, [entry.id]: v }
+                })
+              }
+            />
+          </div>
+        </div>
+      </BottomSheet>
+      <PickExercise
+        open={sheet === 'add' || sheet === 'swap'}
+        swap={sheet === 'swap' ? entry.id : null}
+        not={taken}
+        onClose={() => setSheet(null)}
+        onPick={(id) => {
+          if (sheet === 'swap') swapExercise(cur, id)
+          else addExercise(id)
+          setLast(null)
+          setSheet(null)
+          skipRest()
+        }}
+      />
       <BottomSheet
-        open={listOpen}
-        onClose={() => setListOpen(false)}
+        open={sheet === 'list'}
+        onClose={() => setSheet(null)}
         title="Exercises in this session"
       >
         <div style={{ display: 'grid', gap: 6 }}>
           {A.entries.map((e, i) => {
             const d = e.sets.filter((s) => s.done).length
+            const move = (to: number) => {
+              const list = [...A.entries]
+              ;[list[i], list[to]] = [list[to], list[i]]
+              setLast(null)
+              orderExercises(list)
+            }
             return (
-              <button
+              <div
                 key={`${e.id}-${i}`}
-                type="button"
-                onClick={() => {
-                  setCurrent(i)
-                  setListOpen(false)
-                }}
                 style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
+                  display: 'grid',
+                  gridTemplateColumns: 'minmax(0,1fr) 44px 44px',
                   alignItems: 'center',
-                  minHeight: 54,
-                  padding: '0 16px',
                   borderRadius: 'var(--sq-18)',
-                  font: 'inherit',
-                  cursor: 'pointer',
-                  color: '#FFFFFF',
                   background: i === cur ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.04)',
                   border: `1px solid ${i === cur ? 'rgba(255,217,138,0.4)' : 'rgba(255,255,255,0.07)'}`,
                 }}
               >
-                <span style={{ fontSize: 14.5 }}>{exTitle(e.id)}</span>
-                <span
-                  className="sy-mono"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrent(i)
+                    setSheet(null)
+                  }}
                   style={{
-                    fontSize: 12,
-                    color: d === e.sets.length ? '#9FC46E' : 'var(--sy-ink-soft)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 10,
+                    minHeight: 54,
+                    padding: '0 6px 0 16px',
+                    border: 0,
+                    background: 'transparent',
+                    textAlign: 'left',
+                    font: 'inherit',
+                    cursor: 'pointer',
+                    color: '#FFFFFF',
                   }}
                 >
-                  {d}/{e.sets.length}
-                </span>
-              </button>
+                  <span style={{ fontSize: 14.5 }}>{exTitle(e.id)}</span>
+                  <span
+                    className="sy-mono"
+                    style={{
+                      fontSize: 12,
+                      color: d === e.sets.length ? '#9FC46E' : 'var(--sy-ink-soft)',
+                    }}
+                  >
+                    {d}/{e.sets.length}
+                  </span>
+                </button>
+                <IconButton
+                  icon="chevronLeft"
+                  label={`Move ${exTitle(e.id)} up`}
+                  iconSize={16}
+                  variant="plain"
+                  disabled={!i}
+                  onClick={() => move(i - 1)}
+                  style={{ transform: 'rotate(90deg)' }}
+                />
+                <IconButton
+                  icon="chevronLeft"
+                  label={`Move ${exTitle(e.id)} down`}
+                  iconSize={16}
+                  variant="plain"
+                  disabled={i === A.entries.length - 1}
+                  onClick={() => move(i + 1)}
+                  style={{ transform: 'rotate(-90deg)' }}
+                />
+              </div>
             )
           })}
+          <PillButton
+            variant="outline"
+            icon="plus"
+            height={52}
+            block
+            onClick={() => setSheet('add')}
+          >
+            Add an exercise
+          </PillButton>
         </div>
       </BottomSheet>
       <BottomSheet
-        open={finishOpen}
-        onClose={() => setFinishOpen(false)}
+        open={sheet === 'finish'}
+        onClose={() => setSheet(null)}
         title={prog.done < prog.total ? 'Finish early?' : 'Finish session'}
       >
         <p
@@ -658,9 +1062,19 @@ export function WorkoutScreen() {
             height={48}
             block
             onClick={() => {
+              const was = A
               skipRest()
               discard()
               router.replace('/plan/')
+              toast('Session discarded', {
+                action: {
+                  label: 'Undo',
+                  run: () =>
+                    useTraining.getState().update((x) => {
+                      x.active = was
+                    }),
+                },
+              })
             }}
           >
             Discard session

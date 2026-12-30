@@ -5,9 +5,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo } from 'react'
 import { ModalHeader } from '@/components/BottomBar'
+import { LiftForecast } from '@/components/DataChart'
 import { fmtNum, RecordRow, Trophy } from '@/components/RecordBits'
+import { topLifts } from '@/lib/coachContext'
 import { addDays, relDay, today } from '@/lib/dates'
 import { exTitle } from '@/lib/ex'
+import { forecastLift } from '@/lib/forecast'
 import { allRecords, type ExerciseRecords } from '@/lib/records'
 import { mondayOf } from '@/lib/training'
 import { useTraining } from '@/stores'
@@ -19,6 +22,13 @@ export function RecordsScreen() {
   const router = useRouter()
   const S = useTraining((s) => s.S)
   const { byEx, moments } = useMemo(() => allRecords(S), [S])
+  const ahead = useMemo(
+    () =>
+      topLifts(S, 6)
+        .filter((id) => forecastLift(S, id))
+        .slice(0, 3),
+    [S],
+  )
   const t = today()
   const month = moments.filter((e) => e.d.slice(0, 7) === t.slice(0, 7)).length
 
@@ -124,6 +134,15 @@ export function RecordsScreen() {
           </div>
         </div>
       </GlassCard>
+
+      {ahead.length ? (
+        <>
+          <SectionTitle title="Where you are heading" />
+          {ahead.map((id) => (
+            <LiftForecast key={id} exId={id} />
+          ))}
+        </>
+      ) : null}
 
       {moments.length ? (
         <>

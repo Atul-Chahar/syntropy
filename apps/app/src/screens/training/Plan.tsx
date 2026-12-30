@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { Header } from '@/components/BottomBar'
+import { ExerciseMedia } from '@/components/ExerciseMedia'
 import { parseIso, today } from '@/lib/dates'
 import { DOT, estMinutes, exTitle, mondayOf, weekDays, workoutMinutes } from '@/lib/training'
 import { tap } from '@/platform/haptics'
@@ -40,11 +41,13 @@ export function PlanScreen() {
 
   const exList = doneW
     ? doneW.entries.map((e, i) => ({
+        id: e.id,
         i: String(i + 1).padStart(2, '0'),
         name: exTitle(e.id),
         sch: `${e.sets.filter((s) => s.done).length} × ${e.sets[0]?.r ?? ''}`,
       }))
     : (routine?.ex ?? []).map((e, i) => ({
+        id: e.id,
         i: String(i + 1).padStart(2, '0'),
         name: exTitle(e.id),
         sch: `${e.sets} × ${e.reps}`,
@@ -62,7 +65,7 @@ export function PlanScreen() {
       if (!S.active && routine) start([routine.id])
       return router.push('/workout/')
     }
-    router.push('/library/')
+    router.push(routine ? `/routine/?id=${routine.id}` : '/routine/')
   }
 
   return (
@@ -130,6 +133,15 @@ export function PlanScreen() {
           style={{ position: 'relative', color: 'var(--sy-ink-soft)' }}
         />
       </GlassCard>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
+        <PillButton variant="glass" icon="plus" height={50} fontSize={14} href="/routine/">
+          Build a session
+        </PillButton>
+        <PillButton variant="glass" icon="run" height={50} fontSize={14} href="/run/">
+          Go for a run
+        </PillButton>
+      </div>
 
       <div
         role="group"
@@ -251,23 +263,20 @@ export function PlanScreen() {
               <>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   {exList.map((e) => (
-                    <div
+                    <Link
                       key={e.i + e.name}
+                      href={`/exercise/guide/?ex=${e.id}`}
+                      aria-label={`See how ${e.name} is done`}
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: '28px minmax(0,1fr) auto',
+                        gridTemplateColumns: '44px minmax(0,1fr) auto',
                         alignItems: 'center',
-                        gap: 10,
-                        height: 46,
+                        gap: 12,
+                        height: 60,
                         borderTop: '1px solid rgba(255,255,255,0.07)',
                       }}
                     >
-                      <span
-                        className="sy-mono"
-                        style={{ fontSize: 11, color: 'var(--sy-ink-dim)' }}
-                      >
-                        {e.i}
-                      </span>
+                      <ExerciseMedia exId={e.id} size={44} radius={14} />
                       <span
                         style={{
                           fontSize: 14.5,
@@ -285,7 +294,7 @@ export function PlanScreen() {
                       >
                         {e.sch}
                       </span>
-                    </div>
+                    </Link>
                   ))}
                 </div>
                 <PillButton
@@ -311,7 +320,7 @@ export function PlanScreen() {
                       ? 'Resume session'
                       : isToday
                         ? 'Start session'
-                        : 'Preview in library'}
+                        : 'Change this session'}
                 </PillButton>
               </>
             )}

@@ -13,6 +13,7 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useId, useMemo, useState } from 'react'
 import { ModalHeader } from '@/components/BottomBar'
+import { LiftForecast } from '@/components/DataChart'
 import { fmtNum, RecordRow } from '@/components/RecordBits'
 import { addDays, daysBetween, monthShort, parseIso, shortDate, today } from '@/lib/dates'
 import { exTitle } from '@/lib/ex'
@@ -154,6 +155,17 @@ export function ExerciseRecordsScreen() {
           />
         </div>
       </GlassCard>
+
+      {r.repsOnly ? null : (
+        <LiftForecast
+          exId={id}
+          empty={
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--sy-ink-mid)' }}>
+              A forecast appears once this lift has enough sessions behind it.
+            </p>
+          }
+        />
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
         {(r.repsOnly

@@ -9,7 +9,13 @@ type UiStore = {
   toast: ToastMessage | null
   rest: { endsAt: number; total: number; label: string } | null
   /** The talk sheet: closed, or open and either listening or typing. */
-  talk: { mode: 'voice' | 'type'; seed?: string; hint?: 'food' | 'plan'; date?: string; add?: boolean } | null
+  talk: {
+    mode: 'voice' | 'type'
+    seed?: string
+    hint?: 'food' | 'plan'
+    date?: string
+    add?: boolean
+  } | null
   /** Something to ask the coach as soon as the chat opens. */
   ask: { text: string; photo?: string } | null
   showToast: (text: string, opts?: Omit<ToastMessage, 'id' | 'text'>) => void

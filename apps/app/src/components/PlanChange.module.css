@@ -1,0 +1,87 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--k-ink-2);
+}
+.week b {
+  width: 100%;
+  height: 58px;
+  padding: 0 2px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.1;
+  font-weight: 640;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  background: var(--k-ink);
+  color: var(--k-ground);
+}
+.week b[data-off] {
+  background: var(--k-fill);
+}
+.week b[data-new] {
+  background: var(--k-coach);
+  color: var(--k-coach-ink);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  padding: 12px 0;
+  border-top: 1px solid var(--k-line);
+}
+.list small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--k-ink-2);
+}
+.swap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.swap s {
+  font-weight: 430;
+  color: var(--k-ink-2);
+}
+.swap svg {
+  color: var(--k-ink-2);
+}
+.foot {
+  display: flex;
+  gap: 8px;
+}
+.done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.done svg {
+  color: var(--k-green);
+}

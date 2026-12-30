@@ -63,7 +63,7 @@ export const short = (id: string) =>
   exTitle(id)
     .replace(/\([^)]*\)/g, '')
     .replace(
-      /\b(Full Range Of Motion|With .*|On .*|Barbell|Dumbbell|Cable|Machine|Lever|Smith)\b/g,
+      /\b(full range of motion|with .*|on .*|barbell|dumbbell|cable|smith machine|machine)\b/gi,
       '',
     )
     .replace(/\s+/g, ' ')

@@ -60,15 +60,135 @@ const PLATE = {
   ],
 }
 
+const act = (text: string, actions: unknown[]) => `${text}\nACTIONS: ${JSON.stringify(actions)}`
+
 function reply(q: string): string {
   const s = q.toLowerCase()
-  if (/squat|bench|stuck|plateau|stopped|progress/.test(s))
-    return 'You have been at the same weight for a few weeks, and I can see two reasons.\n\nYou train it once a week, and most of your last sets go to failure, which leaves the sets after them weaker.\n\nTry this: take 5% off for one week, stop one or two reps before failure, and train it twice a week.\nACTIONS: [{"label":"Show the numbers","type":"open","to":"forecast"},{"label":"Open my plan","type":"open","to":"plan"}]'
+  if (/three days|3 days|only train|new plan|build me/.test(s))
+    return act(
+      'Three days is enough, if each day trains your whole body.\n\nYou keep the big lifts and most of your weekly sets. You lose some of the smaller exercises.',
+      [
+        {
+          label: 'Three-day plan',
+          type: 'plan_new',
+          days: 3,
+          why: 'Each muscle still gets trained two or three times a week',
+        },
+      ],
+    )
+  if (/shoulder|hurt|pain/.test(s))
+    return act(
+      'Let us take the strain off your shoulder first.\n\nPressing with dumbbells and a neutral grip lets it move the way it wants to. If it still hurts after two weeks, or hurts at rest, see a physio.',
+      [
+        {
+          label: 'Easier on your shoulder',
+          type: 'plan',
+          ops: [
+            {
+              op: 'swap',
+              ex: 'Overhead press',
+              to: 'Dumbbell shoulder press',
+              why: 'Your hands can turn in',
+            },
+            {
+              op: 'swap',
+              ex: 'Bench press',
+              to: 'Dumbbell bench press',
+              why: 'Less load at the bottom',
+            },
+          ],
+        },
+      ],
+    )
+  if (/not working|change (it|my plan)|bored/.test(s))
+    return act(
+      'You press more than you pull, and your legs only get one day.\n\nThese changes even that out without making any session longer.',
+      [
+        {
+          label: 'A more even week',
+          type: 'plan',
+          ops: [
+            {
+              op: 'set',
+              ex: 'Squat',
+              sets: 3,
+              reps: 5,
+              kg: 80,
+              why: 'Five percent lighter for a week, then up again',
+            },
+            {
+              op: 'swap',
+              ex: 'Lat pulldown',
+              to: 'Chest-supported row',
+              why: 'More for your upper back',
+            },
+            {
+              op: 'add',
+              day: 'Push',
+              ex: 'Face pull',
+              sets: 3,
+              reps: 15,
+              why: 'Looks after your shoulders',
+            },
+          ],
+        },
+      ],
+    )
+  if (/squat|bench|stuck|plateau|stopped|progress/.test(s)) {
+    const lift = /bench/.test(s) ? 'Bench press' : 'Squat'
+    return act(
+      `Your ${lift.toLowerCase()} is held back by effort, not by strength.\n\nMost of your last sets go to failure, which leaves the sets after them weaker.\n\n- Take **5% off** for one week\n- Stop **one or two reps** before failure\n- Train it **twice a week**`,
+      [
+        { label: 'Chart', type: 'chart', of: 'lift', lift },
+        { label: 'See the forecast', type: 'open', to: 'forecast' },
+      ],
+    )
+  }
+  if (/20 min|twenty min|short|quick/.test(s))
+    return act(
+      'Twenty minutes is plenty for one good round.\n\nThree exercises, three sets each, about a minute of rest.',
+      [
+        {
+          label: 'Start it now',
+          type: 'workout',
+          name: '20 minutes',
+          ex: [
+            { ex: 'Goblet squat', sets: 3, reps: 12 },
+            { ex: 'Dumbbell bench press', sets: 3, reps: 10 },
+            { ex: 'One-arm dumbbell row', sets: 3, reps: 10 },
+          ],
+        },
+      ],
+    )
+  if (/weight/.test(s))
+    return act(
+      'Your weight has barely moved in two weeks.\n\nThat usually means you eat close to what you burn. Log oil, ghee and drinks for one week first: they are the easiest to miss.',
+      [
+        { label: 'Weight', type: 'chart', of: 'weight' },
+        { label: 'Look at my goal', type: 'open', to: 'goal' },
+      ],
+    )
   if (/dinner|eat|food|meal|protein|hungry/.test(s))
-    return 'Go for protein tonight. Paneer bhurji with 2 rotis and a katori of dahi gets you close to your target without going over.\nACTIONS: [{"label":"Log it","type":"log_meal","text":"paneer bhurji, 2 rotis and 1 katori dahi"}]'
+    return act(
+      'Go for protein tonight.\n\nPaneer bhurji with 2 rotis and a katori of dahi gets you close to your target without going over.',
+      [
+        {
+          label: 'Add this dinner',
+          type: 'log_meal',
+          text: 'paneer bhurji, 2 rotis and 1 katori dahi',
+        },
+        { label: 'Plan my week', type: 'meals', wish: 'high protein dinners' },
+      ],
+    )
   if (/tired|sleep|recover|sore/.test(s))
-    return 'Your legs are still recovering from the last session, so make tomorrow an easy one: a 30 minute walk and an early night.\nACTIONS: [{"label":"See recovery","type":"open","to":"recovery"}]'
-  return 'I checked your meals, your training and how recovered you are, and you are on track today. Keep the next session as planned.\nACTIONS: [{"label":"Open my plan","type":"open","to":"plan"}]'
+    return act(
+      'Your legs are still recovering from the last session.\n\nMake tomorrow an easy one: a 30 minute walk and an early night.',
+      [{ label: 'See recovery', type: 'open', to: 'recovery' }],
+    )
+  return act(
+    'You are on track today.\n\nI checked your meals, your training and how recovered you are. Keep the next session as planned.',
+    [{ label: 'Open my plan', type: 'open', to: 'plan' }],
+  )
 }
 
 async function* pour(text: string, size: number, ms: number, signal?: AbortSignal) {

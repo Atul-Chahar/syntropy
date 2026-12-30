@@ -316,6 +316,20 @@ describe('coach', () => {
     expect(r.actions.map((a) => a.label)).toEqual(['Log 1 scoop whey', 'Open scan'])
   })
 
+  it('keeps plan steps that are complete and drops the rest', () => {
+    const r = parseActions(
+      'Swap the press.\n**ACTIONS:** ```json\n[{"label":"See it","type":"plan","ops":[{"op":"swap","ex":"Overhead press","to":"Landmine press","why":"Pain"},{"op":"swap","ex":"Row"},{"op":"explode"}]},{"label":"Empty","type":"plan","ops":[]},{"label":"Weight","type":"log_weight","kg":7000},{"label":"Goal","type":"goal","goal":"cut","targetKg":3}]\n```',
+    )
+    expect(r.text).toBe('Swap the press.')
+    expect(r.actions).toHaveLength(2)
+    expect(r.actions[0]).toMatchObject({ type: 'plan', ops: [{ op: 'swap', ex: 'Overhead press' }] })
+    expect(r.actions[1]).toMatchObject({ goal: 'cut', targetKg: undefined })
+  })
+
+  it('never shows a broken ACTIONS line', () => {
+    expect(parseActions('Fine.\nACTIONS: [{"label":').text).toBe('Fine.')
+  })
+
   it('hides a half-streamed ACTIONS line', () => {
     expect(visiblePart('Eat dal.\nACTIONS: [{"lab')).toBe('Eat dal.')
   })

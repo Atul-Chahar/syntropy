@@ -1,12 +1,12 @@
 'use client'
 
 import { Suspense } from 'react'
-import { CoachScreen } from '@/screens/coach/Coach'
+import { ChatScreen } from '@/screens/coach/Chat'
 
 export default function Page() {
   return (
     <Suspense>
-      <CoachScreen />
+      <ChatScreen fresh />
     </Suspense>
   )
 }

@@ -10,6 +10,8 @@ export type ChatMessage = {
   at: number
   actions?: CoachAction[]
   done?: string[]
+  /** Which AI wrote it. */
+  by?: 'gemini' | 'chatgpt'
   attachments?: { kind: 'photo' | 'pdf'; name: string; photoId?: string; size?: string }[]
   error?: boolean
 }

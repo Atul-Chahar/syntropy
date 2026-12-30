@@ -88,6 +88,8 @@ export interface TrainingState {
   favEx: string[]
   weekStart: 1
   wc: Record<string, boolean>
+  /** The plans before this one, newest first. */
+  pastPlans?: { at: number; routines: Routine[]; week: Record<string, string | string[]> }[]
 }
 
 export const DEF: TrainingState = {

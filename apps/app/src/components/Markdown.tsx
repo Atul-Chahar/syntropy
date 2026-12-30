@@ -1,69 +1,55 @@
 import { Fragment, type ReactNode } from 'react'
 
-/** Tiny, safe markdown for coach replies: paragraphs, bullet and numbered lists, **bold**. */
+/** Tiny, safe markdown for the coach's answers: paragraphs, bullet and numbered lists, **bold**. */
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') ? (
-      <strong key={i} style={{ color: '#F3F1EC', fontWeight: 600 }}>
-        {part.slice(2, -2)}
-      </strong>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
-  )
+  return text
+    .split(/(\*\*[^*]+\*\*)/g)
+    .map((part, i) =>
+      part.startsWith('**') && part.endsWith('**') ? (
+        <b key={i}>{part.slice(2, -2)}</b>
+      ) : (
+        <Fragment key={i}>{part}</Fragment>
+      ),
+    )
 }
 
+const BULLET = /^\s*[-•*]\s+/
+const NUMBER = /^\s*\d+[.)]\s+/
+
 export function Markdown({ text }: { text: string }) {
-  const blocks = text.trim().split(/\n{2,}/)
+  // A list may follow a sentence without a blank line between them.
+  const blocks: { kind: 'p' | 'ul' | 'ol'; lines: string[] }[] = []
+  for (const para of text.trim().split(/\n{2,}/)) {
+    let fresh = true
+    for (const l of para.split('\n').filter((x) => x.trim())) {
+      const kind = BULLET.test(l) ? 'ul' : NUMBER.test(l) ? 'ol' : 'p'
+      const last = blocks.at(-1)
+      if (last && last.kind === kind && (!fresh || kind !== 'p')) last.lines.push(l)
+      else blocks.push({ kind, lines: [l] })
+      fresh = false
+    }
+  }
   return (
     <>
       {blocks.map((b, i) => {
-        const lines = b.split('\n').filter(Boolean)
-        if (lines.every((l) => /^\s*[-•*]\s+/.test(l))) {
+        if (b.kind === 'p')
           return (
-            <ul
-              key={i}
-              style={{
-                margin: 0,
-                paddingLeft: 18,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-              }}
-            >
-              {lines.map((l, j) => (
-                <li key={j}>{inline(l.replace(/^\s*[-•*]\s+/, ''))}</li>
+            <p key={i}>
+              {b.lines.map((l, j) => (
+                <Fragment key={j}>
+                  {j ? <br /> : null}
+                  {inline(l.replace(/^#+\s*/, ''))}
+                </Fragment>
               ))}
-            </ul>
+            </p>
           )
-        }
-        if (lines.every((l) => /^\s*\d+[.)]\s+/.test(l))) {
-          return (
-            <ol
-              key={i}
-              style={{
-                margin: 0,
-                paddingLeft: 18,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-              }}
-            >
-              {lines.map((l, j) => (
-                <li key={j}>{inline(l.replace(/^\s*\d+[.)]\s+/, ''))}</li>
-              ))}
-            </ol>
-          )
-        }
+        const List = b.kind
         return (
-          <p key={i} style={{ margin: 0 }}>
-            {lines.map((l, j) => (
-              <Fragment key={j}>
-                {j ? <br /> : null}
-                {inline(l)}
-              </Fragment>
+          <List key={i}>
+            {b.lines.map((l, j) => (
+              <li key={j}>{inline(l.replace(b.kind === 'ul' ? BULLET : NUMBER, ''))}</li>
             ))}
-          </p>
+          </List>
         )
       })}
     </>
